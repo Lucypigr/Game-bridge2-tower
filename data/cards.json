@@ -1,0 +1,850 @@
+{
+  "schema_version": 1,
+  "content_type": "original_rpg_starter_card_database",
+  "language": "zh-TW",
+  "balance_status": "prototype_unplaytested",
+  "asset_settings": {
+    "custom_art_enabled_by_default": false,
+    "missing_art_fallback": "element_symbol",
+    "authorized_local_import_only": true
+  },
+  "element_ids": [
+    "water",
+    "fire",
+    "wood",
+    "light",
+    "dark"
+  ],
+  "orb_ids": [
+    "water",
+    "fire",
+    "wood",
+    "light",
+    "dark",
+    "heal"
+  ],
+  "race_ids": [
+    "human",
+    "beast",
+    "spirit",
+    "construct"
+  ],
+  "rules": {
+    "stat_growth": "linear_round_down",
+    "skill_cooldown_unit": "completed_player_turn",
+    "effect_turns_include_current_player_turn": true,
+    "convert_orbs_selection": "random_unique_matching_cells_up_to_count",
+    "leader_effects": "apply_if_equipped_as_leader",
+    "conditional_values_evaluate": "during_turn_damage_resolution"
+  },
+  "cards": [
+    {
+      "id": "W001",
+      "name": "潮汐引路人",
+      "element": "water",
+      "race": "human",
+      "rarity": 3,
+      "max_level": 30,
+      "stats": {
+        "level_1": {
+          "hp": 220,
+          "attack": 105,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 1800,
+          "attack": 890,
+          "recovery": 290
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "W001"
+      },
+      "active_skill": {
+        "id": "W001_A",
+        "name": "潮流改向",
+        "cooldown_turns": 5,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "fire",
+            "to": "water",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "W001_L",
+        "name": "潮聲同盟",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "W002",
+      "name": "深海銘文師",
+      "element": "water",
+      "race": "spirit",
+      "rarity": 4,
+      "max_level": 60,
+      "stats": {
+        "level_1": {
+          "hp": 290,
+          "attack": 130,
+          "recovery": 65
+        },
+        "max_level": {
+          "hp": 2490,
+          "attack": 1190,
+          "recovery": 405
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "W002"
+      },
+      "active_skill": {
+        "id": "W002_A",
+        "name": "深藍屏障",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "damage_reduction",
+            "fraction": 0.35,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "W002_L",
+        "name": "沉靜之潮",
+        "effects": [
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "W003",
+      "name": "霜脈巡守",
+      "element": "water",
+      "race": "beast",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 410,
+          "attack": 178,
+          "recovery": 54
+        },
+        "max_level": {
+          "hp": 3280,
+          "attack": 1640,
+          "recovery": 330
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "W003"
+      },
+      "active_skill": {
+        "id": "W003_A",
+        "name": "凝霜鎖域",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "target": "all",
+            "turns": 1
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.6,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "W003_L",
+        "name": "極地共鳴",
+        "effects": [
+          {
+            "type": "conditional_attack_multiplier",
+            "condition": {
+              "min_combo": 5
+            },
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "F001",
+      "name": "炭火旅者",
+      "element": "fire",
+      "race": "human",
+      "rarity": 3,
+      "max_level": 30,
+      "stats": {
+        "level_1": {
+          "hp": 200,
+          "attack": 125,
+          "recovery": 35
+        },
+        "max_level": {
+          "hp": 1650,
+          "attack": 1040,
+          "recovery": 215
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "F001"
+      },
+      "active_skill": {
+        "id": "F001_A",
+        "name": "燼火重燃",
+        "cooldown_turns": 5,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "wood",
+            "to": "fire",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "F001_L",
+        "name": "薪火之心",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "F002",
+      "name": "熔岩鍛匠",
+      "element": "fire",
+      "race": "construct",
+      "rarity": 4,
+      "max_level": 60,
+      "stats": {
+        "level_1": {
+          "hp": 320,
+          "attack": 155,
+          "recovery": 28
+        },
+        "max_level": {
+          "hp": 2700,
+          "attack": 1430,
+          "recovery": 180
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "F002"
+      },
+      "active_skill": {
+        "id": "F002_A",
+        "name": "熔鑄之擊",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "target": "selected_enemy",
+            "stat": "attack",
+            "multiplier": 4,
+            "element": "fire"
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "F002_L",
+        "name": "烈焰工坊",
+        "effects": [
+          {
+            "type": "conditional_attack_multiplier",
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            },
+            "target": "team",
+            "multiplier": 1.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "F003",
+      "name": "赤日獅王",
+      "element": "fire",
+      "race": "beast",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 430,
+          "attack": 205,
+          "recovery": 32
+        },
+        "max_level": {
+          "hp": 3460,
+          "attack": 1890,
+          "recovery": 205
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "F003"
+      },
+      "active_skill": {
+        "id": "F003_A",
+        "name": "日輪崩裂",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "dark",
+            "to": "fire",
+            "count": 6
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.8,
+            "turns": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "F003_L",
+        "name": "燎原之約",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "G001",
+      "name": "森徑藥師",
+      "element": "wood",
+      "race": "human",
+      "rarity": 3,
+      "max_level": 30,
+      "stats": {
+        "level_1": {
+          "hp": 235,
+          "attack": 87,
+          "recovery": 63
+        },
+        "max_level": {
+          "hp": 1950,
+          "attack": 710,
+          "recovery": 390
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "G001"
+      },
+      "active_skill": {
+        "id": "G001_A",
+        "name": "草木回息",
+        "cooldown_turns": 5,
+        "effects": [
+          {
+            "type": "heal",
+            "basis": "team_max_hp",
+            "fraction": 0.22
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "G001_L",
+        "name": "青葉之歌",
+        "effects": [
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "G002",
+      "name": "苔岩護衛",
+      "element": "wood",
+      "race": "construct",
+      "rarity": 4,
+      "max_level": 60,
+      "stats": {
+        "level_1": {
+          "hp": 375,
+          "attack": 105,
+          "recovery": 43
+        },
+        "max_level": {
+          "hp": 3150,
+          "attack": 930,
+          "recovery": 270
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "G002"
+      },
+      "active_skill": {
+        "id": "G002_A",
+        "name": "古根壁壘",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "damage_reduction",
+            "fraction": 0.5,
+            "turns": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "G002_L",
+        "name": "根系庇護",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "G003",
+      "name": "風冠鹿靈",
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 340,
+          "attack": 160,
+          "recovery": 90
+        },
+        "max_level": {
+          "hp": 2790,
+          "attack": 1500,
+          "recovery": 590
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "G003"
+      },
+      "active_skill": {
+        "id": "G003_A",
+        "name": "春風引路",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "extend_move_time",
+            "seconds": 2,
+            "turns": 2
+          },
+          {
+            "type": "convert_orbs",
+            "from": "water",
+            "to": "wood",
+            "count": 4
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "G003_L",
+        "name": "四季輪轉",
+        "effects": [
+          {
+            "type": "conditional_attack_multiplier",
+            "condition": {
+              "min_distinct_attack_elements": 3
+            },
+            "target": "team",
+            "multiplier": 1.65
+          }
+        ]
+      }
+    },
+    {
+      "id": "L001",
+      "name": "星舟斥候",
+      "element": "light",
+      "race": "human",
+      "rarity": 3,
+      "max_level": 30,
+      "stats": {
+        "level_1": {
+          "hp": 210,
+          "attack": 113,
+          "recovery": 50
+        },
+        "max_level": {
+          "hp": 1720,
+          "attack": 950,
+          "recovery": 310
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "L001"
+      },
+      "active_skill": {
+        "id": "L001_A",
+        "name": "星光折返",
+        "cooldown_turns": 5,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "dark",
+            "to": "light",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "L001_L",
+        "name": "晨星指引",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "light"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "L002",
+      "name": "白曜修補師",
+      "element": "light",
+      "race": "construct",
+      "rarity": 4,
+      "max_level": 60,
+      "stats": {
+        "level_1": {
+          "hp": 280,
+          "attack": 120,
+          "recovery": 80
+        },
+        "max_level": {
+          "hp": 2310,
+          "attack": 1080,
+          "recovery": 510
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "L002"
+      },
+      "active_skill": {
+        "id": "L002_A",
+        "name": "碎光重組",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "light",
+            "to": "heal",
+            "count": 5
+          },
+          {
+            "type": "heal",
+            "basis": "team_max_hp",
+            "fraction": 0.12
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "L002_L",
+        "name": "晨曦祝福",
+        "effects": [
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.35
+          }
+        ]
+      }
+    },
+    {
+      "id": "L003",
+      "name": "天穹觀測者",
+      "element": "light",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 355,
+          "attack": 165,
+          "recovery": 85
+        },
+        "max_level": {
+          "hp": 2960,
+          "attack": 1530,
+          "recovery": 560
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "L003"
+      },
+      "active_skill": {
+        "id": "L003_A",
+        "name": "星軌預兆",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "extra_combo",
+            "amount": 2,
+            "turns": 1
+          },
+          {
+            "type": "extend_move_time",
+            "seconds": 1.5,
+            "turns": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "L003_L",
+        "name": "群星列陣",
+        "effects": [
+          {
+            "type": "conditional_attack_multiplier",
+            "condition": {
+              "min_combo": 6
+            },
+            "target": "team",
+            "multiplier": 1.75
+          }
+        ]
+      }
+    },
+    {
+      "id": "D001",
+      "name": "暮影拾荒者",
+      "element": "dark",
+      "race": "human",
+      "rarity": 3,
+      "max_level": 30,
+      "stats": {
+        "level_1": {
+          "hp": 205,
+          "attack": 120,
+          "recovery": 42
+        },
+        "max_level": {
+          "hp": 1690,
+          "attack": 1010,
+          "recovery": 260
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "D001"
+      },
+      "active_skill": {
+        "id": "D001_A",
+        "name": "夜霧聚形",
+        "cooldown_turns": 5,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "light",
+            "to": "dark",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "D001_L",
+        "name": "暮色同行",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "D002",
+      "name": "蝕刻渡鴉",
+      "element": "dark",
+      "race": "beast",
+      "rarity": 4,
+      "max_level": 60,
+      "stats": {
+        "level_1": {
+          "hp": 260,
+          "attack": 180,
+          "recovery": 46
+        },
+        "max_level": {
+          "hp": 2200,
+          "attack": 1650,
+          "recovery": 290
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "D002"
+      },
+      "active_skill": {
+        "id": "D002_A",
+        "name": "夜翼追獵",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "extra_attack",
+            "target": "self",
+            "multiplier": 0.75,
+            "hits": 2,
+            "turns": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "D002_L",
+        "name": "幽翼獵群",
+        "effects": [
+          {
+            "type": "conditional_attack_multiplier",
+            "condition": {
+              "max_hp_fraction": 0.5
+            },
+            "target": "team",
+            "multiplier": 1.55
+          }
+        ]
+      }
+    },
+    {
+      "id": "D003",
+      "name": "空鏡祭司",
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 380,
+          "attack": 185,
+          "recovery": 74
+        },
+        "max_level": {
+          "hp": 3140,
+          "attack": 1710,
+          "recovery": 480
+        }
+      },
+      "art": {
+        "portrait": null,
+        "icon": null,
+        "custom_asset_key": "D003"
+      },
+      "active_skill": {
+        "id": "D003_A",
+        "name": "空鏡低語",
+        "cooldown_turns": 9,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "target": "selected_enemy",
+            "turns": 2
+          },
+          {
+            "type": "enemy_defense_reduction",
+            "target": "selected_enemy",
+            "fraction": 0.4,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "D003_L",
+        "name": "無月之境",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.5
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.15
+          }
+        ]
+      }
+    }
+  ]
+}
