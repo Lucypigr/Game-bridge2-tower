@@ -1,0 +1,65 @@
+name: Godot Web to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'project.godot'
+      - 'main.tscn'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'data/**'
+      - 'export_presets.cfg'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Install Godot and Web template
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=4.4.1-stable
+          release="https://github.com/godotengine/godot-builds/releases/download/$version"
+          curl --fail --location --retry 3 "$release/Godot_v${version}_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot-bin"
+          sudo install -m755 "$RUNNER_TEMP/godot-bin/Godot_v${version}_linux.x86_64" /usr/local/bin/godot
+          curl --fail --location --retry 3 "$release/Godot_v${version}_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          dest="$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          mkdir -p "$dest"
+          unzip -j "$RUNNER_TEMP/templates.tpz" templates/web_nothreads_release.zip templates/version.txt -d "$dest"
+          godot --version
+      - name: Import and test
+        run: |
+          godot --headless --editor --import --quit
+          godot --headless --script res://tests/board_test.gd
+          godot --headless --script res://tests/interaction_test.gd
+      - name: Export Web
+        run: |
+          mkdir -p build/web
+          godot --headless --export-release Web build/web/index.html
+          test -s build/web/index.html
+          test -s build/web/index.wasm
+          test -s build/web/index.pck
+          touch build/web/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
