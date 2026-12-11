@@ -8,6 +8,9 @@ var custom_assets=CustomAssets.new()
 var asset_panel=AssetPanel.new()
 const SFX = preload("res://scripts/sfx.gd")
 const SOUND_RECT=Rect2(330,12,64,37)
+const LEADER_RECT=Rect2(28,128,142,54)
+const LEADER_CLOSE=Rect2(168,715,204,52)
+var leader_open=false
 const SKILL_CAST=Rect2(283,622,192,54)
 const SKILL_CLOSE=Rect2(65,622,192,54)
 var skill_index=-1
@@ -140,6 +143,16 @@ func _cell_at(pos: Vector2) -> int:
 func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened:
 		return
+	if leader_open:
+		if LEADER_CLOSE.has_point(pos):
+			leader_open=false
+			return
+		for i in range(battle.team.size()):
+			if _leader_option_rect(i).has_point(pos):
+				if battle.set_leader(i):
+					_sync_display()
+				return
+		return
 	if skill_index>=0:
 		if SKILL_CLOSE.has_point(pos):
 			skill_index=-1
@@ -175,6 +188,9 @@ func _press(pos: Vector2, id: int) -> void:
 		turns=0
 		status="開始新挑戰"
 		return
+	if LEADER_RECT.has_point(pos):
+		leader_open=true
+		return
 	if battle.outcome!="active":
 		return
 	for i in range(battle.team.size()):
@@ -193,6 +209,41 @@ func _press(pos: Vector2, id: int) -> void:
 		touch_trail.append(pos)
 		moved=false
 		elapsed=0.0
+
+func _leader_option_rect(i: int) -> Rect2:
+	return Rect2(55+(i%2)*220,404+(i/2)*96,210,87)
+
+func _leader_description(effect: Dictionary) -> String:
+	var target=effect.get("target","team")
+	var subject="全隊" if target is String and target=="team" else ELEMENT_NAMES[Battle.ELEMENTS.find(target.element)]+"屬"
+	var stat="攻擊"
+	match effect.type:
+		"hp_multiplier": stat="生命"
+		"recovery_multiplier": stat="回復"
+	return "%s%s ×%s" % [subject,stat,str(effect.multiplier)]
+
+func _draw_leader() -> void:
+	if not leader_open or battle.team.is_empty():
+		return
+	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.82))
+	_panel(Rect2(42,240,456,545),Color("#15243d"),GOLD,12)
+	_center_text("隊長技能",Vector2(270,275),23,GOLD)
+	_center_text("戰鬥開始後不可更換" if battle.encounter_started else "選擇隊長，獲得常駐加成",Vector2(270,304),16,Color("#bdd6f2"))
+	var leader: Dictionary=battle.team[battle.leader_index]
+	_center_text(str(leader.leader.get("name","—")),Vector2(270,339),25,GOLD)
+	_center_text("生命 %d  /  回復 %d" % [battle.max_hp,battle.recovery],Vector2(270,378),18,Color("#9fefbd"))
+	for i in range(battle.team.size()):
+		var rect=_leader_option_rect(i)
+		var card: Dictionary=battle.team[i]
+		var chosen=i==battle.leader_index
+		_panel(rect,Color("#294b50") if chosen else Color("#24344d"),GOLD if chosen else COLORS[card.element],7)
+		_center_text(str(card.name),rect.position+Vector2(105,26),17,GOLD if chosen else Color.WHITE)
+		var effects: Array=card.leader.get("effects",[])
+		if not effects.is_empty():
+			_center_text(_leader_description(effects[0]),rect.position+Vector2(105,52),15,Color("#bad5ed"))
+		_center_text("現任隊長" if chosen else ("已鎖定" if battle.encounter_started else "設為隊長"),rect.position+Vector2(105,73),12,Color("#c9d6df"))
+	_panel(LEADER_CLOSE,Color("#294361"),GOLD,7)
+	_center_text("返回戰鬥",LEADER_CLOSE.get_center()+Vector2(0,7),20)
 
 func _activate_skill() -> void:
 	var i=skill_index
@@ -540,6 +591,7 @@ func _draw() -> void:
 	_panel(RESET_RECT,Color("#263b59"),GOLD,7)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",Vector2(270,938),16,GOLD)
 	_draw_skill()
+	_draw_leader()
 
 func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 	_panel(rect,Color("#101613"),Color("#5d6a58"),3)
@@ -554,7 +606,7 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.8.0")),271,33,11,Color("#e6cc92"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.9.0")),271,33,11,Color("#e6cc92"))
 	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
 	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
@@ -611,16 +663,26 @@ func _draw_battle() -> void:
 		var hit: int=hits[i] if i<hits.size() else 0
 		if active_attacker==i:
 			draw_rect(rect.grow(-1),GOLD,false,3)
+			var bonuses: Array=battle.last.get("leader_multipliers",[])
+			if i<bonuses.size() and bonuses[i]>1.0:
+				_center_text("×"+str(bonuses[i]),Vector2(x+48,416),13,GOLD)
 		_panel(Rect2(x+2,369,19,20),Color("#0d1829"),COLORS[typ],4)
 		_center_text(ELEMENT_NAMES[typ],Vector2(x+12,384),13)
+		if i==battle.leader_index:
+			_panel(Rect2(x+2,391,19,20),Color("#775d31"),GOLD,4)
+			_center_text("L",Vector2(x+12,406),12,GOLD)
 		var cd: int=battle.skill_cd[i]
 		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
 		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)
 		draw_rect(Rect2(x+3,421,70,15),Color(0.02,0.05,0.12,0.84))
 		_center_text(str(hit) if hit>0 and (not resolving or active_attacker==i) else str(card.name),Vector2(x+38,433),10,Color("#f6eacf"))
+	if not battle.team.is_empty():
+		_panel(LEADER_RECT,Color("#203a4b"),GOLD,7)
+		_center_text("隊長技能",Vector2(99,148),13,GOLD)
+		_center_text(str(battle.team[battle.leader_index].leader.get("name","—")),Vector2(99,169),14)
 	if battle.shield_turns>0:
-		_panel(Rect2(28,131,142,28),Color("#244e65"),Color("#82d0ee"),5)
-		_center_text("屏障 %d" % battle.shield_turns,Vector2(99,151),14)
+		_panel(Rect2(28,187,142,28),Color("#244e65"),Color("#82d0ee"),5)
+		_center_text("屏障 %d" % battle.shield_turns,Vector2(99,207),14)
 	_text("隊伍生命",24,457,12,Color("#d4e9fc"))
 	_health_bar(Rect2(101,445,267,13),shown_team_hp,battle.max_hp,Color("#6ac9a9"))
 	_text("%d/%d" % [shown_team_hp,battle.max_hp],379,457,13)
