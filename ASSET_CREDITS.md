@@ -12,3 +12,6 @@ Active default visual assets for Astral Relics:
 
 V0.5's free artwork is superseded by the above original images and no longer referenced in the battle scene. Its source/license credits remain available in the prior Git revision.
 No proprietary game character, image, level or interface artwork is included. 
+
+## Audio
+- Original runtime-generated PCM sound effects (scripts/sfx.gd); no external audio recordings.
