@@ -6,6 +6,17 @@ const CustomAssets = preload("res://scripts/custom_assets.gd")
 const AssetPanel = preload("res://scripts/asset_panel.gd")
 var custom_assets=CustomAssets.new()
 var asset_panel=AssetPanel.new()
+const SFX = preload("res://scripts/sfx.gd")
+const SOUND_RECT=Rect2(330,12,64,37)
+var default_sounds: Dictionary = {}
+var sound_enabled=true
+var shown_enemy_hp=0
+var shown_team_hp=0
+var shown_damage=0
+var active_attacker=-1
+var fx_mode=""
+var fx_start=0.0
+var fx_value=0
 var sound_players: Dictionary = {}
 var last_swap_sound: float = -1.0
 var battle = Battle.new()
@@ -71,6 +82,8 @@ func _ready() -> void:
 		if raw is Dictionary and raw.has("cards") and raw.cards is Array:
 			db_count = raw.cards.size()
 			battle.setup(raw.cards)
+	default_sounds=SFX.build()
+	_sync_display()
 	queue_redraw()
 
 func _process(delta: float) -> void:
@@ -120,12 +133,23 @@ func _cell_at(pos: Vector2) -> int:
 func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened:
 		return
+	if SOUND_RECT.has_point(pos):
+		sound_enabled=not sound_enabled
+		if sound_enabled:
+			play_asset_sound("pick")
+		else:
+			stop_asset_sounds()
+		return
 	if Rect2(398,12,118,37).has_point(pos):
 		asset_panel.show_panel()
 		return
 	if RESET_RECT.has_point(pos):
 		model.reset()
 		battle.reset()
+		_sync_display()
+		shown_damage=0
+		fx_mode=""
+		active_attacker=-1
 		battle_age=10.0
 		motions.clear()
 		drops.clear()
@@ -230,6 +254,8 @@ func _start_falls(origins: Dictionary) -> float:
 
 func _resolve() -> void:
 	resolving=true
+	_sync_display()
+	shown_damage=0
 	combo=0
 	counts=[0,0,0,0,0,0]
 	turns+=1
@@ -267,12 +293,7 @@ func _resolve() -> void:
 	if not model.matches().is_empty():
 		model.reset()
 	battle.resolve(turn_groups)
-	if battle.last.get("damage",0)>0:
-		play_asset_sound("attack")
-	if battle.last.get("heal",0)>0:
-		play_asset_sound("heal")
-	if battle.last.get("received",0)>0:
-		play_asset_sound("hurt")
+	await _animate_combat()
 	if battle.outcome=="won":
 		play_asset_sound("victory")
 	elif battle.outcome=="lost":
@@ -286,6 +307,85 @@ func _resolve() -> void:
 		status="準備下一回合" if combo>0 else "未消除符石，敵方回合推進"
 	resolving=false
 	elapsed=0.0
+
+func _sync_display() -> void:
+	shown_enemy_hp=battle.enemy_hp
+	shown_team_hp=battle.hp
+
+func _start_fx(mode: String, value: int=0) -> void:
+	fx_mode=mode
+	fx_value=value
+	fx_start=time_clock
+
+func _animate_combat() -> void:
+	var hits: Array=battle.last.get("member_hits",[])
+	for i in range(hits.size()):
+		var hit: int=hits[i]
+		if hit<=0:
+			continue
+		active_attacker=i
+		_start_fx("travel",hit)
+		await get_tree().create_timer(0.14).timeout
+		shown_damage+=hit
+		shown_enemy_hp=maxi(0,shown_enemy_hp-hit)
+		_start_fx("impact",hit)
+		play_asset_sound("attack",1.0,battle.team[i].element)
+		await get_tree().create_timer(0.24).timeout
+	active_attacker=-1
+	var healed: int=battle.last.get("heal",0)
+	if healed>0:
+		shown_team_hp=mini(battle.max_hp,shown_team_hp+healed)
+		_start_fx("heal",healed)
+		play_asset_sound("heal")
+		await get_tree().create_timer(0.32).timeout
+	var hurt: int=battle.last.get("received",0)
+	if hurt>0:
+		_start_fx("counter",hurt)
+		await get_tree().create_timer(0.15).timeout
+		shown_team_hp=maxi(0,shown_team_hp-hurt)
+		_start_fx("hurt",hurt)
+		play_asset_sound("hurt")
+		await get_tree().create_timer(0.32).timeout
+	fx_mode=""
+	_sync_display()
+
+func _draw_combat_fx() -> void:
+	var age=maxf(0,time_clock-fx_start)
+	var target=Vector2(270,223)
+	if active_attacker>=0 and active_attacker<battle.team.size():
+		var color: Color=COLORS[battle.team[active_attacker].element]
+		var source=Vector2(62+active_attacker*82,398)
+		if fx_mode=="travel":
+			var t=clampf(age/0.14,0,1)
+			var p=source.lerp(target,t)
+			var tail=source.lerp(target,maxf(0,t-0.32))
+			draw_line(tail,p,Color(color,0.48),12,true)
+			draw_line(tail,p,color.lightened(0.45),4,true)
+			draw_circle(p,11,color)
+			draw_circle(p,5,Color.WHITE)
+		elif fx_mode=="impact":
+			var t=clampf(age/0.24,0,1)
+			draw_circle(target,18+30*t,Color(color,0.16*(1-t)))
+			draw_arc(target,12+65*t,0,TAU,48,Color(color,1-t),4,true)
+			for j in range(9):
+				var direction=Vector2.from_angle(TAU*j/9.0+active_attacker*0.4)
+				draw_line(target+direction*(12+42*t),target+direction*(25+65*t),Color(color.lightened(0.4),1-t),3,true)
+			_center_text(str(fx_value),target+Vector2(2,-26-38*t),29,Color("#101729"))
+			_center_text(str(fx_value),target+Vector2(0,-28-38*t),29,Color("#fff3bd"))
+	elif fx_mode=="counter":
+		var p=target.lerp(Vector2(270,442),clampf(age/0.15,0,1))
+		draw_circle(p,17,Color("#ed7956"))
+		draw_circle(p,8,Color("#fff3bd"))
+	elif fx_mode=="heal" or fx_mode=="hurt":
+		var color=Color("#83f6c6") if fx_mode=="heal" else Color("#ff807e")
+		var t=clampf(age/0.32,0,1)
+		draw_rect(Rect2(24,367,492,72),Color(color,0.12*(1-t)))
+		_center_text(("+" if fx_mode=="heal" else "-")+str(fx_value),Vector2(270,365-20*t),25,color)
+	if resolving and combo>1 and combo_age<0.35 and fx_mode=="":
+		var color=Color("#ffe8a6")
+		var pos=Vector2(270,164-20*combo_age)
+		_center_text("%d COMBO" % combo,pos+Vector2(2,2),30,Color("#101729"))
+		_center_text("%d COMBO" % combo,pos,30,color)
 
 func _text(s: String, x: float, y: float, sz: int, col: Color=Color.WHITE) -> void:
 	draw_string(UI_FONT,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,col)
@@ -330,6 +430,7 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0,0,540,960),BG)
 	_draw_battle()
+	_draw_combat_fx()
 	# The original board geometry and state machine are unchanged.
 	_panel(Rect2(16,462,508,426),Color("#0a1221"),Color("#8f826c"),10)
 	for i in range(model.cells.size()):
@@ -377,8 +478,10 @@ func _draw_battle() -> void:
 	# Distinct project-specific fantasy presentation over the original battle model.
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
-	_text("ASTRAL RELICS",158,33,12,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.6.1")),306,33,11,Color("#e6cc92"))
+	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.7.0")),271,33,11,Color("#e6cc92"))
+	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
+	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
 	_center_text("素材："+("開" if custom_assets.enabled else "關"),Vector2(457,36),14)
 	draw_line(Vector2(18,56),Vector2(522,56),Color("#736a5a"),2,true)
@@ -398,7 +501,7 @@ func _draw_battle() -> void:
 	var enemy_size=enemy_dim*enemy_scale
 	var bounce=sin(time_clock*2.2)*1.5
 	var enemy_pos=Vector2(270-enemy_size.x/2,322-enemy_size.y+bounce)
-	var tint=Color(1.22,1.16,1.08) if battle_age<0.22 and battle.last.get("damage",0)>0 else Color.WHITE
+	var tint=Color(1.22,1.16,1.08) if fx_mode=="impact" and time_clock-fx_start<0.10 else Color.WHITE
 	draw_set_transform(Vector2(270,320),0,Vector2(1,0.23))
 	draw_circle(Vector2.ZERO,76,Color(0.02,0.025,0.06,0.48))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
@@ -410,12 +513,12 @@ func _draw_battle() -> void:
 	_center_text(str(combo),Vector2(73,289),pulse_size,Color("#ffe7ae"))
 	_panel(Rect2(422,226,90,80),Color(0.045,0.09,0.17,0.84),Color("#8493a8"),8)
 	_center_text("傷害",Vector2(467,247),14,Color("#bcd7f5"))
-	_center_text(str(battle.last.get("damage",0)),Vector2(467,284),23,Color("#ffe4a7"))
+	_center_text(str(shown_damage),Vector2(467,284),23,Color("#ffe4a7"))
 	# Enemy bar + name, over a separate information strip.
 	_panel(Rect2(16,335,508,26),Color("#101e32"),Color("#7b8797"),4)
 	_text("焰角守衛",25,353,13,GOLD)
-	_health_bar(Rect2(128,341,236,13),battle.enemy_hp,Battle.ENEMY_MAX,Color("#dc6559"))
-	_text("%d / %d" % [battle.enemy_hp,Battle.ENEMY_MAX],376,353,13,Color("#e0e7fa"))
+	_health_bar(Rect2(128,341,236,13),shown_enemy_hp,Battle.ENEMY_MAX,Color("#dc6559"))
+	_text("%d / %d" % [shown_enemy_hp,Battle.ENEMY_MAX],376,353,13,Color("#e0e7fa"))
 	# Six original, face-focused portraits with element markers and independent damage values.
 	for i in range(battle.team.size()):
 		var card: Dictionary=battle.team[i]
@@ -431,21 +534,26 @@ func _draw_battle() -> void:
 		draw_rect(rect,Color(COLORS[typ],0.85),false,2)
 		var hits: Array=battle.last.get("member_hits",[])
 		var hit: int=hits[i] if i<hits.size() else 0
-		if battle_age<0.65 and hit>0:
+		if active_attacker==i:
 			draw_rect(rect.grow(-1),GOLD,false,3)
 		_panel(Rect2(x+2,369,19,20),Color("#0d1829"),COLORS[typ],4)
 		_center_text(ELEMENT_NAMES[typ],Vector2(x+12,384),13)
 		draw_rect(Rect2(x+3,421,70,15),Color(0.02,0.05,0.12,0.84))
-		_center_text(str(hit) if hit>0 else str(card.name),Vector2(x+38,433),10,Color("#f6eacf"))
+		_center_text(str(hit) if hit>0 and (not resolving or active_attacker==i) else str(card.name),Vector2(x+38,433),10,Color("#f6eacf"))
 	_text("隊伍生命",24,457,12,Color("#d4e9fc"))
-	_health_bar(Rect2(101,445,267,13),battle.hp,battle.max_hp,Color("#6ac9a9"))
-	_text("%d/%d" % [battle.hp,battle.max_hp],379,457,13)
+	_health_bar(Rect2(101,445,267,13),shown_team_hp,battle.max_hp,Color("#6ac9a9"))
+	_text("%d/%d" % [shown_team_hp,battle.max_hp],379,457,13)
 	draw_rect(Rect2(24,461,492,4),Color("#354256"))
 	var remaining=clampf(1.0-elapsed/LIMIT,0,1)
 	draw_rect(Rect2(24,461,492*remaining,4),GOLD.lerp(Color("#ea645f"),1.0-remaining))
 
-func play_asset_sound(event: String, pitch: float=1.0) -> void:
+func play_asset_sound(event: String, pitch: float=1.0, element: int=-1) -> void:
+	if not sound_enabled:
+		return
 	var stream=custom_assets.sound_for(event)
+	if stream==null:
+		var key=event if element<0 else "%s_%d" % [event,element]
+		stream=default_sounds.get(key,default_sounds.get(event))
 	if stream==null:
 		return
 	if not sound_players.has(event):
