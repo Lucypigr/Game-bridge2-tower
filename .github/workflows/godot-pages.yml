@@ -55,6 +55,10 @@ jobs:
           export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-inventory.png"
           xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
           test -s "$RELIC_SCREENSHOT_PATH"
+          export RELIC_VIEW=growth
+          export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-growth.png"
+          xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
+          test -s "$RELIC_SCREENSHOT_PATH"
       - name: Export Web
         run: |
           release_id="${GITHUB_SHA:0:12}"
@@ -75,6 +79,7 @@ jobs:
           PY
           cp "$RUNNER_TEMP/relic-battle.png" "$release_dir/preview.png"
           cp "$RUNNER_TEMP/relic-inventory.png" "$release_dir/inventory-preview.png"
+          cp "$RUNNER_TEMP/relic-growth.png" "$release_dir/growth-preview.png"
           cp "$RUNNER_TEMP/relic-battle.png" build/web/preview.png
           app_version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
           printf '{"commit":"%s","path":"releases/%s/","version":"%s"}\n' "$GITHUB_SHA" "$release_id" "$app_version" > build/web/version.json
