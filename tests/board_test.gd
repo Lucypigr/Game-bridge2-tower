@@ -42,8 +42,8 @@ func _initialize() -> void:
 	assert(is_equal_approx(Battle.affinity(2,1),0.75))
 	assert(is_equal_approx(Battle.affinity(3,4),1.5))
 	var result=battle.resolve([{"type":0,"size":3}])
-	assert(result.member_hits.size()==6 and result.member_hits[5]==195)
-	assert(result.damage==353 and battle.enemy_hp==1147 and battle.cooldown==1)
+	assert(result.member_hits.size()==6 and result.member_hits[5]==244)
+	assert(result.damage==441 and battle.enemy_hp==1059 and battle.cooldown==1)
 	result=battle.resolve([])
 	assert(result.received==260 and battle.hp==1100 and battle.cooldown==2)
 	result=battle.resolve([{"type":5,"size":5}])
@@ -51,7 +51,7 @@ func _initialize() -> void:
 	battle.enemy_hp=1
 	battle.cooldown=1
 	result=battle.resolve([{"type":0,"size":3},{"type":1,"size":3}])
-	assert(result.damage==573 and result.received==0 and battle.outcome=="won")
+	assert(result.damage==679 and result.received==0 and battle.outcome=="won")
 	assert(battle.resolve([]).is_empty())
 	battle.reset()
 	battle.hp=1
@@ -87,6 +87,43 @@ func _initialize() -> void:
 	assert(battle.cast_skill(0,b).is_empty() and battle.skill_cd[0]==0)
 	assert(battle.cast_skill(-1,b).is_empty())
 	print("PASS: starter active skills, no-target and full HP rejection, cooldown, shield expiry and reset")
+	# Leader selection is locked after a successful skill or completed turn.
+	battle.reset()
+	assert(battle.leader_index==0 and battle.set_leader(1))
+	result=battle.resolve([{"type":1,"size":3},{"type":0,"size":3}])
+	assert(result.member_hits[1]==188 and result.member_hits[0]==189)
+	assert(not battle.set_leader(2))
+	battle.reset()
+	assert(battle.leader_index==1 and battle.set_leader(2))
+	assert(battle.recovery==380)
+	battle.hp=500
+	assert(battle.resolve([{"type":5,"size":3}]).heal==380)
+	battle.reset()
+	assert(battle.set_leader(5) and battle.recovery==364)
+	assert(battle.cast_skill(5,b).shield==2 and not battle.set_leader(0))
+	# Additional catalog effects are ready for the later team-building stage.
+	var advanced=Battle.new()
+	advanced.setup(raw.cards,["G002","W003","F002","G003","D002","D003"])
+	assert(advanced.max_hp==2264)
+	assert(advanced.set_leader(1))
+	var matched: Array[int]=[3,0,0,0,0,0]
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[1],matched,4),1.0))
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[1],matched,5),1.8))
+	assert(advanced.set_leader(2))
+	matched=[3,6,0,0,0,0]
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[0],matched,2),1.5))
+	assert(advanced.set_leader(3))
+	matched=[3,3,3,0,0,0]
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[0],matched,3),1.65))
+	assert(advanced.set_leader(4))
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[0],matched,3),1.0))
+	advanced.hp=advanced.max_hp/2
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[0],matched,3),1.55))
+	advanced.reset()
+	assert(advanced.set_leader(5))
+	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[5],matched,3),1.5))
+	assert(advanced.max_hp==2181)
+	print("PASS: leader selection, element and team modifiers, stat recalculation, conditional bonuses and battle lock")
 	var assets=Assets.new()
 	var img=Image.create(12,16,false,Image.FORMAT_RGBA8)
 	img.fill(Color.RED)

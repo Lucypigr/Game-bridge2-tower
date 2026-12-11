@@ -17,23 +17,86 @@ var last: Dictionary = {}
 var skill_cd: Array[int] = []
 var shield_turns=0
 var shield_fraction=0.0
+var leader_index=0
+var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
-func setup(cards: Array) -> void:
+func setup(cards: Array, team_ids: Array=STARTERS) -> void:
 	team.clear()
-	max_hp=0
-	recovery=0
-	for id in STARTERS:
+	leader_index=0
+	for id in team_ids:
 		for card in cards:
 			if card.id==id:
 				var stats: Dictionary=card.stats.level_1
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"name":str(card.name),"skill":card.get("active_skill",{})})
-				max_hp+=int(stats.hp)
-				recovery+=int(stats.recovery)
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{})})
 				break
 	reset()
 
+func leader_effects() -> Array:
+	if leader_index<0 or leader_index>=team.size():
+		return []
+	var skill: Dictionary=team[leader_index].leader
+	return skill.get("effects",[])
+
+func _matches_target(effect: Dictionary, member: Dictionary) -> bool:
+	var target=effect.get("target","team")
+	if target is String and target=="team":
+		return true
+	if target is Dictionary and target.has("element"):
+		return member.element==ELEMENTS.find(target.element)
+	return false
+
+func _stat_multiplier(type: String, member: Dictionary) -> float:
+	var value=1.0
+	for effect in leader_effects():
+		if effect.type==type and _matches_target(effect,member):
+			value*=float(effect.multiplier)
+	return value
+
+func _recalculate_stats() -> void:
+	max_hp=0
+	recovery=0
+	for member in team:
+		max_hp+=roundi(member.hp*_stat_multiplier("hp_multiplier",member))
+		recovery+=roundi(member.recovery*_stat_multiplier("recovery_multiplier",member))
+
+func set_leader(index: int) -> bool:
+	if encounter_started or outcome!="active" or index<0 or index>=team.size():
+		return false
+	leader_index=index
+	_recalculate_stats()
+	hp=max_hp
+	return true
+
+func _condition_met(condition: Dictionary, matched: Array[int], combos: int) -> bool:
+	if condition.has("min_combo") and combos<int(condition.min_combo):
+		return false
+	if condition.has("min_matched_orbs"):
+		for element in condition.min_matched_orbs:
+			var typ=ORBS.find(element)
+			if typ<0 or matched[typ]<int(condition.min_matched_orbs[element]):
+				return false
+	if condition.has("min_distinct_attack_elements"):
+		var distinct=0
+		for typ in range(5):
+			if matched[typ]>0 and team.any(func(member): return member.element==typ):
+				distinct+=1
+		if distinct<int(condition.min_distinct_attack_elements):
+			return false
+	if condition.has("max_hp_fraction") and float(hp)/maxi(1,max_hp)>float(condition.max_hp_fraction):
+		return false
+	return true
+
+func attack_multiplier(member: Dictionary, matched: Array[int], combos: int) -> float:
+	var value=_stat_multiplier("attack_multiplier",member)
+	for effect in leader_effects():
+		if effect.type=="conditional_attack_multiplier" and _matches_target(effect,member) and _condition_met(effect.get("condition",{}),matched,combos):
+			value*=float(effect.multiplier)
+	return value
+
 func reset() -> void:
+	_recalculate_stats()
+	encounter_started=false
 	hp=max_hp
 	enemy_hp=ENEMY_MAX
 	cooldown=ENEMY_PERIOD
@@ -99,6 +162,7 @@ func cast_skill(index: int, board) -> Dictionary:
 				shield_fraction=clampf(float(effect.fraction),0,1)
 				shield_turns=int(effect.turns)
 				result.shield=shield_turns
+	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
 	return result
 
@@ -112,25 +176,34 @@ static func affinity(attacker: int, defender: int) -> float:
 func resolve(groups: Array) -> Dictionary:
 	if outcome!="active":
 		return {}
+	encounter_started=true
+	var matched: Array[int]=[0,0,0,0,0,0]
+	var valid_combos=0
 	var powers: Array[float]=[0.0,0.0,0.0,0.0,0.0,0.0]
-	var multiplier=1.0+0.2*maxi(0,groups.size()-1)
 	for g in groups:
 		var typ: int=g.type
 		var size: int=g.size
 		if typ>=0 and typ<6 and size>=3:
 			powers[typ]+=1.0+0.25*(size-3)
+			matched[typ]+=size
+			valid_combos+=1
+	var multiplier=1.0+0.2*maxi(0,valid_combos-1)
 	var damage=0
 	var attacks: Array[int]=[0,0,0,0,0]
 	var member_hits: Array[int]=[]
+	var leader_multipliers: Array[float]=[]
 	for card in team:
 		var typ: int=card.element
 		if typ>=0 and typ<5:
-			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,ENEMY_ELEMENT))
+			var bonus=attack_multiplier(card,matched,valid_combos)
+			leader_multipliers.append(bonus)
+			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,ENEMY_ELEMENT)*bonus)
 			attacks[typ]+=hit
 			damage+=hit
 			member_hits.append(hit)
 		else:
 			member_hits.append(0)
+			leader_multipliers.append(1.0)
 	var heal=mini(max_hp-hp,roundi(recovery*powers[5]*multiplier))
 	hp+=heal
 	enemy_hp=maxi(0,enemy_hp-damage)
@@ -150,5 +223,5 @@ func resolve(groups: Array) -> Dictionary:
 	shield_turns=maxi(0,shield_turns-1)
 	if shield_turns==0:
 		shield_fraction=0.0
-	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits}
+	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers}
 	return last
