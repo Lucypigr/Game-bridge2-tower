@@ -2,6 +2,18 @@ extends Node2D
 
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Profile = preload("res://scripts/profile.gd")
+var profile=Profile.new()
+var catalog_cards: Array=[]
+var save_enabled=true
+var save_failed=false
+var rewarded_run=false
+var inventory_open=false
+var inventory_slot=0
+var inventory_card=""
+const INVENTORY_RECT=Rect2(276,915,240,34)
+const INVENTORY_CLOSE=Rect2(24,898,240,48)
+const INVENTORY_EQUIP=Rect2(276,898,240,48)
 const CustomAssets = preload("res://scripts/custom_assets.gd")
 const AssetPanel = preload("res://scripts/asset_panel.gd")
 var custom_assets=CustomAssets.new()
@@ -31,7 +43,7 @@ var last_swap_sound: float = -1.0
 var battle = Battle.new()
 var battle_age = 10.0
 const ORIGIN = Vector2(24,470)
-const RESET_RECT=Rect2(24,915,492,34)
+const RESET_RECT=Rect2(24,915,240,34)
 const CELL = 82.0
 const LIMIT = 5.0
 const COLORS = [Color("#48a5da"),Color("#ed7956"),Color("#67b89a"),Color("#e3c46b"),Color("#987ad2"),Color("#e58db7")]
@@ -90,7 +102,11 @@ func _ready() -> void:
 		var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
 		if raw is Dictionary and raw.has("cards") and raw.cards is Array:
 			db_count = raw.cards.size()
-			battle.setup(raw.cards)
+			catalog_cards=raw.cards
+			profile.setup(catalog_cards)
+			if save_enabled:
+				profile.load_progress()
+			_load_team()
 	default_sounds=SFX.build()
 	_sync_display()
 	queue_redraw()
@@ -110,7 +126,7 @@ func _process(delta: float) -> void:
 			drops.erase(i)
 	if selected>=0 and moved:
 		elapsed += delta
-		if elapsed>=LIMIT:
+		if elapsed>=battle.move_limit():
 			_finish_drag()
 	queue_redraw()
 
@@ -144,6 +160,9 @@ func _cell_at(pos: Vector2) -> int:
 func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened:
 		return
+	if inventory_open:
+		_inventory_press(pos)
+		return
 	if leader_open:
 		if LEADER_CLOSE.has_point(pos):
 			leader_open=false
@@ -151,6 +170,8 @@ func _press(pos: Vector2, id: int) -> void:
 		for i in range(battle.team.size()):
 			if _leader_option_rect(i).has_point(pos):
 				if battle.set_leader(i):
+					profile.leader_id=str(battle.team[i].id)
+					_save_profile()
 					_sync_display()
 				return
 		return
@@ -170,9 +191,15 @@ func _press(pos: Vector2, id: int) -> void:
 	if Rect2(398,12,118,37).has_point(pos):
 		asset_panel.show_panel()
 		return
+	if INVENTORY_RECT.has_point(pos):
+		inventory_open=true
+		inventory_slot=0
+		inventory_card=profile.team_ids[0]
+		return
 	if RESET_RECT.has_point(pos):
 		model.reset()
-		battle.reset()
+		_load_team()
+		rewarded_run=false
 		floor_banner=""
 		skill_index=-1
 		skill_flash.clear()
@@ -212,6 +239,101 @@ func _press(pos: Vector2, id: int) -> void:
 		moved=false
 		elapsed=0.0
 
+func _load_team() -> void:
+	battle.setup(catalog_cards,profile.team_ids)
+	battle.set_leader(profile.team_ids.find(profile.leader_id))
+
+func _save_profile() -> void:
+	if save_enabled:
+		save_failed=not profile.save_progress()
+
+func _inventory_team_rect(index: int) -> Rect2:
+	return Rect2(24+index*82,102,76,77)
+
+func _inventory_card_rect(index: int) -> Rect2:
+	return Rect2(24+(index%3)*166,216+(index/3)*76,158,69)
+
+func _can_equip() -> bool:
+	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
+
+func _inventory_press(pos: Vector2) -> void:
+	if INVENTORY_CLOSE.has_point(pos):
+		inventory_open=false
+		return
+	if INVENTORY_EQUIP.has_point(pos):
+		if _can_equip() and profile.equip(inventory_slot,inventory_card):
+			if not battle.encounter_started and battle.outcome=="active":
+				_load_team()
+				_sync_display()
+			_save_profile()
+		return
+	for i in range(profile.team_ids.size()):
+		if _inventory_team_rect(i).has_point(pos):
+			inventory_slot=i
+			inventory_card=profile.team_ids[i]
+			return
+	for i in range(catalog_cards.size()):
+		if _inventory_card_rect(i).has_point(pos):
+			inventory_card=str(catalog_cards[i].id)
+			return
+
+func _card_texture(id: String, element: int) -> Texture2D:
+	var tex=custom_assets.texture_for(id)
+	if tex==null:
+		tex=HERO_ART.get(id)
+	if tex==null:
+		tex=GEM_ART[element]
+	return tex
+
+func _draw_inventory() -> void:
+	if not inventory_open:
+		return
+	draw_rect(Rect2(0,0,540,960),Color("#101d31"))
+	_center_text("卡片背包與隊伍",Vector2(270,38),25,GOLD)
+	_center_text("收藏 %d/%d    金幣 %d    通關 %d" % [profile.owned.size(),catalog_cards.size(),profile.gold,profile.clears],Vector2(270,72),17)
+	_center_text("選擇隊伍位置，再選卡片" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,95),13,Color("#b7cee7"))
+	for i in range(profile.team_ids.size()):
+		var rect=_inventory_team_rect(i)
+		var card: Dictionary=profile.catalog[profile.team_ids[i]]
+		var element=Battle.ELEMENTS.find(card.element)
+		_panel(rect,Color("#23374e"),GOLD if i==inventory_slot else COLORS[element],5)
+		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(3,3),Vector2(70,51)))
+		draw_rect(Rect2(rect.position+Vector2(0,54),Vector2(76,23)),Color("#18273c"))
+		_center_text("隊長" if card.id==profile.leader_id else str(i+1),rect.position+Vector2(38,71),14,GOLD)
+	_center_text("卡片圖鑑",Vector2(270,207),18,GOLD)
+	for i in range(catalog_cards.size()):
+		var card: Dictionary=catalog_cards[i]
+		var rect=_inventory_card_rect(i)
+		var element=Battle.ELEMENTS.find(card.element)
+		var owned_card=card.id in profile.owned
+		_panel(rect,Color("#283c56") if owned_card else Color("#18243a"),GOLD if card.id==inventory_card else COLORS[element],6)
+		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(47,61)),Color.WHITE if owned_card else Color(0.4,0.4,0.4))
+		_text(str(card.name),rect.position.x+55,rect.position.y+23,13)
+		_text(ELEMENT_NAMES[element]+"屬  "+str(card.rarity)+"★",rect.position.x+55,rect.position.y+43,12,GOLD)
+		_text("隊伍中" if card.id in profile.team_ids else ("已取得" if owned_card else "未取得"),rect.position.x+55,rect.position.y+59,12,Color("#93dfbd") if owned_card else Color("#9bacc1"))
+	var card: Dictionary=profile.catalog.get(inventory_card,{})
+	_panel(Rect2(24,603,492,279),Color("#203149"),GOLD,8)
+	if not card.is_empty():
+		var stats: Dictionary=card.stats.level_1
+		_text(str(card.name)+"  Lv.1",40,633,20,GOLD)
+		_text("生命 %d   攻擊 %d   回復 %d" % [stats.hp,stats.attack,stats.recovery],40,661,17)
+		_text("主動："+str(card.active_skill.name)+"  CD "+str(card.active_skill.cooldown_turns),40,695,16,GOLD)
+		var y=721
+		for effect in card.active_skill.effects:
+			_text(_skill_description(effect),40,y,15)
+			y+=23
+		_text("隊長："+str(card.leader_skill.name),40,789,16,GOLD)
+		y=814
+		for effect in card.leader_skill.effects:
+			_text(_leader_description(effect),40,y,14)
+			y+=21
+		var note="存檔失敗：瀏覽器儲存受限" if save_failed else ("未取得：完成關卡可解鎖新卡" if not card.id in profile.owned else "已取得")
+		_text(note,40,865,14,Color("#ffbb98") if save_failed else Color("#adddcc"))
+	_panel(INVENTORY_CLOSE,Color("#294361"),GOLD,7)
+	_center_text("返回戰鬥",INVENTORY_CLOSE.get_center()+Vector2(0,6),18)
+	_panel(INVENTORY_EQUIP,Color("#285a65") if _can_equip() else Color("#293143"),GOLD if _can_equip() else Color("#66728a"),7)
+	_center_text("編入隊伍" if battle.outcome=="active" else "下次挑戰生效",INVENTORY_EQUIP.get_center()+Vector2(0,6),18)
+
 func _leader_option_rect(i: int) -> Rect2:
 	return Rect2(55+(i%2)*220,404+(i/2)*96,210,87)
 
@@ -222,7 +344,18 @@ func _leader_description(effect: Dictionary) -> String:
 	match effect.type:
 		"hp_multiplier": stat="生命"
 		"recovery_multiplier": stat="回復"
-	return "%s%s ×%s" % [subject,stat,str(effect.multiplier)]
+	var desc="%s%s ×%s" % [subject,stat,str(effect.multiplier)]
+	var condition: Dictionary=effect.get("condition",{})
+	if condition.has("min_combo"):
+		desc+=" · %d Combo" % int(condition.min_combo)
+	elif condition.has("min_matched_orbs"):
+		for element in condition.min_matched_orbs:
+			desc+=" · %s%d顆" % [ELEMENT_NAMES[Battle.ORBS.find(element)],int(condition.min_matched_orbs[element])]
+	elif condition.has("min_distinct_attack_elements"):
+		desc+=" · %d屬攻擊" % int(condition.min_distinct_attack_elements)
+	elif condition.has("max_hp_fraction"):
+		desc+=" · 半血以下"
+	return desc
 
 func _draw_leader() -> void:
 	if not leader_open or battle.team.is_empty():
@@ -249,6 +382,7 @@ func _draw_leader() -> void:
 
 func _activate_skill() -> void:
 	var i=skill_index
+	var previous_enemy=battle.enemy_hp
 	var result=battle.cast_skill(i,model)
 	if result.is_empty():
 		return
@@ -260,6 +394,22 @@ func _activate_skill() -> void:
 	if result.heal>0:
 		_start_fx("heal",result.heal)
 		play_asset_sound("heal")
+	if result.damage>0:
+		resolving=true
+		shown_enemy_hp=previous_enemy
+		shown_damage=0
+		active_attacker=i
+		_start_fx("travel",int(result.damage))
+		await get_tree().create_timer(0.14).timeout
+		shown_enemy_hp=battle.enemy_hp
+		shown_damage=int(result.damage)
+		_start_fx("impact",int(result.damage))
+		play_asset_sound("attack",1.0,battle.team[i].element)
+		await get_tree().create_timer(0.24).timeout
+		active_attacker=-1
+		fx_mode=""
+		await _finish_encounter()
+		resolving=false
 	queue_redraw()
 
 func _skill_description(effect: Dictionary) -> String:
@@ -270,6 +420,13 @@ func _skill_description(effect: Dictionary) -> String:
 			return "恢復隊伍最大生命的 %d%%" % roundi(float(effect.fraction)*100)
 		"damage_reduction":
 			return "%d 回合內受到傷害降低 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
+		"enemy_delay": return "敵方攻擊延遲 %d 回合" % int(effect.turns)
+		"direct_damage": return "立即造成攻擊力 ×%s 傷害" % str(effect.multiplier)
+		"attack_buff": return "%d 回合%s屬攻擊 ×%s" % [int(effect.turns),ELEMENT_NAMES[Battle.ELEMENTS.find(effect.target.element)],str(effect.multiplier)]
+		"extend_move_time": return "%d 回合轉珠時間 +%s 秒" % [int(effect.turns),str(effect.seconds)]
+		"extra_combo": return "%d 回合額外 %d Combo" % [int(effect.turns),int(effect.amount)]
+		"extra_attack": return "%d 回合自身追擊 %d 次 ×%s" % [int(effect.turns),int(effect.hits),str(effect.multiplier)]
+		"enemy_defense_reduction": return "%d 回合敵方受到傷害 +%d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
 	return "尚未開放"
 
 func _draw_skill() -> void:
@@ -418,7 +575,13 @@ func _resolve() -> void:
 	if not model.matches().is_empty():
 		model.reset()
 	battle.resolve(turn_groups)
+	combo=int(battle.last.get("effective_combo",combo))
 	await _animate_combat()
+	await _finish_encounter()
+	resolving=false
+	elapsed=0.0
+
+func _finish_encounter() -> void:
 	if battle.outcome=="floor_clear":
 		floor_banner="第 %d 層通過" % (battle.floor_index+1)
 		status=floor_banner
@@ -434,13 +597,19 @@ func _resolve() -> void:
 		play_asset_sound("defeat")
 	battle_age=0.0
 	if battle.outcome=="won":
-		status="勝利！關卡全部通過"
+		if not rewarded_run:
+			rewarded_run=true
+			var reward=profile.award_clear()
+			_save_profile()
+			status="通關！金幣 +100"
+			if not reward.is_empty():
+				status+="  新卡："+str(profile.catalog[reward].name)
+		else:
+			status="勝利！關卡全部通過"
 	elif battle.outcome=="lost":
 		status="戰敗！再次挑戰"
 	else:
 		status="準備下一回合" if combo>0 else "未消除符石，敵方回合推進"
-	resolving=false
-	elapsed=0.0
 
 func _sync_display() -> void:
 	shown_enemy_hp=battle.enemy_hp
@@ -615,9 +784,12 @@ func _draw() -> void:
 		_orb(visual_pos,model.cells[selected],39,true)
 	_center_text(status,Vector2(270,906),15,Color("#dce7fa"))
 	_panel(RESET_RECT,Color("#263b59"),GOLD,7)
-	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",Vector2(270,938),16,GOLD)
+	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_panel(INVENTORY_RECT,Color("#263b59"),GOLD,7)
+	_center_text("背包 %d/15" % profile.owned.size(),INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
 	_draw_leader()
+	_draw_inventory()
 
 func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 	_panel(rect,Color("#101613"),Color("#5d6a58"),3)
@@ -632,7 +804,7 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.10.0")),271,33,11,Color("#e6cc92"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.11.0")),271,33,11,Color("#e6cc92"))
 	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
 	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
@@ -694,9 +866,7 @@ func _draw_battle() -> void:
 		var typ: int=card.element
 		var x=24+i*82
 		var rect=Rect2(x,367,76,72)
-		var tex=custom_assets.texture_for(card.id)
-		if tex==null:
-			tex=HERO_ART.get(card.id)
+		var tex=_card_texture(str(card.id),typ)
 		_panel(rect,Color("#152540"),COLORS[typ],5)
 		if tex!=null:
 			_crop_texture(tex,rect.grow(-3))
@@ -729,7 +899,7 @@ func _draw_battle() -> void:
 	_health_bar(Rect2(101,445,267,13),shown_team_hp,battle.max_hp,Color("#6ac9a9"))
 	_text("%d/%d" % [shown_team_hp,battle.max_hp],379,457,13)
 	draw_rect(Rect2(24,461,492,4),Color("#354256"))
-	var remaining=clampf(1.0-elapsed/LIMIT,0,1)
+	var remaining=clampf(1.0-elapsed/battle.move_limit(),0,1)
 	draw_rect(Rect2(24,461,492*remaining,4),GOLD.lerp(Color("#ea645f"),1.0-remaining))
 
 func play_asset_sound(event: String, pitch: float=1.0, element: int=-1) -> void:
