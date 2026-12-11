@@ -1,5 +1,6 @@
 extends SceneTree
 const Board=preload("res://scripts/board.gd")
+const Battle=preload("res://scripts/battle.gd")
 func _initialize() -> void:
 	var b=Board.new()
 	for seed_value in range(100):
@@ -31,4 +32,32 @@ func _initialize() -> void:
 		assert(b.cells[x]>=0)
 	print("PASS: gravity origin mapping")
 	print("PASS: 100 seeded boards, adjacency, gravity/refill and intersecting group")
+	var battle=Battle.new()
+	var raw=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
+	battle.setup(raw.cards)
+	assert(battle.team.size()==5)
+	assert(battle.max_hp==1070)
+	assert(is_equal_approx(Battle.affinity(0,1),1.5))
+	assert(is_equal_approx(Battle.affinity(2,1),0.75))
+	assert(is_equal_approx(Battle.affinity(3,4),1.5))
+	var result=battle.resolve([{"type":0,"size":3}])
+	assert(result.damage==158 and battle.enemy_hp==1342 and battle.cooldown==1)
+	result=battle.resolve([])
+	assert(result.received==260 and battle.hp==810 and battle.cooldown==2)
+	result=battle.resolve([{"type":5,"size":5}])
+	assert(result.heal==260 and battle.hp==1070)
+	battle.enemy_hp=1
+	battle.cooldown=1
+	result=battle.resolve([{"type":0,"size":3},{"type":1,"size":3}])
+	assert(result.damage==339 and result.received==0 and battle.outcome=="won")
+	assert(battle.resolve([]).is_empty())
+	battle.reset()
+	battle.hp=1
+	battle.cooldown=1
+	result=battle.resolve([])
+	assert(battle.hp==0 and battle.outcome=="lost" and result.received==1)
+	battle.reset()
+	assert(battle.hp==1070 and battle.enemy_hp==Battle.ENEMY_MAX and battle.outcome=="active")
+	print("PASS: card stats, affinity, combo damage, healing cap, enemy countdown, win/loss, reset")
 	quit()
+
