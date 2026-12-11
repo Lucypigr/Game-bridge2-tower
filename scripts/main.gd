@@ -1,6 +1,9 @@
 extends Node2D
 
 const Board = preload("res://scripts/board.gd")
+const Battle = preload("res://scripts/battle.gd")
+var battle = Battle.new()
+var battle_age = 10.0
 const ORIGIN = Vector2(24,365)
 const CELL = 82.0
 const LIMIT = 5.0
@@ -37,10 +40,12 @@ func _ready() -> void:
 		var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
 		if raw is Dictionary and raw.has("cards") and raw.cards is Array:
 			db_count = raw.cards.size()
+			battle.setup(raw.cards)
 	queue_redraw()
 
 func _process(delta: float) -> void:
 	time_clock += delta
+	battle_age += delta
 	match_age += delta
 	combo_age += delta
 	for i in motions.keys():
@@ -87,6 +92,8 @@ func _press(pos: Vector2, id: int) -> void:
 		return
 	if Rect2(24,832,492,55).has_point(pos):
 		model.reset()
+		battle.reset()
+		battle_age=10.0
 		motions.clear()
 		drops.clear()
 		touch_trail.clear()
@@ -94,7 +101,9 @@ func _press(pos: Vector2, id: int) -> void:
 		counts=[0,0,0,0,0,0]
 		total_score=0
 		turns=0
-		status="New board"
+		status="New encounter"
+		return
+	if battle.outcome!="active":
 		return
 	var index = _cell_at(pos)
 	if index>=0:
@@ -188,6 +197,7 @@ func _resolve() -> void:
 	counts=[0,0,0,0,0,0]
 	turns+=1
 	status="Resolving..."
+	var turn_groups: Array = []
 	# Finish the last swap before displaying any match result.
 	await get_tree().create_timer(SWAP_SECONDS).timeout
 	motions.clear()
@@ -198,6 +208,7 @@ func _resolve() -> void:
 			break
 		cascades+=1
 		for group in groups:
+			turn_groups.append({"type":model.cells[group[0]],"size":group.size()})
 			combo+=1
 			combo_age=0.0
 			match_age=0.0
@@ -216,7 +227,14 @@ func _resolve() -> void:
 		drops.clear()
 	if not model.matches().is_empty():
 		model.reset()
-	status="Ready for your next move" if combo>0 else "No match - try a new path"
+	battle.resolve(turn_groups)
+	battle_age=0.0
+	if battle.outcome=="won":
+		status="VICTORY - guardian defeated!"
+	elif battle.outcome=="lost":
+		status="DEFEAT - try again"
+	else:
+		status="Ready for your next move" if combo>0 else "No match - enemy advances"
 	resolving=false
 	elapsed=0.0
 
@@ -239,15 +257,10 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0,0,540,960),BG)
-	_text("ASTRAL RELICS",24,64,32,Color("#e6c97e"))
-	_text("PUZZLE LAB  /  PHASE 01",24,99,16,Color("#91a2ba"))
-	draw_rect(Rect2(24,135,492,163),Color("#203149"))
-	_text("COMBO",44,170,18,Color("#a2b3cb"))
-	var pulse_size=54+roundi(14.0*maxf(0.0,1.0-combo_age*5.0))
-	_text(str(combo),44,235,pulse_size,Color("#f1ce78"))
-	_text("SCORE",280,170,18,Color("#a2b3cb"))
-	_text(str(total_score),280,218,32)
-	_text("TURN "+str(turns)+"  |  CARDS "+str(db_count),280,258,16,Color("#a2b3cb"))
+	_text("ASTRAL RELICS",24,44,26,Color("#e6c97e"))
+	_text("BATTLE  /  EMBER VAULT",24,70,13,Color("#91a2ba"))
+	_text("SCORE "+str(total_score),390,65,13,Color("#a2b3cb"))
+	_draw_battle()
 	_text(status,24,326,19)
 	draw_rect(Rect2(24,338,492,9),Color("#374760"))
 	var remaining = clampf(1.0-elapsed/LIMIT,0,1)
@@ -287,5 +300,43 @@ func _draw() -> void:
 		_orb(Vector2(58+i*84,799),i,13)
 		_text(str(counts[i]),73+i*84,805,17)
 	draw_rect(Rect2(24,832,492,55),Color("#314962"))
-	_text("RESET BOARD",183,867,22)
-	_text("Drag freely  •  Release to match",24,928,18,Color("#91a2ba"))
+	_text("NEW ENCOUNTER" if battle.outcome=="active" else "PLAY AGAIN",156,867,22)
+	_text("Drag freely  /  Release to attack",24,928,18,Color("#91a2ba"))
+
+
+
+func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
+	draw_rect(rect,Color("#0a1423"))
+	draw_rect(Rect2(rect.position,Vector2(rect.size.x*clampf(float(value)/maxi(1,maximum),0,1),rect.size.y)),color)
+
+func _draw_battle() -> void:
+	draw_rect(Rect2(24,84,492,132),Color("#203149"))
+	# Original geometric guardian, no third-party assets.
+	var center=Vector2(100,147)
+	var hit=1.0 if battle_age<0.22 and battle.last.get("damage",0)>0 else 0.0
+	var guard_color=Color("#ed7956").lerp(Color.WHITE,hit)
+	draw_circle(center,50,Color("#131e2e"))
+	draw_arc(center,43,0,TAU,48,guard_color.darkened(0.45),2,true)
+	for side in [-1,1]:
+		var v=float(side)
+		draw_colored_polygon(PackedVector2Array([center+Vector2(v*14,-18),center+Vector2(v*45,-32),center+Vector2(v*33,12),center+Vector2(v*12,30)]),guard_color.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([center+Vector2(0,-42),center+Vector2(22,0),center+Vector2(0,40),center+Vector2(-22,0)]),guard_color)
+	draw_circle(center,8,Color("#ffedbc") if battle.enemy_hp>0 else Color("#3c4656"))
+	_text("EMBER GUARDIAN",169,106,15,guard_color)
+	_text("HP  %d / %d" % [battle.enemy_hp,Battle.ENEMY_MAX],169,130,15)
+	_health_bar(Rect2(169,137,320,10),battle.enemy_hp,Battle.ENEMY_MAX,Color("#e27a54"))
+	_text("Attack in %d turns" % battle.cooldown if battle.outcome=="active" else ("Guardian defeated" if battle.outcome=="won" else "Team defeated"),169,169,15,Color("#e6c97e"))
+	_text("Hit %d   /   Taken %d" % [battle.last.get("damage",0),battle.last.get("received",0)],169,196,15,Color("#aabbd0"))
+	# Flash each active team member once, with a readable last-turn hit total.
+	for i in range(battle.team.size()):
+		var c=Vector2(47+i*52,248)
+		var attacks: Array=battle.last.get("attacks",[0,0,0,0,0])
+		_orb(c,i,19,battle_age<0.65 and attacks[i]>0)
+		_text(str(attacks[i]),c.x-12,278,12,Color("#b7c5d6"))
+	_text("COMBO",344,237,12,Color("#a2b3cb"))
+	var pulse_size=34+roundi(8.0*maxf(0.0,1.0-combo_age*5.0))
+	_text(str(combo),344,275,pulse_size,Color("#f1ce78"))
+	_text("TURN "+str(turns),422,270,15,Color("#a2b3cb"))
+	_text("TEAM HP %d/%d" % [battle.hp,battle.max_hp],24,302,15)
+	_health_bar(Rect2(244,289,183,13),battle.hp,battle.max_hp,Color("#67b89a"))
+	_text("+%d" % battle.last.get("heal",0),442,302,15,Color("#67b89a"))
