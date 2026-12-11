@@ -14,8 +14,28 @@ const ORIGIN = Vector2(24,365)
 const CELL = 82.0
 const LIMIT = 5.0
 const COLORS = [Color("#48a5da"),Color("#ed7956"),Color("#67b89a"),Color("#e3c46b"),Color("#987ad2"),Color("#e58db7")]
-const SYMBOLS = ["W","F","N","L","D","+"]
-const BG = Color("#101b2d")
+const GEM_ART = [
+	preload("res://assets/visual/water.png"),
+	preload("res://assets/visual/fire.png"),
+	preload("res://assets/visual/wood.png"),
+	preload("res://assets/visual/light.png"),
+	preload("res://assets/visual/dark.png"),
+	preload("res://assets/visual/heal.png")
+]
+const HERO_ART = {
+	"W001":preload("res://assets/visual/W001.jpg"),
+	"F001":preload("res://assets/visual/F001.jpg"),
+	"G001":preload("res://assets/visual/G001.jpg"),
+	"L001":preload("res://assets/visual/L001.jpg"),
+	"D001":preload("res://assets/visual/D001.jpg"),
+	"W002":preload("res://assets/visual/W002.jpg")
+}
+const ARENA_ART=preload("res://assets/visual/arena.jpg")
+const ENEMY_ART=preload("res://assets/visual/enemy.jpg")
+const UI_FONT=preload("res://assets/visual/astral_ui.otf")
+const GOLD=Color("#d9b97c")
+const ELEMENT_NAMES=["水","火","木","光","暗","心"]
+const BG = Color("#10201e")
 var model = Board.new()
 var selected = -1
 var pointer = -2
@@ -29,7 +49,7 @@ var total_score = 0
 var turns = 0
 var counts: Array[int] = [0,0,0,0,0,0]
 var flash = {}
-var status = "Hold and drag a relic"
+var status = "按住符石，自由拖曳"
 var db_count = 0
 const SWAP_SECONDS = 0.085
 const MATCH_SECONDS = 0.19
@@ -39,6 +59,7 @@ var match_age = 0.0
 var combo_age = 10.0
 var touch_trail: Array[Vector2] = []
 var time_clock = 0.0
+var panel_cache: Dictionary = {}
 
 func _ready() -> void:
 	asset_panel.assets=custom_assets
@@ -112,7 +133,7 @@ func _press(pos: Vector2, id: int) -> void:
 		counts=[0,0,0,0,0,0]
 		total_score=0
 		turns=0
-		status="New encounter"
+		status="開始新挑戰"
 		return
 	if battle.outcome!="active":
 		return
@@ -149,7 +170,7 @@ func _move(pos: Vector2) -> void:
 					play_asset_sound("swap")
 					last_swap_sound=time_clock
 				moved=true
-				status="Arrange matching relics"
+				status="移動符石，連成三顆"
 	if touch_trail.is_empty() or touch_trail[-1].distance_to(end)>8.0:
 		touch_trail.append(end)
 		if touch_trail.size()>7:
@@ -166,7 +187,7 @@ func _finish_drag() -> void:
 	touch_trail.clear()
 	motions[landing]={"from":visual_pos,"start":time_clock,"duration":SWAP_SECONDS}
 	if not moved:
-		status="Hold and drag a relic"
+		status="按住符石，自由拖曳"
 		return
 	moved=false
 	_resolve()
@@ -211,7 +232,7 @@ func _resolve() -> void:
 	combo=0
 	counts=[0,0,0,0,0,0]
 	turns+=1
-	status="Resolving..."
+	status="結算連擊中"
 	var turn_groups: Array = []
 	# Finish the last swap before displaying any match result.
 	await get_tree().create_timer(SWAP_SECONDS).timeout
@@ -257,54 +278,68 @@ func _resolve() -> void:
 		play_asset_sound("defeat")
 	battle_age=0.0
 	if battle.outcome=="won":
-		status="VICTORY - guardian defeated!"
+		status="勝利！已擊敗守衛"
 	elif battle.outcome=="lost":
-		status="DEFEAT - try again"
+		status="戰敗！再次挑戰"
 	else:
-		status="Ready for your next move" if combo>0 else "No match - enemy advances"
+		status="準備下一回合" if combo>0 else "未消除符石，敵方回合推進"
 	resolving=false
 	elapsed=0.0
 
 func _text(s: String, x: float, y: float, sz: int, col: Color=Color.WHITE) -> void:
-	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,col)
+	draw_string(UI_FONT,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,col)
+
+func _center_text(s: String, center: Vector2, sz: int, col: Color=Color.WHITE) -> void:
+	var width=UI_FONT.get_string_size(s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+	_text(s,center.x-width/2,center.y,sz,col)
+
+func _panel(rect: Rect2, fill: Color, edge: Color=Color("#796348"), radius: int=9) -> void:
+	var key=[fill,edge,radius]
+	if not panel_cache.has(key):
+		var style=StyleBoxFlat.new()
+		style.bg_color=fill
+		style.border_color=edge
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(radius)
+		panel_cache[key]=style
+	draw_style_box(panel_cache[key],rect)
+
+func _crop_texture(tex: Texture2D, rect: Rect2, tint: Color=Color.WHITE) -> void:
+	var dim=tex.get_size()
+	var aspect=rect.size.x/rect.size.y
+	var source=dim
+	if dim.x/dim.y>aspect:
+		source.x=dim.y*aspect
+	else:
+		source.y=dim.x/aspect
+	draw_texture_rect_region(tex,rect,Rect2((dim-source)/2,source),tint)
 
 func _orb(center: Vector2, typ: int, r: float, bright: bool=false) -> void:
-	var c: Color = COLORS[typ]
-	draw_circle(center+Vector2(0,4),r,Color("#081321"))
-	draw_circle(center,r,c.darkened(0.28))
-	draw_circle(center-Vector2(0,2),r-4,c)
-	draw_arc(center,r-1,-PI,PI,48,c.lightened(0.35),2,true)
-	draw_circle(center-Vector2(r*0.28,r*0.36),r*0.18,Color(1,1,1,0.35))
+	var tex: Texture2D=GEM_ART[typ]
+	var size=tex.get_size()
+	size*=r*2.0/maxf(size.x,size.y)
+	draw_circle(center+Vector2(0,4),r*0.76,Color(0.03,0.05,0.06,0.58))
 	if bright:
-		draw_arc(center,r+3,0,TAU,48,Color.WHITE,3,true)
-	var f = ThemeDB.fallback_font
-	var font_size = maxi(8,roundi(r*0.72))
-	var width = f.get_string_size(SYMBOLS[typ],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
-	draw_string(f,center+Vector2(-width/2,font_size*0.32),SYMBOLS[typ],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color("#172338"))
+		draw_circle(center,r*1.08,Color(COLORS[typ],0.24))
+		draw_arc(center,r*1.08,0,TAU,48,GOLD,2.0,true)
+	draw_texture_rect(tex,Rect2(center-size/2,size),false)
+	if bright:
+		draw_arc(center,r*0.98,0,TAU,48,Color(1,1,1,0.65),1.5,true)
 
 func _draw() -> void:
 	draw_rect(Rect2(0,0,540,960),BG)
-	_text("ASTRAL RELICS",24,44,26,Color("#e6c97e"))
-	draw_rect(Rect2(398,12,118,37),Color("#314962"))
-	_text("ASSETS "+("ON" if custom_assets.enabled else "OFF"),405,35,14)
-	_text("BATTLE  /  EMBER VAULT",24,70,13,Color("#91a2ba"))
-	_text("SCORE "+str(total_score),390,65,13,Color("#a2b3cb"))
 	_draw_battle()
-	_text(status,24,326,19)
-	draw_rect(Rect2(24,338,492,9),Color("#374760"))
-	var remaining = clampf(1.0-elapsed/LIMIT,0,1)
-	draw_rect(Rect2(24,338,492*remaining,9),Color("#dfbd71").lerp(Color("#f36c58"),1.0-remaining))
+	# The original board geometry and state machine are unchanged.
+	_panel(Rect2(16,357,508,426),Color("#0a1515"),Color("#98815a"),8)
 	for i in range(model.cells.size()):
-		var rect = Rect2(ORIGIN+Vector2(i%Board.W,(i/Board.W))*CELL+Vector2(2,2),Vector2(CELL-4,CELL-4))
-		draw_rect(rect,Color("#293952") if (i%Board.W+i/Board.W)%2==0 else Color("#24344a"))
-	# Draw the grid first, then animations above it so tiles do not cover each other.
+		var rect=Rect2(ORIGIN+Vector2(i%Board.W,(i/Board.W))*CELL+Vector2(2,2),Vector2(CELL-4,CELL-4))
+		_panel(rect,Color("#253a36") if (i%Board.W+i/Board.W)%2==0 else Color("#1c302e"),Color("#354941"),8)
 	for i in range(model.cells.size()):
 		if model.cells[i]<0 or i==selected:
 			continue
 		var pos = _orb_position(i)
-		var radius = 32.0
+		var radius = 34.0
 		if drops.has(i):
-			# Enter the board from its upper edge, without drawing over the HUD.
 			radius=minf(radius,pos.y-ORIGIN.y)
 			if radius<4.0:
 				continue
@@ -321,64 +356,84 @@ func _draw() -> void:
 			_orb(pos,model.cells[i],radius,flash.has(i))
 	if selected>=0:
 		var marker = _center(selected)
-		draw_arc(marker,36,0,TAU,40,Color(1,0.87,0.55,0.66),3,true)
+		draw_arc(marker,37,0,TAU,40,Color(1,0.87,0.55,0.66),3,true)
 		for j in range(1,touch_trail.size()):
 			draw_line(touch_trail[j-1],touch_trail[j],Color(1,0.88,0.6,float(j)/touch_trail.size()*0.24),4,true)
 		_orb(visual_pos,model.cells[selected],36,true)
 	for i in range(6):
-		_orb(Vector2(58+i*84,799),i,13)
-		_text(str(counts[i]),73+i*84,805,17)
-	draw_rect(Rect2(24,832,492,55),Color("#314962"))
-	_text("NEW ENCOUNTER" if battle.outcome=="active" else "PLAY AGAIN",156,867,22)
-	_text("Drag freely  /  Release to attack",24,928,18,Color("#91a2ba"))
-
-
+		_orb(Vector2(45+i*82,800),i,13)
+		_text(str(counts[i]),63+i*82,805,14,Color("#e2dfcf"))
+	_center_text(status,Vector2(270,826),15,Color("#d7dcbf"))
+	_panel(Rect2(24,832,492,55),Color("#2e4437"),GOLD)
+	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",Vector2(270,867),22,GOLD)
+	_center_text("長按拖曳  /  三顆連線  /  放手攻擊",Vector2(270,926),16,Color("#aab5a6"))
 
 func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
-	draw_rect(rect,Color("#0a1423"))
-	draw_rect(Rect2(rect.position,Vector2(rect.size.x*clampf(float(value)/maxi(1,maximum),0,1),rect.size.y)),color)
+	_panel(rect,Color("#101613"),Color("#5d6a58"),3)
+	var inner=rect.grow(-2)
+	inner.size.x*=clampf(float(value)/maxi(1,maximum),0,1)
+	if inner.size.x>0:
+		draw_rect(inner,color)
+		draw_rect(Rect2(inner.position,Vector2(inner.size.x,2)),color.lightened(0.32))
 
 func _draw_battle() -> void:
-	draw_rect(Rect2(24,84,492,132),Color("#203149"))
-	# Original geometric guardian, no third-party assets.
-	var center=Vector2(100,147)
-	var hit=1.0 if battle_age<0.22 and battle.last.get("damage",0)>0 else 0.0
-	var guard_color=Color("#ed7956").lerp(Color.WHITE,hit)
-	draw_circle(center,50,Color("#131e2e"))
-	draw_arc(center,43,0,TAU,48,guard_color.darkened(0.45),2,true)
-	for side in [-1,1]:
-		var v=float(side)
-		draw_colored_polygon(PackedVector2Array([center+Vector2(v*14,-18),center+Vector2(v*45,-32),center+Vector2(v*33,12),center+Vector2(v*12,30)]),guard_color.darkened(0.25))
-	draw_colored_polygon(PackedVector2Array([center+Vector2(0,-42),center+Vector2(22,0),center+Vector2(0,40),center+Vector2(-22,0)]),guard_color)
-	draw_circle(center,8,Color("#ffedbc") if battle.enemy_hp>0 else Color("#3c4656"))
-	_text("EMBER GUARDIAN",169,106,15,guard_color)
-	_text("HP  %d / %d" % [battle.enemy_hp,Battle.ENEMY_MAX],169,130,15)
-	_health_bar(Rect2(169,137,320,10),battle.enemy_hp,Battle.ENEMY_MAX,Color("#e27a54"))
-	_text("Attack in %d turns" % battle.cooldown if battle.outcome=="active" else ("Guardian defeated" if battle.outcome=="won" else "Team defeated"),169,169,15,Color("#e6c97e"))
-	_text("Hit %d   /   Taken %d" % [battle.last.get("damage",0),battle.last.get("received",0)],169,196,15,Color("#aabbd0"))
-	# Flash each active team member once, with a readable last-turn hit total.
+	# A standalone fantasy encounter composition, designed for this project.
+	draw_rect(Rect2(0,0,540,62),Color("#152c27"))
+	_text("星痕祕境",24,35,27,GOLD)
+	_text("ASTRAL RELICS",158,34,12,Color("#b5c8b5"))
+	_panel(Rect2(398,12,118,37),Color("#213a31"),GOLD,6)
+	_center_text("素材："+("開" if custom_assets.enabled else "關"),Vector2(457,36),15)
+	_crop_texture(ARENA_ART,Rect2(16,62,508,183))
+	draw_rect(Rect2(16,62,508,183),Color(0.025,0.06,0.05,0.16))
+	draw_rect(Rect2(16,62,508,183),Color("#6d795d"),false,2)
+	# Enemy artwork is a portrait vignette framed by original UI.
+	var enemy_rect=Rect2(193,75,154,150)
+	_panel(enemy_rect.grow(4),Color("#17221e"),Color("#aa805b"),12)
+	var tint=Color(1.4,1.12,1.1) if battle_age<0.22 and battle.last.get("damage",0)>0 else Color.WHITE
+	_crop_texture(ENEMY_ART,enemy_rect,tint)
+	_panel(Rect2(28,76,146,51),Color(0.07,0.13,0.11,0.91),Color("#8e8e65"),5)
+	_text("灰岩之境",39,95,14,GOLD)
+	_text("第 %d 回合" % (turns+1),39,115,13,Color("#c1d0ba"))
+	_panel(Rect2(367,76,137,58),Color(0.07,0.13,0.11,0.93),Color("#917159"),5)
+	_text("敵方攻擊倒數",378,96,12,Color("#e2c38e"))
+	_center_text(str(battle.cooldown) if battle.outcome=="active" else "—",Vector2(435,122),25,Color("#f1b67b"))
+	_panel(Rect2(28,150,146,67),Color(0.07,0.13,0.11,0.93),Color("#807054"),5)
+	_text("連擊",40,169,13,GOLD)
+	var pulse_size=39+roundi(9.0*maxf(0.0,1.0-combo_age*5.0))
+	_text(str(combo),42,205,pulse_size,Color("#f4d797"))
+	_panel(Rect2(367,150,137,67),Color(0.07,0.13,0.11,0.93),Color("#807054"),5)
+	_text("本回合傷害",378,169,13,Color("#c8d4bd"))
+	_center_text(str(battle.last.get("damage",0)),Vector2(435,202),27,Color("#f5c988"))
+	_panel(Rect2(16,223,508,28),Color("#162520"),Color("#826643"),4)
+	_text("焰角守衛",26,242,13,GOLD)
+	_health_bar(Rect2(127,230,235,13),battle.enemy_hp,Battle.ENEMY_MAX,Color("#c96040"))
+	_text("%d / %d" % [battle.enemy_hp,Battle.ENEMY_MAX],376,242,13)
+	# Six actual team members, each with independent element and hit value.
 	for i in range(battle.team.size()):
-		var c=Vector2(47+i*52,248)
-		var attacks: Array=battle.last.get("attacks",[0,0,0,0,0])
-		var tex=custom_assets.texture_for(battle.team[i].id)
+		var card: Dictionary=battle.team[i]
+		var typ: int=card.element
+		var x=24+i*82
+		var rect=Rect2(x,257,76,70)
+		var tex=custom_assets.texture_for(card.id)
 		if tex==null:
-			_orb(c,i,19,battle_age<0.65 and attacks[i]>0)
-		else:
-			draw_rect(Rect2(c-Vector2(21,21),Vector2(42,42)),COLORS[i])
-			var dim=tex.get_size()
-			var side=minf(dim.x,dim.y)
-			draw_texture_rect_region(tex,Rect2(c-Vector2(19,19),Vector2(38,38)),Rect2((dim-Vector2(side,side))/2.0,Vector2(side,side)))
-			if battle_age<0.65 and attacks[i]>0:
-				draw_rect(Rect2(c-Vector2(21,21),Vector2(42,42)),Color.WHITE,false,2.0)
-		_text(str(attacks[i]),c.x-12,278,12,Color("#b7c5d6"))
-	_text("COMBO",344,237,12,Color("#a2b3cb"))
-	var pulse_size=34+roundi(8.0*maxf(0.0,1.0-combo_age*5.0))
-	_text(str(combo),344,275,pulse_size,Color("#f1ce78"))
-	_text("TURN "+str(turns),422,270,15,Color("#a2b3cb"))
-	_text("TEAM HP %d/%d" % [battle.hp,battle.max_hp],24,302,15)
-	_health_bar(Rect2(244,289,183,13),battle.hp,battle.max_hp,Color("#67b89a"))
-	_text("+%d" % battle.last.get("heal",0),442,302,15,Color("#67b89a"))
-
+			tex=HERO_ART.get(card.id)
+		_panel(rect,Color("#132621"),COLORS[typ],5)
+		if tex!=null:
+			_crop_texture(tex,rect.grow(-3))
+		var hits: Array=battle.last.get("member_hits",[])
+		var hit: int=hits[i] if i<hits.size() else 0
+		if battle_age<0.65 and hit>0:
+			draw_rect(rect.grow(-1),GOLD,false,3)
+		_panel(Rect2(x+2,259,20,20),Color("#0d1818"),COLORS[typ],3)
+		_center_text(ELEMENT_NAMES[typ],Vector2(x+12,274),13,Color.WHITE)
+		draw_rect(Rect2(x+3,307,70,17),Color(0.02,0.05,0.05,0.78))
+		_center_text(str(hit) if hit>0 else str(card.name),Vector2(x+38,320),11,Color("#f6e6c4"))
+	_text("隊伍生命",24,345,13,Color("#b5dec0"))
+	_health_bar(Rect2(103,333,267,13),battle.hp,battle.max_hp,Color("#5fae70"))
+	_text("%d/%d" % [battle.hp,battle.max_hp],380,345,13)
+	draw_rect(Rect2(24,350,492,5),Color("#34423b"))
+	var remaining=clampf(1.0-elapsed/LIMIT,0,1)
+	draw_rect(Rect2(24,350,492*remaining,5),GOLD.lerp(Color("#e36b4e"),1.0-remaining))
 
 func play_asset_sound(event: String, pitch: float=1.0) -> void:
 	var stream=custom_assets.sound_for(event)

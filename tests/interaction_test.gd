@@ -6,6 +6,14 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	root.add_child(scene)
 	assert(scene.db_count==15)
+	assert(scene.battle.team.size()==6)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==6)
+	for tex in scene.GEM_ART:
+		assert(tex.get_width()>64)
+	for card in scene.battle.team:
+		assert(scene.HERO_ART.has(card.id))
+	assert(scene.ARENA_ART.get_width()>500)
+	assert(scene.UI_FONT.has_char(0x661f))
 	scene.model.reset(42)
 	var before=scene.model.cells.duplicate()
 	scene._press(Vector2(65,406),0)

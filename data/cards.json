@@ -58,8 +58,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/W001.jpg",
+        "icon": "res://assets/visual/W001.jpg",
         "custom_asset_key": "W001"
       },
       "active_skill": {
@@ -109,8 +109,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/W002.jpg",
+        "icon": "res://assets/visual/W002.jpg",
         "custom_asset_key": "W002"
       },
       "active_skill": {
@@ -218,8 +218,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/F001.jpg",
+        "icon": "res://assets/visual/F001.jpg",
         "custom_asset_key": "F001"
       },
       "active_skill": {
@@ -383,8 +383,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/G001.jpg",
+        "icon": "res://assets/visual/G001.jpg",
         "custom_asset_key": "G001"
       },
       "active_skill": {
@@ -538,8 +538,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/L001.jpg",
+        "icon": "res://assets/visual/L001.jpg",
         "custom_asset_key": "L001"
       },
       "active_skill": {
@@ -699,8 +699,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/D001.jpg",
+        "icon": "res://assets/visual/D001.jpg",
         "custom_asset_key": "D001"
       },
       "active_skill": {

@@ -1,6 +1,6 @@
 extends RefCounted
 
-const IDS = ["W001","F001","G001","L001","D001"]
+const IDS = ["W001","F001","G001","L001","D001","W002"]
 const EVENTS = ["pick","swap","match","drop","attack","heal","hurt","victory","defeat"]
 const MAX_BYTES = 2 * 1024 * 1024
 const MAX_JSON = 12 * 1024 * 1024

@@ -1,7 +1,7 @@
 extends RefCounted
 
 const ELEMENTS = ["water","fire","wood","light","dark"]
-const STARTERS = ["W001","F001","G001","L001","D001"]
+const STARTERS = ["W001","F001","G001","L001","D001","W002"]
 const ENEMY_MAX = 1500
 const ENEMY_ATK = 260
 const ENEMY_PERIOD = 2
@@ -23,7 +23,7 @@ func setup(cards: Array) -> void:
 		for card in cards:
 			if card.id==id:
 				var stats: Dictionary=card.stats.level_1
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack)})
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"name":str(card.name)})
 				max_hp+=int(stats.hp)
 				recovery+=int(stats.recovery)
 				break
@@ -55,12 +55,16 @@ func resolve(groups: Array) -> Dictionary:
 			powers[typ]+=1.0+0.25*(size-3)
 	var damage=0
 	var attacks: Array[int]=[0,0,0,0,0]
+	var member_hits: Array[int]=[]
 	for card in team:
 		var typ: int=card.element
 		if typ>=0 and typ<5:
 			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,ENEMY_ELEMENT))
 			attacks[typ]+=hit
 			damage+=hit
+			member_hits.append(hit)
+		else:
+			member_hits.append(0)
 	var heal=mini(max_hp-hp,roundi(recovery*powers[5]*multiplier))
 	hp+=heal
 	enemy_hp=maxi(0,enemy_hp-damage)
@@ -75,5 +79,5 @@ func resolve(groups: Array) -> Dictionary:
 			cooldown=ENEMY_PERIOD
 			if hp==0:
 				outcome="lost"
-	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks}
+	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits}
 	return last
