@@ -28,6 +28,7 @@ var last: Dictionary = {}
 var skill_cd: Array[int] = []
 var shield_turns=0
 var shield_fraction=0.0
+var buffs: Array[Dictionary]=[]
 var leader_index=0
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
@@ -113,6 +114,7 @@ func _load_floor(index: int) -> void:
 	cooldown=int(enemy.period)
 	enraged=false
 	enemy_skill_pending=false
+	buffs=buffs.filter(func(buff): return buff.type!="enemy_defense_reduction")
 
 func advance_floor() -> bool:
 	if outcome!="floor_clear" or floor_index+1>=encounters.size():
@@ -151,6 +153,21 @@ func reset() -> void:
 		skill_cd.append(0)
 	shield_turns=0
 	shield_fraction=0.0
+	buffs.clear()
+
+func move_limit() -> float:
+	var limit=5.0
+	for buff in buffs:
+		if buff.type=="extend_move_time":
+			limit+=float(buff.seconds)
+	return limit
+
+func _vulnerability() -> float:
+	var value=1.0
+	for buff in buffs:
+		if buff.type=="enemy_defense_reduction":
+			value*=1.0+float(buff.fraction)
+	return value
 
 # Each effect must have a useful target before cooldown is spent.
 func skill_reason(index: int, board) -> String:
@@ -158,34 +175,39 @@ func skill_reason(index: int, board) -> String:
 		return "不可使用"
 	if skill_cd[index]>0:
 		return "冷卻中"
-	var skill: Dictionary=team[index].skill
-	var effects: Array=skill.get("effects",[])
-	if effects.is_empty():
-		return "無技能"
+	var effects: Array=team[index].skill.get("effects",[])
+	var reason="無技能"
+	var useful=false
 	for effect in effects:
 		match effect.type:
 			"convert_orbs":
 				var from=ORBS.find(effect.from)
 				var to=ORBS.find(effect.to)
-				if from<0 or to<0 or from==to:
-					return "不可使用"
-				if not board.cells.has(from):
-					return "無對應符石"
+				if from<0 or to<0 or from==to or not board.cells.has(from):
+					reason="無對應符石"
+				else:
+					useful=true
 			"heal":
 				if hp>=max_hp:
-					return "生命已滿"
+					reason="生命已滿"
+				else:
+					useful=true
 			"damage_reduction":
 				if shield_turns>0:
-					return "屏障使用中"
+					reason="屏障使用中"
+				else:
+					useful=true
+			"enemy_delay","direct_damage","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
+				useful=true
 			_:
 				return "尚未開放"
-	return ""
+	return "" if useful else reason
 
 func cast_skill(index: int, board) -> Dictionary:
 	if not skill_reason(index,board).is_empty():
 		return {}
 	var skill: Dictionary=team[index].skill
-	var result={"changed":[],"heal":0,"shield":0}
+	var result={"changed":[],"heal":0,"shield":0,"damage":0}
 	for effect in skill.effects:
 		match effect.type:
 			"convert_orbs":
@@ -194,8 +216,7 @@ func cast_skill(index: int, board) -> Dictionary:
 					if board.cells[i]==ORBS.find(effect.from):
 						candidates.append(i)
 				for j in range(mini(int(effect.count),candidates.size())):
-					var chosen: int=board.rng.randi_range(0,candidates.size()-1)
-					var cell: int=candidates.pop_at(chosen)
+					var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
 					board.cells[cell]=ORBS.find(effect.to)
 					result.changed.append(cell)
 			"heal":
@@ -203,11 +224,26 @@ func cast_skill(index: int, board) -> Dictionary:
 				hp+=gain
 				result.heal+=gain
 			"damage_reduction":
-				shield_fraction=clampf(float(effect.fraction),0,1)
-				shield_turns=int(effect.turns)
-				result.shield=shield_turns
+				if shield_turns==0:
+					shield_fraction=clampf(float(effect.fraction),0,1)
+					shield_turns=int(effect.turns)
+					result.shield=shield_turns
+			"enemy_delay":
+				cooldown+=int(effect.turns)
+			"direct_damage":
+				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(ELEMENTS.find(effect.element),int(enemy.element))*_vulnerability())
+				enemy_hp=maxi(0,enemy_hp-hit)
+				result.damage+=hit
+			"attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
+				var buff: Dictionary=effect.duplicate(true)
+				buff.source=index
+				buffs.append(buff)
 	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
+	if enemy_hp==0:
+		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
+	elif enemy.skill=="enrage" and enemy_hp*2<=int(enemy.hp):
+		enraged=true
 	return result
 
 static func affinity(attacker: int, defender: int) -> float:
@@ -231,17 +267,31 @@ func resolve(groups: Array) -> Dictionary:
 			powers[typ]+=1.0+0.25*(size-3)
 			matched[typ]+=size
 			valid_combos+=1
-	var multiplier=1.0+0.2*maxi(0,valid_combos-1)
+	var effective_combo=valid_combos
+	if valid_combos>0:
+		for buff in buffs:
+			if buff.type=="extra_combo":
+				effective_combo+=int(buff.amount)
+	var multiplier=1.0+0.2*maxi(0,effective_combo-1)
 	var damage=0
 	var attacks: Array[int]=[0,0,0,0,0]
 	var member_hits: Array[int]=[]
 	var leader_multipliers: Array[float]=[]
-	for card in team:
+	for member_index in range(team.size()):
+		var card: Dictionary=team[member_index]
 		var typ: int=card.element
 		if typ>=0 and typ<5:
-			var bonus=attack_multiplier(card,matched,valid_combos)
+			var bonus=attack_multiplier(card,matched,effective_combo)
 			leader_multipliers.append(bonus)
-			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus)
+			var active_bonus=1.0
+			for buff in buffs:
+				if buff.type=="attack_buff" and _matches_target(buff,card):
+					active_bonus*=float(buff.multiplier)
+			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus*active_bonus*_vulnerability())
+			var base_hit=hit
+			for buff in buffs:
+				if buff.type=="extra_attack" and buff.source==member_index:
+					hit+=roundi(base_hit*float(buff.multiplier))*int(buff.hits)
 			attacks[typ]+=hit
 			damage+=hit
 			member_hits.append(hit)
@@ -275,5 +325,8 @@ func resolve(groups: Array) -> Dictionary:
 	shield_turns=maxi(0,shield_turns-1)
 	if shield_turns==0:
 		shield_fraction=0.0
-	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged}
+	for buff in buffs:
+		buff.turns=int(buff.turns)-1
+	buffs=buffs.filter(func(buff): return int(buff.turns)>0)
+	last={"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged}
 	return last

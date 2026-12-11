@@ -4,8 +4,11 @@ func _initialize() -> void:
 	call_deferred("_run")
 func _run() -> void:
 	var scene=MainScene.instantiate()
+	scene.save_enabled=false
 	root.add_child(scene)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW")=="inventory":
+		scene._press(scene.INVENTORY_RECT.get_center(),0)
 	for i in range(3):
 		await process_frame
 	await RenderingServer.frame_post_draw
