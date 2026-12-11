@@ -21,7 +21,7 @@ window.relicAssetPanel = function(cb){
  const id=add('select');style(id);
  const file=add('input');file.type='file';style(file);
  const events=[['pick','拿起'],['swap','交換'],['match','消除'],['drop','掉落'],['attack','攻擊'],['heal','治療'],['hurt','受傷'],['victory','勝利'],['defeat','失敗']];
- const cards=[['W001','水'],['F001','火'],['G001','木'],['L001','光'],['D001','暗']];
+ const cards=[['W001','水'],['F001','火'],['G001','木'],['L001','光'],['D001','暗'],['W002','水・支援']];
  function refresh(){ const t=target.value;id.replaceChildren();for(const [v,l] of t==='sound'?events:cards)id.add(new Option(l+' / '+v,v));id.style.display=t==='pack'?'none':'block';file.accept=t==='pack'?'.json,application/json':t==='sound'?'.wav,.mp3,.ogg':'.png,.jpg,.jpeg,.webp';file.value='';}
  target.onchange=refresh;refresh();
  let busy=false;
