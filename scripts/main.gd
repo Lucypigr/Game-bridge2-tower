@@ -378,6 +378,7 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",158,33,12,Color("#b7cee7"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.6.1")),306,33,11,Color("#e6cc92"))
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
 	_center_text("素材："+("開" if custom_assets.enabled else "關"),Vector2(457,36),14)
 	draw_line(Vector2(18,56),Vector2(522,56),Color("#736a5a"),2,true)
