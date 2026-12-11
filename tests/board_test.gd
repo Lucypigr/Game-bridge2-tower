@@ -35,7 +35,7 @@ func _initialize() -> void:
 	print("PASS: 100 seeded boards, adjacency, gravity/refill and intersecting group")
 	var battle=Battle.new()
 	var raw=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
-	battle.setup(raw.cards)
+	battle.setup(raw.cards,Battle.STARTERS,[Battle.ENCOUNTERS[0]])
 	assert(battle.team.size()==6)
 	assert(battle.max_hp==1360)
 	assert(is_equal_approx(Battle.affinity(0,1),1.5))
@@ -124,6 +124,47 @@ func _initialize() -> void:
 	assert(is_equal_approx(advanced.attack_multiplier(advanced.team[5],matched,3),1.5))
 	assert(advanced.max_hp==2181)
 	print("PASS: leader selection, element and team modifiers, stat recalculation, conditional bonuses and battle lock")
+	# Full encounter progression: no counter when defeated, no free heal/recharge on transition.
+	var dungeon=Battle.new()
+	dungeon.setup(raw.cards)
+	assert(dungeon.encounters.size()==3 and dungeon.floor_index==0)
+	dungeon.hp=1000
+	dungeon.skill_cd[0]=4
+	assert(dungeon.cast_skill(5,b).shield==2)
+	dungeon.enemy_hp=1
+	dungeon.cooldown=1
+	result=dungeon.resolve([{"type":0,"size":3}])
+	assert(result.received==0 and dungeon.outcome=="floor_clear" and dungeon.hp==1000)
+	assert(dungeon.skill_cd[0]==3 and dungeon.shield_turns==1)
+	assert(dungeon.resolve([]).is_empty() and dungeon.advance_floor())
+	assert(dungeon.enemy.id=="thorn_sentinel" and dungeon.enemy_hp==1100 and dungeon.hp==1000)
+	assert(dungeon.skill_cd[0]==3 and dungeon.shield_turns==1 and not dungeon.set_leader(1))
+	assert(not dungeon.advance_floor())
+	b.cells.fill(5)
+	dungeon.cooldown=1
+	result=dungeon.resolve([])
+	assert(result.received==150 and result.enemy_skill)
+	var corrupted=dungeon.apply_enemy_skill(b)
+	assert(corrupted.size()==3 and b.cells.count(2)==3 and dungeon.apply_enemy_skill(b).is_empty())
+	dungeon.enemy_hp=1
+	result=dungeon.resolve([{"type":1,"size":3}])
+	assert(result.member_hits[1]==188 and dungeon.outcome=="floor_clear")
+	assert(dungeon.advance_floor() and dungeon.enemy.boss and dungeon.enemy_hp==1800)
+	dungeon.enemy_hp=900
+	dungeon.cooldown=1
+	result=dungeon.resolve([])
+	assert(result.newly_enraged and dungeon.enraged and result.received==450)
+	dungeon.enemy_hp=1
+	dungeon.cooldown=1
+	result=dungeon.resolve([{"type":3,"size":3}])
+	assert(result.member_hits[3]==170 and result.received==0 and dungeon.outcome=="won")
+	assert(not dungeon.advance_floor())
+	dungeon.reset()
+	assert(dungeon.floor_index==0 and dungeon.enemy_hp==1500 and not dungeon.enraged and dungeon.hp==dungeon.max_hp)
+	dungeon.hp=1
+	dungeon.cooldown=1
+	assert(dungeon.resolve([]).received==1 and dungeon.outcome=="lost" and not dungeon.advance_floor())
+	print("PASS: multi-floor progression, carried HP/CD/shield, elemental enemy, corruption, enrage, final victory and defeat")
 	var assets=Assets.new()
 	var img=Image.create(12,16,false,Image.FORMAT_RGBA8)
 	img.fill(Color.RED)

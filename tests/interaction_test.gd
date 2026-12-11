@@ -93,13 +93,26 @@ func _run() -> void:
 	assert(scene.model.matches().is_empty())
 	assert(scene.battle.last.damage>0)
 	scene.battle.reset()
-	scene.battle.enemy_hp=1
-	scene.model.cells.assign([0,0,0,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
-	scene._resolve()
-	waits=0
-	while scene.resolving and waits<400:
-		await create_timer(0.025).timeout
-		waits+=1
+	scene.battle.hp=900
+	scene.battle.skill_cd[0]=5
+	for floor in range(3):
+		scene.battle.enemy_hp=1
+		scene.model.cells.assign([0,0,0,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
+		scene._resolve()
+		waits=0
+		var observed_clear=false
+		while scene.resolving and waits<480:
+			await create_timer(0.025).timeout
+			if scene.battle.outcome=="floor_clear":
+				observed_clear=true
+				scene._press(scene._center(0),0)
+				assert(scene.selected==-1)
+			waits+=1
+		assert(not scene.resolving)
+		if floor<2:
+			assert(observed_clear and scene.battle.floor_index==floor+1 and scene.battle.outcome=="active")
+			assert(scene.shown_enemy_hp==scene.battle.enemy.hp and scene.battle.skill_cd[0]==4-floor)
+	print("PASS: automatic floor transitions, locked input and preserved cooldown")
 	assert(scene.battle.outcome=="won")
 	scene._press(scene._center(0),0)
 	assert(scene.selected==-1)
