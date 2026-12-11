@@ -16,8 +16,8 @@ func _run() -> void:
 	assert(scene.UI_FONT.has_char(0x661f))
 	scene.model.reset(42)
 	var before=scene.model.cells.duplicate()
-	scene._press(Vector2(65,406),0)
-	scene._move(Vector2(475,406))
+	scene._press(scene._center(0),0)
+	scene._move(scene._center(5))
 	assert(scene.selected==5)
 	assert(scene.model.cells[5]==before[0])
 	for i in range(5):
@@ -32,7 +32,7 @@ func _run() -> void:
 	assert(scene.model.cells.size()==30)
 	assert(not scene.model.cells.has(-1))
 	assert(scene.model.matches().is_empty())
-	scene._press(Vector2(65,406),0)
+	scene._press(scene._center(0),0)
 	scene._finish_drag()
 	assert(scene.turns==1)
 	assert(scene.battle.cooldown==1)
@@ -48,7 +48,7 @@ func _run() -> void:
 	assert(scene.resolving)
 	var falling: int=scene.drops.keys()[0]
 	assert(scene._orb_position(falling).y < scene._center(falling).y)
-	scene._press(Vector2(65,406),0)
+	scene._press(scene._center(0),0)
 	assert(scene.selected==-1)
 	while scene.resolving and waits<400:
 		await create_timer(0.025).timeout
@@ -66,9 +66,9 @@ func _run() -> void:
 		await create_timer(0.025).timeout
 		waits+=1
 	assert(scene.battle.outcome=="won")
-	scene._press(Vector2(65,406),0)
+	scene._press(scene._center(0),0)
 	assert(scene.selected==-1)
-	scene._press(Vector2(250,860),0)
+	scene._press(scene.RESET_RECT.get_center(),0)
 	assert(scene.battle.outcome=="active" and scene.turns==0 and scene.battle.hp==scene.battle.max_hp)
 	print("PASS: resolved combat, victory input lock, encounter reset")
 	print("PASS: forced match, moving fall coordinates, input lock, stable board")

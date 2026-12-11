@@ -1,0 +1,22 @@
+extends SceneTree
+const MainScene=preload("res://main.tscn")
+func _initialize() -> void:
+	call_deferred("_run")
+func _run() -> void:
+	var scene=MainScene.instantiate()
+	root.add_child(scene)
+	scene.model.reset(42)
+	for i in range(3):
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var image=root.get_texture().get_image()
+	if image==null or image.is_empty() or image.get_width()<400:
+		push_error("Visual capture failed: missing rendered frame")
+		quit(1)
+		return
+	var path=OS.get_environment("RELIC_SCREENSHOT_PATH")
+	if path.is_empty():
+		path="user://battle.png"
+	var result=image.save_png(path)
+	print("Visual capture: ",image.get_size()," / ",result)
+	quit(0 if result==OK else 1)

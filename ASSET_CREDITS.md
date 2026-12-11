@@ -1,11 +1,14 @@
-# Asset credits (V0.5 visual phase)
+# Asset credits — V0.6, original illustration pass
 
-| Asset | Creator | Source | License | Project path |
-|---|---|---|---|---|
-| Gem Match 3 Set | Andrew Tidey (Sylly) | https://opengameart.org/content/gem-match-3-set | CC0 1.0, commercial use, modification and redistribution permitted | assets/visual/{water,fire,wood,light,dark,heal}.png |
-| RPG Fantasy icons portraits - monsters, heroes, vampires | Pan długa ryba / Sons of Welder | https://opengameart.org/content/rpg-fantasy-icons-portraits-monsters-heroes-vampires | CC0 1.0 | assets/visual/{W001,L001,D001,W002,enemy}.jpg |
-| RPG icons Asset pack | Pan długa ryba / Sons of Welder | https://opengameart.org/content/rpg-icons-asset-pack | CC0 1.0 | assets/visual/{F001,G001}.jpg |
-| Fantasy RPG Background | AliHamieh | https://opengameart.org/node/156320 | CC0 1.0 | assets/visual/arena.jpg |
-| Noto Sans CJK TC, subset and renamed Astral UI | Noto project authors | https://github.com/notofonts/noto-cjk | SIL Open Font License 1.1 (see bundled notice) | assets/visual/astral_ui.otf |
+Active default visual assets for Astral Relics:
 
-The healer gem was recolored and given a custom heart emblem. Landscape was cropped and color-graded. Card names, rules and game interface are original project content. All artwork is standalone free game art; no proprietary game assets are included. Original gem archive contains a CC0 license notice.
+| Asset | Origin | Project path |
+|---|---|---|
+| Original six fantasy character portraits | Generated for this project using image generation; cropped from 3×2 atlas | assets/visual/{W001,F001,G001,L001,D001,W002}.jpg |
+| Original ember drake warrior | Generated for this project with transparent background; resized preserving alpha | assets/visual/enemy.webp |
+| Original crystalline ruins arena | Generated for this project; resized to web-friendly JPEG | assets/visual/arena.jpg |
+| Original six elemental gems | Generated for this project with transparent background; atlas split to individual sprites | assets/visual/{water,fire,wood,light,dark,heal}.webp |
+| Noto Sans CJK TC, subset and renamed Astral UI | Noto project authors; https://github.com/notofonts/noto-cjk; SIL OFL 1.1 (bundled notice) | assets/visual/astral_ui.otf |
+
+V0.5's free artwork is superseded by the above original images and no longer referenced in the battle scene. Its source/license credits remain available in the prior Git revision.
+No proprietary game character, image, level or interface artwork is included. 
