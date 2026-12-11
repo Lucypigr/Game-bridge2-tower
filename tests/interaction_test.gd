@@ -6,6 +6,13 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	root.add_child(scene)
 	assert(scene.db_count==15)
+	assert(scene.default_sounds.size()==14)
+	assert(scene.default_sounds.match is AudioStreamWAV)
+	assert(scene.default_sounds.match.data.size()>0)
+	scene._press(scene.SOUND_RECT.get_center(),0)
+	assert(not scene.sound_enabled)
+	scene._press(scene.SOUND_RECT.get_center(),0)
+	assert(scene.sound_enabled)
 	assert(scene.battle.team.size()==6)
 	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==6)
 	for tex in scene.GEM_ART:
@@ -50,10 +57,20 @@ func _run() -> void:
 	assert(scene._orb_position(falling).y < scene._center(falling).y)
 	scene._press(scene._center(0),0)
 	assert(scene.selected==-1)
+	var animated={}
 	while scene.resolving and waits<400:
 		await create_timer(0.025).timeout
+		if scene.active_attacker>=0:
+			animated[scene.active_attacker]=true
+			assert(scene.resolving)
 		waits+=1
 	assert(not scene.resolving)
+	for i in range(scene.battle.last.member_hits.size()):
+		assert(animated.has(i)==(scene.battle.last.member_hits[i]>0))
+	assert(scene.shown_damage==scene.battle.last.damage)
+	assert(scene.shown_enemy_hp==scene.battle.enemy_hp)
+	assert(scene.shown_team_hp==scene.battle.hp)
+	print("PASS: default audio, mute, sequential attack and display synchronization")
 	assert(scene.drops.is_empty())
 	assert(not scene.model.cells.has(-1))
 	assert(scene.model.matches().is_empty())
@@ -74,4 +91,3 @@ func _run() -> void:
 	print("PASS: forced match, moving fall coordinates, input lock, stable board")
 	print("PASS: card data load, rapid drag across five swaps, release, settlement, tap")
 	quit()
-
