@@ -2,6 +2,12 @@ extends Node2D
 
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
+const CustomAssets = preload("res://scripts/custom_assets.gd")
+const AssetPanel = preload("res://scripts/asset_panel.gd")
+var custom_assets=CustomAssets.new()
+var asset_panel=AssetPanel.new()
+var sound_players: Dictionary = {}
+var last_swap_sound: float = -1.0
 var battle = Battle.new()
 var battle_age = 10.0
 const ORIGIN = Vector2(24,365)
@@ -35,6 +41,8 @@ var touch_trail: Array[Vector2] = []
 var time_clock = 0.0
 
 func _ready() -> void:
+	asset_panel.assets=custom_assets
+	add_child(asset_panel)
 	model.reset()
 	if FileAccess.file_exists("res://data/cards.json"):
 		var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
@@ -88,7 +96,10 @@ func _cell_at(pos: Vector2) -> int:
 	return floori(xy.y)*Board.W+floori(xy.x)
 
 func _press(pos: Vector2, id: int) -> void:
-	if resolving or selected>=0:
+	if resolving or selected>=0 or asset_panel.opened:
+		return
+	if Rect2(398,12,118,37).has_point(pos):
+		asset_panel.show_panel()
 		return
 	if Rect2(24,832,492,55).has_point(pos):
 		model.reset()
@@ -108,6 +119,7 @@ func _press(pos: Vector2, id: int) -> void:
 	var index = _cell_at(pos)
 	if index>=0:
 		selected=index
+		play_asset_sound("pick")
 		pointer=id
 		last_pos=pos
 		visual_pos=pos
@@ -133,6 +145,9 @@ func _move(pos: Vector2) -> void:
 				motions.erase(tile)
 				motions[previous]={"from":displaced_pos,"start":time_clock,"duration":SWAP_SECONDS}
 				selected=tile
+				if time_clock-last_swap_sound>=0.055:
+					play_asset_sound("swap")
+					last_swap_sound=time_clock
 				moved=true
 				status="Arrange matching relics"
 	if touch_trail.is_empty() or touch_trail[-1].distance_to(end)>8.0:
@@ -210,6 +225,7 @@ func _resolve() -> void:
 		for group in groups:
 			turn_groups.append({"type":model.cells[group[0]],"size":group.size()})
 			combo+=1
+			play_asset_sound("match",minf(1.5,1.0+0.06*(combo-1)))
 			combo_age=0.0
 			match_age=0.0
 			flash.clear()
@@ -223,11 +239,22 @@ func _resolve() -> void:
 		# All groups belong to the same wave. Apply one gravity pass.
 		var origins = model.refill()
 		var duration = _start_falls(origins)
+		play_asset_sound("drop")
 		await get_tree().create_timer(duration+0.035).timeout
 		drops.clear()
 	if not model.matches().is_empty():
 		model.reset()
 	battle.resolve(turn_groups)
+	if battle.last.get("damage",0)>0:
+		play_asset_sound("attack")
+	if battle.last.get("heal",0)>0:
+		play_asset_sound("heal")
+	if battle.last.get("received",0)>0:
+		play_asset_sound("hurt")
+	if battle.outcome=="won":
+		play_asset_sound("victory")
+	elif battle.outcome=="lost":
+		play_asset_sound("defeat")
 	battle_age=0.0
 	if battle.outcome=="won":
 		status="VICTORY - guardian defeated!"
@@ -258,6 +285,8 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(0,0,540,960),BG)
 	_text("ASTRAL RELICS",24,44,26,Color("#e6c97e"))
+	draw_rect(Rect2(398,12,118,37),Color("#314962"))
+	_text("ASSETS "+("ON" if custom_assets.enabled else "OFF"),405,35,14)
 	_text("BATTLE  /  EMBER VAULT",24,70,13,Color("#91a2ba"))
 	_text("SCORE "+str(total_score),390,65,13,Color("#a2b3cb"))
 	_draw_battle()
@@ -331,7 +360,16 @@ func _draw_battle() -> void:
 	for i in range(battle.team.size()):
 		var c=Vector2(47+i*52,248)
 		var attacks: Array=battle.last.get("attacks",[0,0,0,0,0])
-		_orb(c,i,19,battle_age<0.65 and attacks[i]>0)
+		var tex=custom_assets.texture_for(battle.team[i].id)
+		if tex==null:
+			_orb(c,i,19,battle_age<0.65 and attacks[i]>0)
+		else:
+			draw_rect(Rect2(c-Vector2(21,21),Vector2(42,42)),COLORS[i])
+			var dim=tex.get_size()
+			var side=minf(dim.x,dim.y)
+			draw_texture_rect_region(tex,Rect2(c-Vector2(19,19),Vector2(38,38)),Rect2((dim-Vector2(side,side))/2.0,Vector2(side,side)))
+			if battle_age<0.65 and attacks[i]>0:
+				draw_rect(Rect2(c-Vector2(21,21),Vector2(42,42)),Color.WHITE,false,2.0)
 		_text(str(attacks[i]),c.x-12,278,12,Color("#b7c5d6"))
 	_text("COMBO",344,237,12,Color("#a2b3cb"))
 	var pulse_size=34+roundi(8.0*maxf(0.0,1.0-combo_age*5.0))
@@ -340,3 +378,23 @@ func _draw_battle() -> void:
 	_text("TEAM HP %d/%d" % [battle.hp,battle.max_hp],24,302,15)
 	_health_bar(Rect2(244,289,183,13),battle.hp,battle.max_hp,Color("#67b89a"))
 	_text("+%d" % battle.last.get("heal",0),442,302,15,Color("#67b89a"))
+
+
+func play_asset_sound(event: String, pitch: float=1.0) -> void:
+	var stream=custom_assets.sound_for(event)
+	if stream==null:
+		return
+	if not sound_players.has(event):
+		var player=AudioStreamPlayer.new()
+		player.volume_db=-10
+		add_child(player)
+		sound_players[event]=player
+	var player: AudioStreamPlayer=sound_players[event]
+	player.stream=stream
+	player.pitch_scale=pitch
+	player.play()
+
+func stop_asset_sounds() -> void:
+	for player in sound_players.values():
+		player.stop()
+		player.stream=null
