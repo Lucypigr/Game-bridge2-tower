@@ -26,5 +26,27 @@ func _run() -> void:
 	scene._press(Vector2(65,406),0)
 	scene._finish_drag()
 	assert(scene.turns==1)
+	# Force a deterministic intersecting match, then observe real fall animations.
+	scene.model.cells.assign([0,0,0,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
+	scene._resolve()
+	var waits=0
+	while scene.drops.is_empty() and waits<40:
+		await create_timer(0.025).timeout
+		waits+=1
+	assert(not scene.drops.is_empty())
+	assert(scene.combo>=1)
+	assert(scene.resolving)
+	var falling: int=scene.drops.keys()[0]
+	assert(scene._orb_position(falling).y < scene._center(falling).y)
+	scene._press(Vector2(65,406),0)
+	assert(scene.selected==-1)
+	while scene.resolving and waits<400:
+		await create_timer(0.025).timeout
+		waits+=1
+	assert(not scene.resolving)
+	assert(scene.drops.is_empty())
+	assert(not scene.model.cells.has(-1))
+	assert(scene.model.matches().is_empty())
+	print("PASS: forced match, moving fall coordinates, input lock, stable board")
 	print("PASS: card data load, rapid drag across five swaps, release, settlement, tap")
 	quit()
