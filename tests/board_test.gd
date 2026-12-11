@@ -1,6 +1,7 @@
 extends SceneTree
 const Board=preload("res://scripts/board.gd")
 const Battle=preload("res://scripts/battle.gd")
+const Assets=preload("res://scripts/custom_assets.gd")
 func _initialize() -> void:
 	var b=Board.new()
 	for seed_value in range(100):
@@ -59,5 +60,29 @@ func _initialize() -> void:
 	battle.reset()
 	assert(battle.hp==1070 and battle.enemy_hp==Battle.ENEMY_MAX and battle.outcome=="active")
 	print("PASS: card stats, affinity, combo damage, healing cap, enemy countdown, win/loss, reset")
+	var assets=Assets.new()
+	var img=Image.create(12,16,false,Image.FORMAT_RGBA8)
+	img.fill(Color.RED)
+	var png=img.save_png_to_buffer()
+	assert(assets.import_one("portrait","W001","png",png))
+	assert(not assets.enabled and assets.texture_for("W001")==null)
+	assets.enabled=true
+	assert(assets.texture_for("W001").get_size()==Vector2(12,16))
+	assert(not assets.import_one("portrait","invalid","png",png))
+	# Valid JSON pack can provide a separate icon without changing card stats.
+	var pack={"version":1,"cards":[{"id":"W001","name":"Test card","icon":{"format":"png","data":Marshalls.raw_to_base64(png)}}]}
+	assert(assets.import_pack(JSON.stringify(pack).to_utf8_buffer()))
+	assert(assets.icons.has("W001") and assets.names.W001=="Test card")
+	var bad={"version":1,"cards":[{"id":"F001","name":"Not committed"},{"id":"bad"}]}
+	assert(not assets.import_pack(JSON.stringify(bad).to_utf8_buffer()))
+	assert(not assets.names.has("F001"))
+	var wav=PackedByteArray([82,73,70,70,38,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,64,31,0,0,128,62,0,0,2,0,16,0,100,97,116,97,2,0,0,0,0,0])
+	assert(assets.import_one("sound","match","wav",wav))
+	assert(assets.sound_for("match")!=null)
+	assets.enabled=false
+	assert(assets.sound_for("match")==null and assets.texture_for("W001")==null)
+	assets.clear()
+	assert(assets.portraits.is_empty() and assets.sounds.is_empty() and assets.names.is_empty())
+	print("PASS: local asset opt-in, PNG/WAV import, JSON atomicity, disable, clear")
 	quit()
 
