@@ -8,6 +8,11 @@ var custom_assets=CustomAssets.new()
 var asset_panel=AssetPanel.new()
 const SFX = preload("res://scripts/sfx.gd")
 const SOUND_RECT=Rect2(330,12,64,37)
+const SKILL_CAST=Rect2(283,622,192,54)
+const SKILL_CLOSE=Rect2(65,622,192,54)
+var skill_index=-1
+var skill_flash: Array=[]
+var skill_flash_until=0.0
 var default_sounds: Dictionary = {}
 var sound_enabled=true
 var shown_enemy_hp=0
@@ -91,6 +96,8 @@ func _process(delta: float) -> void:
 	battle_age += delta
 	match_age += delta
 	combo_age += delta
+	if not resolving and fx_mode=="heal" and time_clock-fx_start>0.32:
+		fx_mode=""
 	for i in motions.keys():
 		if time_clock >= motions[i].start + motions[i].duration:
 			motions.erase(i)
@@ -133,6 +140,12 @@ func _cell_at(pos: Vector2) -> int:
 func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened:
 		return
+	if skill_index>=0:
+		if SKILL_CLOSE.has_point(pos):
+			skill_index=-1
+		elif SKILL_CAST.has_point(pos):
+			_activate_skill()
+		return
 	if SOUND_RECT.has_point(pos):
 		sound_enabled=not sound_enabled
 		if sound_enabled:
@@ -146,6 +159,8 @@ func _press(pos: Vector2, id: int) -> void:
 	if RESET_RECT.has_point(pos):
 		model.reset()
 		battle.reset()
+		skill_index=-1
+		skill_flash.clear()
 		_sync_display()
 		shown_damage=0
 		fx_mode=""
@@ -162,6 +177,10 @@ func _press(pos: Vector2, id: int) -> void:
 		return
 	if battle.outcome!="active":
 		return
+	for i in range(battle.team.size()):
+		if Rect2(24+i*82,367,76,72).has_point(pos):
+			skill_index=i
+			return
 	var index = _cell_at(pos)
 	if index>=0:
 		selected=index
@@ -174,6 +193,57 @@ func _press(pos: Vector2, id: int) -> void:
 		touch_trail.append(pos)
 		moved=false
 		elapsed=0.0
+
+func _activate_skill() -> void:
+	var i=skill_index
+	var result=battle.cast_skill(i,model)
+	if result.is_empty():
+		return
+	skill_index=-1
+	skill_flash=result.changed
+	skill_flash_until=time_clock+0.6
+	_sync_display()
+	status=str(battle.team[i].skill.name)+"！"
+	if result.heal>0:
+		_start_fx("heal",result.heal)
+		play_asset_sound("heal")
+	queue_redraw()
+
+func _skill_description(effect: Dictionary) -> String:
+	match effect.type:
+		"convert_orbs":
+			return "%s符石 → %s符石（最多 %d 顆）" % [ELEMENT_NAMES[Battle.ORBS.find(effect.from)],ELEMENT_NAMES[Battle.ORBS.find(effect.to)],int(effect.count)]
+		"heal":
+			return "恢復隊伍最大生命的 %d%%" % roundi(float(effect.fraction)*100)
+		"damage_reduction":
+			return "%d 回合內受到傷害降低 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
+	return "尚未開放"
+
+func _draw_skill() -> void:
+	if skill_index<0:
+		return
+	var card: Dictionary=battle.team[skill_index]
+	var skill: Dictionary=card.skill
+	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.73))
+	_panel(Rect2(46,277,448,420),Color("#15243d"),GOLD,12)
+	_center_text("主動技能",Vector2(270,310),16,GOLD)
+	_center_text(str(card.name),Vector2(270,343),20)
+	_center_text(str(skill.get("name","—")),Vector2(270,390),28,GOLD)
+	var y=439
+	for effect in skill.get("effects",[]):
+		_center_text(_skill_description(effect),Vector2(270,y),18)
+		y+=33
+	_center_text("冷卻：%d 回合" % int(skill.get("cooldown_turns",0)),Vector2(270,500),17,Color("#a0b9d8"))
+	var reason=battle.skill_reason(skill_index,model)
+	var cd=battle.skill_cd[skill_index]
+	var label="可以施放" if reason.is_empty() else reason
+	if cd>0:
+		label+="（%d）" % cd
+	_center_text(label,Vector2(270,565),20,Color("#85e6b4") if reason.is_empty() else Color("#db9b87"))
+	_panel(SKILL_CLOSE,Color("#24374f"),GOLD,7)
+	_center_text("取消",SKILL_CLOSE.get_center()+Vector2(0,7),20)
+	_panel(SKILL_CAST,Color("#285a65") if reason.is_empty() else Color("#293143"),GOLD if reason.is_empty() else Color("#66728a"),7)
+	_center_text("施放",SKILL_CAST.get_center()+Vector2(0,7),20)
 
 func _move(pos: Vector2) -> void:
 	if selected<0 or resolving:
@@ -254,6 +324,8 @@ func _start_falls(origins: Dictionary) -> float:
 
 func _resolve() -> void:
 	resolving=true
+	fx_mode=""
+	skill_flash.clear()
 	_sync_display()
 	shown_damage=0
 	combo=0
@@ -456,6 +528,8 @@ func _draw() -> void:
 					draw_line(pos+v*(24.0+p*16.0),pos+v*(31.0+p*21.0),Color(1,0.95,0.78,1.0-p),2.0,true)
 		if radius>4.0:
 			_orb(pos,model.cells[i],radius,flash.has(i))
+			if i in skill_flash and time_clock<skill_flash_until:
+				draw_arc(pos,39,0,TAU,40,Color(GOLD,clampf((skill_flash_until-time_clock)/0.6,0,1)),3,true)
 	if selected>=0:
 		var marker = _center(selected)
 		draw_arc(marker,37,0,TAU,40,Color(1,0.87,0.55,0.66),3,true)
@@ -465,6 +539,7 @@ func _draw() -> void:
 	_center_text(status,Vector2(270,906),15,Color("#dce7fa"))
 	_panel(RESET_RECT,Color("#263b59"),GOLD,7)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",Vector2(270,938),16,GOLD)
+	_draw_skill()
 
 func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 	_panel(rect,Color("#101613"),Color("#5d6a58"),3)
@@ -479,7 +554,7 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.7.0")),271,33,11,Color("#e6cc92"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.8.0")),271,33,11,Color("#e6cc92"))
 	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
 	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
@@ -538,8 +613,14 @@ func _draw_battle() -> void:
 			draw_rect(rect.grow(-1),GOLD,false,3)
 		_panel(Rect2(x+2,369,19,20),Color("#0d1829"),COLORS[typ],4)
 		_center_text(ELEMENT_NAMES[typ],Vector2(x+12,384),13)
+		var cd: int=battle.skill_cd[i]
+		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
+		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)
 		draw_rect(Rect2(x+3,421,70,15),Color(0.02,0.05,0.12,0.84))
 		_center_text(str(hit) if hit>0 and (not resolving or active_attacker==i) else str(card.name),Vector2(x+38,433),10,Color("#f6eacf"))
+	if battle.shield_turns>0:
+		_panel(Rect2(28,131,142,28),Color("#244e65"),Color("#82d0ee"),5)
+		_center_text("屏障 %d" % battle.shield_turns,Vector2(99,151),14)
 	_text("隊伍生命",24,457,12,Color("#d4e9fc"))
 	_health_bar(Rect2(101,445,267,13),shown_team_hp,battle.max_hp,Color("#6ac9a9"))
 	_text("%d/%d" % [shown_team_hp,battle.max_hp],379,457,13)
