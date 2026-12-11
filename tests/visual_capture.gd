@@ -7,8 +7,11 @@ func _run() -> void:
 	scene.save_enabled=false
 	root.add_child(scene)
 	scene.model.reset(42)
-	if OS.get_environment("RELIC_VIEW")=="inventory":
+	if OS.get_environment("RELIC_VIEW") in ["inventory","growth"]:
 		scene._press(scene.INVENTORY_RECT.get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="growth":
+			scene.profile.gold=100
+			scene._press(scene.INVENTORY_GROWTH.get_center(),0)
 	for i in range(3):
 		await process_frame
 	await RenderingServer.frame_post_draw

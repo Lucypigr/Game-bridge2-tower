@@ -10,6 +10,12 @@ var team_ids: Array[String]=[]
 var leader_id="W001"
 var gold=0
 var clears=0
+var growth: Dictionary={}
+const TRAIN_COST=25
+const TRAIN_XP=120
+const CLEAR_XP=120
+const EVOLVE_COST=500
+const EVOLVE_BONUS=1.20
 
 func setup(cards: Array) -> void:
 	catalog.clear()
@@ -20,12 +26,96 @@ func setup(cards: Array) -> void:
 	leader_id=team_ids[0]
 	gold=0
 	clears=0
+	growth.clear()
+	for id in owned:
+		growth[id]=default_growth()
+
+static func default_growth() -> Dictionary:
+	return {"level":1,"xp":0,"evolved":false}
+
+static func xp_needed(level: int) -> int:
+	return 40+level*10
+
+static func card_stats(card: Dictionary, state: Dictionary={}) -> Dictionary:
+	var cap=int(card.max_level)
+	var level=clampi(int(state.get("level",1)),1,cap)
+	var ratio=float(level-1)/maxi(1,cap-1)
+	var bonus=EVOLVE_BONUS if state.get("evolved",false) else 1.0
+	var stats={}
+	for key in ["hp","attack","recovery"]:
+		var base=int(card.stats.level_1[key])
+		var maximum=int(card.stats.max_level[key])
+		stats[key]=floori((base+(maximum-base)*ratio)*bonus+0.00001)
+	return stats
+
+func stats_for(id: String) -> Dictionary:
+	return card_stats(catalog[id],growth.get(id,{}))
+
+func state_for(id: String) -> Dictionary:
+	return growth.get(id,default_growth())
+
+func level_cap(id: String) -> int:
+	return int(catalog[id].max_level)
+
+func rarity_for(id: String) -> int:
+	return int(catalog[id].rarity)+(1 if state_for(id).evolved else 0)
+
+func add_xp(id: String, amount: int) -> int:
+	if not id in owned or amount<=0:
+		return 0
+	var state: Dictionary=growth[id]
+	var old_level=int(state.level)
+	var cap=level_cap(id)
+	if state.level>=cap:
+		return 0
+	state.xp+=amount
+	while state.level<cap and state.xp>=xp_needed(state.level):
+		state.xp-=xp_needed(state.level)
+		state.level+=1
+	if state.level>=cap:
+		state.xp=0
+	return int(state.level)-old_level
+
+func training_reason(id: String) -> String:
+	if not id in owned:
+		return "尚未取得"
+	if state_for(id).level>=level_cap(id):
+		return "已達等級上限"
+	if gold<TRAIN_COST:
+		return "金幣不足"
+	return ""
+
+func train(id: String) -> bool:
+	if not training_reason(id).is_empty():
+		return false
+	gold-=TRAIN_COST
+	add_xp(id,TRAIN_XP)
+	return true
+
+func evolution_reason(id: String) -> String:
+	if not id in owned:
+		return "尚未取得"
+	var state=state_for(id)
+	if state.evolved:
+		return "已完成進化"
+	if state.level<level_cap(id):
+		return "需達到最高等級"
+	if gold<EVOLVE_COST:
+		return "金幣不足"
+	return ""
+
+func evolve(id: String) -> bool:
+	if not evolution_reason(id).is_empty():
+		return false
+	gold-=EVOLVE_COST
+	growth[id].evolved=true
+	return true
 
 func snapshot() -> Dictionary:
-	return {"version":1,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears}
+	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true)}
 
 func restore(raw) -> bool:
-	if not raw is Dictionary or raw.get("version",0)!=1:
+	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2):
 		return false
 	if not raw.get("owned") is Array or not raw.get("team") is Array:
 		return false
@@ -51,7 +141,29 @@ func restore(raw) -> bool:
 		return false
 	if money<0 or wins<0 or money>1000000000 or wins>10000000:
 		return false
+	var new_growth={}
+	var saved=raw.get("growth",{})
+	if not saved is Dictionary:
+		return false
+	for id in new_owned:
+		var state=default_growth()
+		if int(raw.version)==2:
+			if not saved.has(id) or not saved[id] is Dictionary:
+				return false
+			var value: Dictionary=saved[id]
+			var level=value.get("level",0)
+			var xp=value.get("xp",-1)
+			var evolved=value.get("evolved",null)
+			if not (level is int or level is float) or not (xp is int or xp is float) or not evolved is bool:
+				return false
+			if level<1 or level>level_cap(id) or xp<0 or xp>=xp_needed(int(level)) or int(level)!=level or int(xp)!=xp:
+				return false
+			if (level==level_cap(id) and xp!=0) or (evolved and level!=level_cap(id)):
+				return false
+			state={"level":int(level),"xp":int(xp),"evolved":evolved}
+		new_growth[id]=state
 	owned.assign(new_owned)
+	growth=new_growth
 	team_ids.assign(new_team)
 	leader_id=new_leader
 	gold=int(money)
@@ -76,9 +188,12 @@ func equip(slot: int, id: String) -> bool:
 func award_clear() -> String:
 	clears+=1
 	gold+=100
+	for id in team_ids:
+		add_xp(id,CLEAR_XP)
 	for id in catalog:
 		if not id in owned:
 			owned.append(id)
+			growth[id]=default_growth()
 			return id
 	return ""
 

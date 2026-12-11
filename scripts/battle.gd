@@ -1,4 +1,5 @@
 extends RefCounted
+const CardProfile=preload("res://scripts/profile.gd")
 
 const ELEMENTS = ["water","fire","wood","light","dark"]
 const STARTERS = ["W001","F001","G001","L001","D001","W002"]
@@ -33,15 +34,15 @@ var leader_index=0
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
-func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS) -> void:
+func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}) -> void:
 	encounters=stages.duplicate(true) if not stages.is_empty() else ENCOUNTERS.duplicate(true)
 	team.clear()
 	leader_index=0
 	for id in team_ids:
 		for card in cards:
 			if card.id==id:
-				var stats: Dictionary=card.stats.level_1
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{})})
+				var stats: Dictionary=CardProfile.card_stats(card,growth.get(id,{}))
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
 				break
 	reset()
 

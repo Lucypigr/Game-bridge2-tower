@@ -11,6 +11,13 @@ var rewarded_run=false
 var inventory_open=false
 var inventory_slot=0
 var inventory_card=""
+var growth_open=false
+var growth_confirm=false
+var growth_notice=""
+const INVENTORY_GROWTH=Rect2(360,848,140,27)
+const GROWTH_TRAIN=Rect2(64,538,412,57)
+const GROWTH_EVOLVE=Rect2(64,612,412,57)
+const GROWTH_CLOSE=Rect2(168,702,204,45)
 const INVENTORY_RECT=Rect2(276,915,240,34)
 const INVENTORY_CLOSE=Rect2(24,898,240,48)
 const INVENTORY_EQUIP=Rect2(276,898,240,48)
@@ -240,7 +247,7 @@ func _press(pos: Vector2, id: int) -> void:
 		elapsed=0.0
 
 func _load_team() -> void:
-	battle.setup(catalog_cards,profile.team_ids)
+	battle.setup(catalog_cards,profile.team_ids,Battle.ENCOUNTERS,profile.growth)
 	battle.set_leader(profile.team_ids.find(profile.leader_id))
 
 func _save_profile() -> void:
@@ -257,6 +264,14 @@ func _can_equip() -> bool:
 	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
 
 func _inventory_press(pos: Vector2) -> void:
+	if growth_open:
+		_growth_press(pos)
+		return
+	if INVENTORY_GROWTH.has_point(pos):
+		growth_open=true
+		growth_confirm=false
+		growth_notice=""
+		return
 	if INVENTORY_CLOSE.has_point(pos):
 		inventory_open=false
 		return
@@ -276,6 +291,84 @@ func _inventory_press(pos: Vector2) -> void:
 		if _inventory_card_rect(i).has_point(pos):
 			inventory_card=str(catalog_cards[i].id)
 			return
+
+func _growth_locked() -> bool:
+	return battle.encounter_started and battle.outcome=="active"
+
+func _growth_reason(evolution: bool) -> String:
+	if _growth_locked():
+		return "戰鬥中不可強化"
+	return profile.evolution_reason(inventory_card) if evolution else profile.training_reason(inventory_card)
+
+func _after_growth() -> void:
+	if not battle.encounter_started and battle.outcome=="active":
+		_load_team()
+		_sync_display()
+	_save_profile()
+
+func _growth_press(pos: Vector2) -> void:
+	if GROWTH_CLOSE.has_point(pos):
+		growth_open=false
+		growth_confirm=false
+		return
+	if GROWTH_TRAIN.has_point(pos):
+		growth_confirm=false
+		var reason=_growth_reason(false)
+		if not reason.is_empty():
+			growth_notice=reason
+		elif profile.train(inventory_card):
+			growth_notice="強化成功！經驗 +%d" % Profile.TRAIN_XP
+			_after_growth()
+		return
+	if GROWTH_EVOLVE.has_point(pos):
+		var reason=_growth_reason(true)
+		if not reason.is_empty():
+			growth_confirm=false
+			growth_notice=reason
+		elif not growth_confirm:
+			growth_confirm=true
+			growth_notice="再次點擊確認進化"
+		elif profile.evolve(inventory_card):
+			growth_confirm=false
+			growth_notice="進化成功！星級提升"
+			_after_growth()
+
+func _draw_growth() -> void:
+	if not growth_open:
+		return
+	var card: Dictionary=profile.catalog[inventory_card]
+	var state: Dictionary=profile.state_for(inventory_card)
+	var stats: Dictionary=profile.stats_for(inventory_card)
+	var cap=profile.level_cap(inventory_card)
+	var element=Battle.ELEMENTS.find(card.element)
+	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.84))
+	_panel(Rect2(42,211,456,552),Color("#172a42"),GOLD,12)
+	_center_text("卡片成長",Vector2(270,251),25,GOLD)
+	_crop_texture(_card_texture(inventory_card,element),Rect2(66,273,103,117))
+	_text(str(card.name),188,302,23,GOLD)
+	_text("Lv.%d / %d    %d★" % [state.level,cap,profile.rarity_for(inventory_card)],188,335,18)
+	_text("已進化" if state.evolved else "未進化",188,365,15,Color("#90dfb6"))
+	_center_text("生命 %d  攻擊 %d  回復 %d" % [stats.hp,stats.attack,stats.recovery],Vector2(270,420),18)
+	var xp_max=Profile.xp_needed(state.level)
+	_health_bar(Rect2(66,443,408,16),xp_max if state.level>=cap else int(state.xp),xp_max,Color("#a0bdf9"))
+	_center_text("最高等級" if state.level>=cap else "經驗 %d / %d" % [state.xp,xp_max],Vector2(270,484),16)
+	_center_text("金幣 %d" % profile.gold,Vector2(270,515),18,GOLD)
+	var train_available=_growth_reason(false).is_empty()
+	var evolve_available=_growth_reason(true).is_empty()
+	_panel(GROWTH_TRAIN,Color("#285a65") if train_available else Color("#293143"),GOLD,7)
+	_center_text("強化  +%d EXP / %d 金幣" % [Profile.TRAIN_XP,Profile.TRAIN_COST],GROWTH_TRAIN.get_center()+Vector2(0,6),18)
+	_panel(GROWTH_EVOLVE,Color("#654d32") if evolve_available else Color("#293143"),GOLD,7)
+	_center_text("確認進化（%d 金幣）" % Profile.EVOLVE_COST if growth_confirm else "進化  +1★ / %d 金幣" % Profile.EVOLVE_COST,GROWTH_EVOLVE.get_center()+Vector2(0,6),18)
+	var note=growth_notice
+	if note.is_empty():
+		note="滿級進化：三圍提升 20%" if not state.evolved else "已完成進化"
+	if _growth_locked():
+		note="戰鬥中不可強化"
+	if save_failed:
+		note="存檔失敗：瀏覽器儲存受限"
+	_center_text(note,Vector2(270,690),15,Color("#b8dceb"))
+	_panel(GROWTH_CLOSE,Color("#294361"),GOLD,7)
+	_center_text("返回背包",GROWTH_CLOSE.get_center()+Vector2(0,6),18)
 
 func _card_texture(id: String, element: int) -> Texture2D:
 	var tex=custom_assets.texture_for(id)
@@ -309,15 +402,15 @@ func _draw_inventory() -> void:
 		_panel(rect,Color("#283c56") if owned_card else Color("#18243a"),GOLD if card.id==inventory_card else COLORS[element],6)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(47,61)),Color.WHITE if owned_card else Color(0.4,0.4,0.4))
 		_text(str(card.name),rect.position.x+55,rect.position.y+23,13)
-		_text(ELEMENT_NAMES[element]+"屬  "+str(card.rarity)+"★",rect.position.x+55,rect.position.y+43,12,GOLD)
-		_text("隊伍中" if card.id in profile.team_ids else ("已取得" if owned_card else "未取得"),rect.position.x+55,rect.position.y+59,12,Color("#93dfbd") if owned_card else Color("#9bacc1"))
+		_text(ELEMENT_NAMES[element]+"屬  "+str(profile.rarity_for(str(card.id)))+"★",rect.position.x+55,rect.position.y+43,12,GOLD)
+		_text(("Lv.%d" % profile.state_for(str(card.id)).level)+(" 隊伍" if card.id in profile.team_ids else "") if owned_card else "未取得",rect.position.x+55,rect.position.y+59,12,Color("#93dfbd") if owned_card else Color("#9bacc1"))
 	var card: Dictionary=profile.catalog.get(inventory_card,{})
 	_panel(Rect2(24,603,492,279),Color("#203149"),GOLD,8)
 	if not card.is_empty():
-		var stats: Dictionary=card.stats.level_1
-		_text(str(card.name)+"  Lv.1",40,633,20,GOLD)
+		var stats: Dictionary=profile.stats_for(inventory_card)
+		_text(str(card.name)+"  Lv."+str(profile.state_for(inventory_card).level),40,633,20,GOLD)
 		_text("生命 %d   攻擊 %d   回復 %d" % [stats.hp,stats.attack,stats.recovery],40,661,17)
-		_text("主動："+str(card.active_skill.name)+"  CD "+str(card.active_skill.cooldown_turns),40,695,16,GOLD)
+		_text("主動："+str(card.active_skill.name)+"  CD "+str(int(card.active_skill.cooldown_turns)),40,695,16,GOLD)
 		var y=721
 		for effect in card.active_skill.effects:
 			_text(_skill_description(effect),40,y,15)
@@ -328,11 +421,14 @@ func _draw_inventory() -> void:
 			_text(_leader_description(effect),40,y,14)
 			y+=21
 		var note="存檔失敗：瀏覽器儲存受限" if save_failed else ("未取得：完成關卡可解鎖新卡" if not card.id in profile.owned else "已取得")
-		_text(note,40,865,14,Color("#ffbb98") if save_failed else Color("#adddcc"))
+		_text(note,40,865,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
+		_panel(INVENTORY_GROWTH,Color("#285a65"),GOLD,5)
+		_center_text("成長／強化",INVENTORY_GROWTH.get_center()+Vector2(0,5),15,GOLD)
 	_panel(INVENTORY_CLOSE,Color("#294361"),GOLD,7)
 	_center_text("返回戰鬥",INVENTORY_CLOSE.get_center()+Vector2(0,6),18)
 	_panel(INVENTORY_EQUIP,Color("#285a65") if _can_equip() else Color("#293143"),GOLD if _can_equip() else Color("#66728a"),7)
 	_center_text("編入隊伍" if battle.outcome=="active" else "下次挑戰生效",INVENTORY_EQUIP.get_center()+Vector2(0,6),18)
+	_draw_growth()
 
 func _leader_option_rect(i: int) -> Rect2:
 	return Rect2(55+(i%2)*220,404+(i/2)*96,210,87)
@@ -601,7 +697,7 @@ func _finish_encounter() -> void:
 			rewarded_run=true
 			var reward=profile.award_clear()
 			_save_profile()
-			status="通關！金幣 +100"
+			status="通關！金幣 +100  EXP +120"
 			if not reward.is_empty():
 				status+="  新卡："+str(profile.catalog[reward].name)
 		else:
@@ -804,7 +900,7 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.11.0")),271,33,11,Color("#e6cc92"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.12.0")),271,33,11,Color("#e6cc92"))
 	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
 	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
