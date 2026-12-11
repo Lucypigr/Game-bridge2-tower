@@ -14,6 +14,10 @@ var enemy_hp: int = ENEMY_MAX
 var cooldown: int = ENEMY_PERIOD
 var outcome: String = "active"
 var last: Dictionary = {}
+var skill_cd: Array[int] = []
+var shield_turns=0
+var shield_fraction=0.0
+const ORBS=["water","fire","wood","light","dark","heal"]
 
 func setup(cards: Array) -> void:
 	team.clear()
@@ -23,7 +27,7 @@ func setup(cards: Array) -> void:
 		for card in cards:
 			if card.id==id:
 				var stats: Dictionary=card.stats.level_1
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"name":str(card.name)})
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"name":str(card.name),"skill":card.get("active_skill",{})})
 				max_hp+=int(stats.hp)
 				recovery+=int(stats.recovery)
 				break
@@ -35,6 +39,68 @@ func reset() -> void:
 	cooldown=ENEMY_PERIOD
 	outcome="active"
 	last={}
+	skill_cd.clear()
+	for card in team:
+		skill_cd.append(0)
+	shield_turns=0
+	shield_fraction=0.0
+
+# Each effect must have a useful target before cooldown is spent.
+func skill_reason(index: int, board) -> String:
+	if outcome!="active" or index<0 or index>=team.size():
+		return "不可使用"
+	if skill_cd[index]>0:
+		return "冷卻中"
+	var skill: Dictionary=team[index].skill
+	var effects: Array=skill.get("effects",[])
+	if effects.is_empty():
+		return "無技能"
+	for effect in effects:
+		match effect.type:
+			"convert_orbs":
+				var from=ORBS.find(effect.from)
+				var to=ORBS.find(effect.to)
+				if from<0 or to<0 or from==to:
+					return "不可使用"
+				if not board.cells.has(from):
+					return "無對應符石"
+			"heal":
+				if hp>=max_hp:
+					return "生命已滿"
+			"damage_reduction":
+				if shield_turns>0:
+					return "屏障使用中"
+			_:
+				return "尚未開放"
+	return ""
+
+func cast_skill(index: int, board) -> Dictionary:
+	if not skill_reason(index,board).is_empty():
+		return {}
+	var skill: Dictionary=team[index].skill
+	var result={"changed":[],"heal":0,"shield":0}
+	for effect in skill.effects:
+		match effect.type:
+			"convert_orbs":
+				var candidates: Array[int]=[]
+				for i in range(board.cells.size()):
+					if board.cells[i]==ORBS.find(effect.from):
+						candidates.append(i)
+				for j in range(mini(int(effect.count),candidates.size())):
+					var chosen: int=board.rng.randi_range(0,candidates.size()-1)
+					var cell: int=candidates.pop_at(chosen)
+					board.cells[cell]=ORBS.find(effect.to)
+					result.changed.append(cell)
+			"heal":
+				var gain=mini(max_hp-hp,roundi(max_hp*float(effect.fraction)))
+				hp+=gain
+				result.heal+=gain
+			"damage_reduction":
+				shield_fraction=clampf(float(effect.fraction),0,1)
+				shield_turns=int(effect.turns)
+				result.shield=shield_turns
+	skill_cd[index]=int(skill.cooldown_turns)
+	return result
 
 static func affinity(attacker: int, defender: int) -> float:
 	if (attacker==0 and defender==1) or (attacker==1 and defender==2) or (attacker==2 and defender==0) or (attacker==3 and defender==4) or (attacker==4 and defender==3):
@@ -74,10 +140,15 @@ func resolve(groups: Array) -> Dictionary:
 	else:
 		cooldown-=1
 		if cooldown==0:
-			received=mini(hp,ENEMY_ATK)
+			received=mini(hp,roundi(ENEMY_ATK*(1.0-shield_fraction)))
 			hp-=received
 			cooldown=ENEMY_PERIOD
 			if hp==0:
 				outcome="lost"
+	for i in range(skill_cd.size()):
+		skill_cd[i]=maxi(0,skill_cd[i]-1)
+	shield_turns=maxi(0,shield_turns-1)
+	if shield_turns==0:
+		shield_fraction=0.0
 	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits}
 	return last
