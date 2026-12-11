@@ -53,12 +53,27 @@ jobs:
           test -s "$RELIC_SCREENSHOT_PATH"
       - name: Export Web
         run: |
-          mkdir -p build/web
-          godot --headless --export-release Web build/web/index.html
-          test -s build/web/index.html
-          test -s build/web/index.wasm
-          test -s build/web/index.pck
+          release_id="${GITHUB_SHA:0:12}"
+          release_dir="build/web/releases/$release_id"
+          mkdir -p "$release_dir"
+          godot --headless --export-release Web "$release_dir/index.html"
+          test -s "$release_dir/index.html"
+          test -s "$release_dir/index.wasm"
+          test -s "$release_dir/index.pck"
+          # Never reuse URLs for the WebAssembly engine or game data.
+          # CI checks the generated original-art resources really exist in the game pack.
+          python3 - "$release_dir/index.pck" <<'PY'
+          import pathlib, sys
+          pack = pathlib.Path(sys.argv[1]).read_bytes()
+          for name in ("assets/visual/enemy.webp.import", "assets/visual/water.webp.import", "assets/visual/arena.jpg.import", "assets/visual/W001.jpg.import"):
+              assert name.encode() in pack, f"Missing generated art: {name}"
+          print("PASS: Web export contains generated artwork")
+          PY
+          cp "$RUNNER_TEMP/relic-battle.png" "$release_dir/preview.png"
           cp "$RUNNER_TEMP/relic-battle.png" build/web/preview.png
+          app_version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
+          printf '{"commit":"%s","path":"releases/%s/","version":"%s"}\n' "$GITHUB_SHA" "$release_id" "$app_version" > build/web/version.json
+          printf '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="0;url=releases/%s/"><title>星痕祕境</title><p><a href="releases/%s/">開啟最新遊戲</a></p></html>\n' "$release_id" "$release_id" > build/web/index.html
           touch build/web/.nojekyll
       - uses: actions/upload-pages-artifact@v4
         with:
