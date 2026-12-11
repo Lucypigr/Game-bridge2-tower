@@ -69,14 +69,22 @@ func clear_groups(groups: Array) -> void:
 		for i in group:
 			cells[i]=-1
 
-func refill() -> void:
+# Destination -> original row, including virtual rows above the board.
+# The mapping is presentation data; cells still settle atomically.
+func refill() -> Dictionary:
+	var origins = {}
 	for x in range(W):
 		var write = H-1
 		for y in range(H-1,-1,-1):
 			var v = cells[y*W+x]
 			if v >= 0:
 				cells[write*W+x]=v
+				origins[write*W+x]=y
 				write-=1
+		var spawn_row = -1
 		while write>=0:
 			cells[write*W+x]=rng.randi_range(0,TYPES-1)
+			origins[write*W+x]=spawn_row
+			spawn_row-=1
 			write-=1
+	return origins

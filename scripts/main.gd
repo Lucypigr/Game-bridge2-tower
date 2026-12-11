@@ -22,6 +22,14 @@ var counts: Array[int] = [0,0,0,0,0,0]
 var flash = {}
 var status = "Hold and drag a relic"
 var db_count = 0
+const SWAP_SECONDS = 0.085
+const MATCH_SECONDS = 0.19
+var motions = {}
+var drops = {}
+var match_age = 0.0
+var combo_age = 10.0
+var touch_trail: Array[Vector2] = []
+var time_clock = 0.0
 
 func _ready() -> void:
 	model.reset()
@@ -32,6 +40,15 @@ func _ready() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
+	time_clock += delta
+	match_age += delta
+	combo_age += delta
+	for i in motions.keys():
+		if time_clock >= motions[i].start + motions[i].duration:
+			motions.erase(i)
+	for i in drops.keys():
+		if time_clock >= drops[i].start + drops[i].duration:
+			drops.erase(i)
 	if selected>=0 and moved:
 		elapsed += delta
 		if elapsed>=LIMIT:
@@ -68,8 +85,11 @@ func _cell_at(pos: Vector2) -> int:
 func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0:
 		return
-	if Rect2(24,815,492,64).has_point(pos):
+	if Rect2(24,832,492,55).has_point(pos):
 		model.reset()
+		motions.clear()
+		drops.clear()
+		touch_trail.clear()
 		combo=0
 		counts=[0,0,0,0,0,0]
 		total_score=0
@@ -82,6 +102,9 @@ func _press(pos: Vector2, id: int) -> void:
 		pointer=id
 		last_pos=pos
 		visual_pos=pos
+		motions.erase(index)
+		touch_trail.clear()
+		touch_trail.append(pos)
 		moved=false
 		elapsed=0.0
 
@@ -94,23 +117,70 @@ func _move(pos: Vector2) -> void:
 	for s in range(1,steps+1):
 		var sample = last_pos.lerp(end,float(s)/steps)
 		var tile = _cell_at(sample)
-		if tile>=0 and tile!=selected and model.swap(selected,tile):
-			selected=tile
-			moved=true
-			status="Arrange matching relics"
+		if tile>=0 and tile!=selected:
+			var previous = selected
+			var displaced_pos = _orb_position(tile)
+			if model.swap(previous,tile):
+				motions.erase(tile)
+				motions[previous]={"from":displaced_pos,"start":time_clock,"duration":SWAP_SECONDS}
+				selected=tile
+				moved=true
+				status="Arrange matching relics"
+	if touch_trail.is_empty() or touch_trail[-1].distance_to(end)>8.0:
+		touch_trail.append(end)
+		if touch_trail.size()>7:
+			touch_trail.pop_front()
 	visual_pos=end
 	last_pos=end
 
 func _finish_drag() -> void:
 	if selected<0:
 		return
+	var landing = selected
 	selected=-1
 	pointer=-2
+	touch_trail.clear()
+	motions[landing]={"from":visual_pos,"start":time_clock,"duration":SWAP_SECONDS}
 	if not moved:
 		status="Hold and drag a relic"
 		return
 	moved=false
 	_resolve()
+
+func _center(i: int) -> Vector2:
+	return ORIGIN+Vector2(i%Board.W,i/Board.W)*CELL+Vector2(CELL/2.0,CELL/2.0)
+
+func _orb_position(i: int) -> Vector2:
+	var target = _center(i)
+	if motions.has(i):
+		var m: Dictionary = motions[i]
+		var t = clampf((time_clock-m.start)/m.duration,0,1)
+		return m.from.lerp(target,1.0-pow(1.0-t,3))
+	if drops.has(i):
+		var d: Dictionary = drops[i]
+		var t = clampf((time_clock-d.start)/d.duration,0,1)
+		if t<0.83:
+			var f = t/0.83
+			return d.from.lerp(target,f*f)
+		# A small landing rebound, with no overshoot through other cells.
+		return target-Vector2(0,sin((t-0.83)/0.17*PI)*4.0)
+	return target
+
+func _start_falls(origins: Dictionary) -> float:
+	drops.clear()
+	var latest = 0.0
+	for i in origins:
+		var from_row: int = origins[i]
+		var to_row: int = i/Board.W
+		if from_row==to_row:
+			continue
+		var distance = to_row-from_row
+		var delay = float(i%Board.W)*0.012
+		var duration = clampf(0.16+sqrt(float(distance))*0.12,0.25,0.48)
+		var source = ORIGIN+Vector2(i%Board.W,from_row)*CELL+Vector2(CELL/2.0,CELL/2.0)
+		drops[i]={"from":source,"start":time_clock+delay,"duration":duration}
+		latest=maxf(latest,delay+duration)
+	return latest
 
 func _resolve() -> void:
 	resolving=true
@@ -118,25 +188,32 @@ func _resolve() -> void:
 	counts=[0,0,0,0,0,0]
 	turns+=1
 	status="Resolving..."
+	# Finish the last swap before displaying any match result.
+	await get_tree().create_timer(SWAP_SECONDS).timeout
+	motions.clear()
 	var cascades=0
 	while cascades<64:
 		var groups = model.matches()
 		if groups.is_empty():
 			break
 		cascades+=1
-		flash.clear()
 		for group in groups:
 			combo+=1
+			combo_age=0.0
+			match_age=0.0
+			flash.clear()
 			for i in group:
 				counts[model.cells[i]]+=1
 				flash[i]=true
 				total_score+=10
-		await get_tree().create_timer(0.16).timeout
-		model.clear_groups(groups)
-		flash.clear()
-		await get_tree().create_timer(0.1).timeout
-		model.refill()
-		await get_tree().create_timer(0.16).timeout
+			await get_tree().create_timer(MATCH_SECONDS).timeout
+			model.clear_groups([group])
+			flash.clear()
+		# All groups belong to the same wave. Apply one gravity pass.
+		var origins = model.refill()
+		var duration = _start_falls(origins)
+		await get_tree().create_timer(duration+0.035).timeout
+		drops.clear()
 	if not model.matches().is_empty():
 		model.reset()
 	status="Ready for your next move" if combo>0 else "No match - try a new path"
@@ -156,8 +233,9 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false) -> void:
 	if bright:
 		draw_arc(center,r+3,0,TAU,48,Color.WHITE,3,true)
 	var f = ThemeDB.fallback_font
-	var width = f.get_string_size(SYMBOLS[typ],HORIZONTAL_ALIGNMENT_LEFT,-1,24).x
-	draw_string(f,center+Vector2(-width/2,8),SYMBOLS[typ],HORIZONTAL_ALIGNMENT_LEFT,-1,24,Color("#172338"))
+	var font_size = maxi(8,roundi(r*0.72))
+	var width = f.get_string_size(SYMBOLS[typ],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	draw_string(f,center+Vector2(-width/2,font_size*0.32),SYMBOLS[typ],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color("#172338"))
 
 func _draw() -> void:
 	draw_rect(Rect2(0,0,540,960),BG)
@@ -165,21 +243,46 @@ func _draw() -> void:
 	_text("PUZZLE LAB  /  PHASE 01",24,99,16,Color("#91a2ba"))
 	draw_rect(Rect2(24,135,492,163),Color("#203149"))
 	_text("COMBO",44,170,18,Color("#a2b3cb"))
-	_text(str(combo),44,235,54,Color("#f1ce78"))
+	var pulse_size=54+roundi(14.0*maxf(0.0,1.0-combo_age*5.0))
+	_text(str(combo),44,235,pulse_size,Color("#f1ce78"))
 	_text("SCORE",280,170,18,Color("#a2b3cb"))
 	_text(str(total_score),280,218,32)
 	_text("TURN "+str(turns)+"  |  CARDS "+str(db_count),280,258,16,Color("#a2b3cb"))
 	_text(status,24,326,19)
 	draw_rect(Rect2(24,338,492,9),Color("#374760"))
 	var remaining = clampf(1.0-elapsed/LIMIT,0,1)
-	draw_rect(Rect2(24,338,492*remaining,9),Color("#dfbd71"))
+	draw_rect(Rect2(24,338,492*remaining,9),Color("#dfbd71").lerp(Color("#f36c58"),1.0-remaining))
 	for i in range(model.cells.size()):
 		var rect = Rect2(ORIGIN+Vector2(i%Board.W,(i/Board.W))*CELL+Vector2(2,2),Vector2(CELL-4,CELL-4))
 		draw_rect(rect,Color("#293952") if (i%Board.W+i/Board.W)%2==0 else Color("#24344a"))
-		if model.cells[i]>=0 and i!=selected:
-			_orb(rect.get_center(),model.cells[i],32,flash.has(i))
+	# Draw the grid first, then animations above it so tiles do not cover each other.
+	for i in range(model.cells.size()):
+		if model.cells[i]<0 or i==selected:
+			continue
+		var pos = _orb_position(i)
+		var radius = 32.0
+		if drops.has(i):
+			# Enter the board from its upper edge, without drawing over the HUD.
+			radius=minf(radius,pos.y-ORIGIN.y)
+			if radius<4.0:
+				continue
+		if flash.has(i):
+			var p=clampf(match_age/MATCH_SECONDS,0,1)
+			radius*=1.0-p*0.75
+			if p<0.8:
+				draw_arc(pos,33.0+p*12.0,0,TAU,32,Color(1,0.9,0.65,1.0-p),2.5,true)
+				for j in range(6):
+					var angle = j*TAU/6.0
+					var v=Vector2(cos(angle),sin(angle))
+					draw_line(pos+v*(24.0+p*16.0),pos+v*(31.0+p*21.0),Color(1,0.95,0.78,1.0-p),2.0,true)
+		if radius>4.0:
+			_orb(pos,model.cells[i],radius,flash.has(i))
 	if selected>=0:
-		_orb(visual_pos,model.cells[selected],34,true)
+		var marker = _center(selected)
+		draw_arc(marker,36,0,TAU,40,Color(1,0.87,0.55,0.66),3,true)
+		for j in range(1,touch_trail.size()):
+			draw_line(touch_trail[j-1],touch_trail[j],Color(1,0.88,0.6,float(j)/touch_trail.size()*0.24),4,true)
+		_orb(visual_pos,model.cells[selected],36,true)
 	for i in range(6):
 		_orb(Vector2(58+i*84,799),i,13)
 		_text(str(counts[i]),73+i*84,805,17)
