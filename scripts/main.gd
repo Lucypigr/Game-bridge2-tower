@@ -11,6 +11,7 @@ const SOUND_RECT=Rect2(330,12,64,37)
 const LEADER_RECT=Rect2(28,128,142,54)
 const LEADER_CLOSE=Rect2(168,715,204,52)
 var leader_open=false
+var floor_banner=""
 const SKILL_CAST=Rect2(283,622,192,54)
 const SKILL_CLOSE=Rect2(65,622,192,54)
 var skill_index=-1
@@ -172,6 +173,7 @@ func _press(pos: Vector2, id: int) -> void:
 	if RESET_RECT.has_point(pos):
 		model.reset()
 		battle.reset()
+		floor_banner=""
 		skill_index=-1
 		skill_flash.clear()
 		_sync_display()
@@ -417,13 +419,22 @@ func _resolve() -> void:
 		model.reset()
 	battle.resolve(turn_groups)
 	await _animate_combat()
+	if battle.outcome=="floor_clear":
+		floor_banner="第 %d 層通過" % (battle.floor_index+1)
+		status=floor_banner
+		await get_tree().create_timer(0.70).timeout
+		battle.advance_floor()
+		_sync_display()
+		floor_banner="首領出現！" if battle.enemy.boss else "第 %d 層" % (battle.floor_index+1)
+		await get_tree().create_timer(0.65).timeout
+		floor_banner=""
 	if battle.outcome=="won":
 		play_asset_sound("victory")
 	elif battle.outcome=="lost":
 		play_asset_sound("defeat")
 	battle_age=0.0
 	if battle.outcome=="won":
-		status="勝利！已擊敗守衛"
+		status="勝利！關卡全部通過"
 	elif battle.outcome=="lost":
 		status="戰敗！再次挑戰"
 	else:
@@ -469,6 +480,18 @@ func _animate_combat() -> void:
 		_start_fx("hurt",hurt)
 		play_asset_sound("hurt")
 		await get_tree().create_timer(0.32).timeout
+	if battle.last.get("enemy_skill",false):
+		var corrupted: Array[int]=battle.apply_enemy_skill(model)
+		if not corrupted.is_empty():
+			skill_flash=corrupted
+			skill_flash_until=time_clock+0.60
+			floor_banner="侵蝕：心符石轉木"
+			await get_tree().create_timer(0.60).timeout
+			floor_banner=""
+	if battle.last.get("newly_enraged",false):
+		floor_banner="首領狂暴！"
+		await get_tree().create_timer(0.55).timeout
+		floor_banner=""
 	fx_mode=""
 	_sync_display()
 
@@ -554,6 +577,9 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,540,960),BG)
 	_draw_battle()
 	_draw_combat_fx()
+	if not floor_banner.is_empty():
+		_panel(Rect2(116,179,308,66),Color("#17253e"),GOLD,7)
+		_center_text(floor_banner,Vector2(270,222),23,GOLD)
 	# The original board geometry and state machine are unchanged.
 	_panel(Rect2(16,462,508,426),Color("#0a1221"),Color("#8f826c"),10)
 	for i in range(model.cells.size()):
@@ -606,7 +632,7 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.9.0")),271,33,11,Color("#e6cc92"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.10.0")),271,33,11,Color("#e6cc92"))
 	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
 	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
@@ -617,18 +643,27 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(16,62,508,276),Color("#67788a"),false,2)
 	# Stage labels float over the painted scene; the full-body enemy has room to breathe.
 	_panel(Rect2(28,73,142,48),Color(0.045,0.09,0.17,0.85),Color("#8690a8"),5)
-	_text("灰岩之境",39,92,14,GOLD)
+	_text("灰岩之境 %d/%d" % [battle.floor_index+1,battle.encounters.size()],39,92,14,GOLD)
 	_text("第 %d 回合" % (turns+1),39,112,13,Color("#c0d7ef"))
 	_panel(Rect2(370,73,134,51),Color(0.045,0.09,0.17,0.89),Color("#a78e71"),6)
 	_text("敵方攻擊倒數",382,93,12,Color("#e4c593"))
 	_center_text(str(battle.cooldown) if battle.outcome=="active" else "—",Vector2(436,116),24,Color("#ffcf9c"))
 	var enemy_dim=ENEMY_ART.get_size()
-	var available=Vector2(304,232)
+	var available=Vector2(304,232) if not battle.enemy.boss else Vector2(330,243)
 	var enemy_scale=minf(available.x/enemy_dim.x,available.y/enemy_dim.y)
 	var enemy_size=enemy_dim*enemy_scale
 	var bounce=sin(time_clock*2.2)*1.5
 	var enemy_pos=Vector2(270-enemy_size.x/2,322-enemy_size.y+bounce)
-	var tint=Color(1.22,1.16,1.08) if fx_mode=="impact" and time_clock-fx_start<0.10 else Color.WHITE
+	# Temporary recolour of existing original art until final art replacement.
+	var tint=Color.WHITE
+	if battle.floor_index==1:
+		tint=Color("#8adcb0")
+	elif battle.floor_index==2:
+		tint=Color("#d3a4fb") if not battle.enraged else Color("#ffa2bc")
+	if fx_mode=="impact" and time_clock-fx_start<0.10:
+		tint=Color(1.22,1.16,1.08)
+	if shown_enemy_hp==0:
+		tint.a=0.30
 	draw_set_transform(Vector2(270,320),0,Vector2(1,0.23))
 	draw_circle(Vector2.ZERO,76,Color(0.02,0.025,0.06,0.48))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
@@ -643,9 +678,16 @@ func _draw_battle() -> void:
 	_center_text(str(shown_damage),Vector2(467,284),23,Color("#ffe4a7"))
 	# Enemy bar + name, over a separate information strip.
 	_panel(Rect2(16,335,508,26),Color("#101e32"),Color("#7b8797"),4)
-	_text("焰角守衛",25,353,13,GOLD)
-	_health_bar(Rect2(128,341,236,13),shown_enemy_hp,Battle.ENEMY_MAX,Color("#dc6559"))
-	_text("%d / %d" % [shown_enemy_hp,Battle.ENEMY_MAX],376,353,13,Color("#e0e7fa"))
+	_text(str(battle.enemy.name),25,353,13,GOLD)
+	_health_bar(Rect2(128,341,236,13),shown_enemy_hp,int(battle.enemy.hp),COLORS[int(battle.enemy.element)])
+	_text("%d / %d" % [shown_enemy_hp,int(battle.enemy.hp)],376,353,13,Color("#e0e7fa"))
+	_panel(Rect2(370,129,134,60),Color("#253148"),COLORS[int(battle.enemy.element)],6)
+	_center_text(ELEMENT_NAMES[int(battle.enemy.element)]+"屬"+(" BOSS" if battle.enemy.boss else ""),Vector2(437,149),13,GOLD)
+	var special="普通攻擊"
+	match battle.enemy.skill:
+		"corrupt": special="反擊侵蝕心符石"
+		"enrage": special="狂暴：攻擊 ×1.5" if battle.enraged else "半血後狂暴"
+	_center_text(special,Vector2(437,175),13,Color("#f7c1b5") if battle.enraged else Color("#b9d7e8"))
 	# Six original, face-focused portraits with element markers and independent damage values.
 	for i in range(battle.team.size()):
 		var card: Dictionary=battle.team[i]

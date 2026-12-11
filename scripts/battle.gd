@@ -6,6 +6,17 @@ const ENEMY_MAX = 1500
 const ENEMY_ATK = 260
 const ENEMY_PERIOD = 2
 const ENEMY_ELEMENT = 1
+# Original encounter definitions; all progression uses this data instead of fixed enemy constants.
+const ENCOUNTERS = [
+	{"id":"ember_guard","name":"焰角守衛","hp":1500,"attack":260,"period":2,"element":1,"skill":"","boss":false},
+	{"id":"thorn_sentinel","name":"荊棘魔衛","hp":1100,"attack":230,"period":2,"element":2,"skill":"corrupt","boss":false},
+	{"id":"eclipse_drake","name":"蝕月巨龍","hp":1800,"attack":300,"period":2,"element":4,"skill":"enrage","boss":true}
+]
+var encounters: Array = ENCOUNTERS.duplicate(true)
+var floor_index=0
+var enemy: Dictionary=ENCOUNTERS[0].duplicate(true)
+var enraged=false
+var enemy_skill_pending=false
 var team: Array[Dictionary] = []
 var max_hp: int = 0
 var recovery: int = 0
@@ -21,7 +32,8 @@ var leader_index=0
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
-func setup(cards: Array, team_ids: Array=STARTERS) -> void:
+func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS) -> void:
+	encounters=stages.duplicate(true) if not stages.is_empty() else ENCOUNTERS.duplicate(true)
 	team.clear()
 	leader_index=0
 	for id in team_ids:
@@ -94,12 +106,44 @@ func attack_multiplier(member: Dictionary, matched: Array[int], combos: int) -> 
 			value*=float(effect.multiplier)
 	return value
 
+func _load_floor(index: int) -> void:
+	floor_index=index
+	enemy=encounters[index].duplicate(true)
+	enemy_hp=int(enemy.hp)
+	cooldown=int(enemy.period)
+	enraged=false
+	enemy_skill_pending=false
+
+func advance_floor() -> bool:
+	if outcome!="floor_clear" or floor_index+1>=encounters.size():
+		return false
+	_load_floor(floor_index+1)
+	outcome="active"
+	return true
+
+# An enemy conversion is applied once, after the counterattack has been animated.
+func apply_enemy_skill(board) -> Array[int]:
+	var changed: Array[int]=[]
+	if not enemy_skill_pending:
+		return changed
+	enemy_skill_pending=false
+	if outcome!="active" or enemy.skill!="corrupt":
+		return changed
+	var candidates: Array[int]=[]
+	for i in range(board.cells.size()):
+		if board.cells[i]==5:
+			candidates.append(i)
+	for j in range(mini(3,candidates.size())):
+		var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
+		board.cells[cell]=2
+		changed.append(cell)
+	return changed
+
 func reset() -> void:
 	_recalculate_stats()
 	encounter_started=false
 	hp=max_hp
-	enemy_hp=ENEMY_MAX
-	cooldown=ENEMY_PERIOD
+	_load_floor(0)
 	outcome="active"
 	last={}
 	skill_cd.clear()
@@ -197,7 +241,7 @@ func resolve(groups: Array) -> Dictionary:
 		if typ>=0 and typ<5:
 			var bonus=attack_multiplier(card,matched,valid_combos)
 			leader_multipliers.append(bonus)
-			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,ENEMY_ELEMENT)*bonus)
+			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus)
 			attacks[typ]+=hit
 			damage+=hit
 			member_hits.append(hit)
@@ -208,20 +252,28 @@ func resolve(groups: Array) -> Dictionary:
 	hp+=heal
 	enemy_hp=maxi(0,enemy_hp-damage)
 	var received=0
+	var newly_enraged=false
+	enemy_skill_pending=false
 	if enemy_hp==0:
-		outcome="won"
+		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
 	else:
+		if enemy.skill=="enrage" and not enraged and enemy_hp*2<=int(enemy.hp):
+			enraged=true
+			newly_enraged=true
 		cooldown-=1
 		if cooldown==0:
-			received=mini(hp,roundi(ENEMY_ATK*(1.0-shield_fraction)))
+			var strength=float(enemy.attack)*(1.5 if enraged else 1.0)
+			received=mini(hp,roundi(strength*(1.0-shield_fraction)))
 			hp-=received
-			cooldown=ENEMY_PERIOD
+			cooldown=int(enemy.period)
 			if hp==0:
 				outcome="lost"
+			elif enemy.skill=="corrupt":
+				enemy_skill_pending=true
 	for i in range(skill_cd.size()):
 		skill_cd[i]=maxi(0,skill_cd[i]-1)
 	shield_turns=maxi(0,shield_turns-1)
 	if shield_turns==0:
 		shield_fraction=0.0
-	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers}
+	last={"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged}
 	return last
