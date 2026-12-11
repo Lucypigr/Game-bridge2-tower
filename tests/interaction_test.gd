@@ -6,6 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	root.add_child(scene)
 	assert(scene.db_count==15)
+	scene.model.reset(42)
 	var before=scene.model.cells.duplicate()
 	scene._press(Vector2(65,406),0)
 	scene._move(Vector2(475,406))
@@ -26,6 +27,7 @@ func _run() -> void:
 	scene._press(Vector2(65,406),0)
 	scene._finish_drag()
 	assert(scene.turns==1)
+	assert(scene.battle.cooldown==1)
 	# Force a deterministic intersecting match, then observe real fall animations.
 	scene.model.cells.assign([0,0,0,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
 	scene._resolve()
@@ -47,6 +49,21 @@ func _run() -> void:
 	assert(scene.drops.is_empty())
 	assert(not scene.model.cells.has(-1))
 	assert(scene.model.matches().is_empty())
+	assert(scene.battle.last.damage>0)
+	scene.battle.enemy_hp=1
+	scene.model.cells.assign([0,0,0,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
+	scene._resolve()
+	waits=0
+	while scene.resolving and waits<400:
+		await create_timer(0.025).timeout
+		waits+=1
+	assert(scene.battle.outcome=="won")
+	scene._press(Vector2(65,406),0)
+	assert(scene.selected==-1)
+	scene._press(Vector2(250,860),0)
+	assert(scene.battle.outcome=="active" and scene.turns==0 and scene.battle.hp==scene.battle.max_hp)
+	print("PASS: resolved combat, victory input lock, encounter reset")
 	print("PASS: forced match, moving fall coordinates, input lock, stable board")
 	print("PASS: card data load, rapid drag across five swaps, release, settlement, tap")
 	quit()
+
