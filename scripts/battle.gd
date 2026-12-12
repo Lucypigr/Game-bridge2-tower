@@ -109,6 +109,8 @@ func set_leader(index: int) -> bool:
 	return true
 
 func _condition_met(condition: Dictionary, matched: Array[int], combos: int) -> bool:
+	if condition.has("enemy_elements") and not ELEMENTS[int(enemy.element)] in condition.enemy_elements:
+		return false
 	if condition.has("min_combo") and combos<int(condition.min_combo):
 		return false
 	if condition.has("min_matched_orbs"):
@@ -203,6 +205,18 @@ func _shield_multiplier(typ: int, combos: int, direct: bool=false) -> float:
 	if not direct and enemy.skill=="combo_guard" and combos<4:
 		return 0.25
 	return 1.0
+
+# Penetration restores a fraction of damage that the existing shield blocked.
+# A partial pierce cannot exceed full unshielded damage; overlapping buffs use max.
+func _pierced_shield(base: float, fraction: float) -> float:
+	return base+(1.0-base)*clampf(fraction,0.0,0.8)
+
+func _normal_shield_multiplier(typ: int, combos: int, member: Dictionary) -> float:
+	var fraction=0.0
+	for buff in buffs:
+		if buff.type=="guard_pierce" and _matches_target(buff,member):
+			fraction=maxf(fraction,float(buff.fraction))
+	return _pierced_shield(_shield_multiplier(typ,combos),fraction)
 
 func entry_marks(board) -> void:
 	var mark=int(encounters[floor_index].get("entry_mark",0))
@@ -347,7 +361,7 @@ func skill_reason(index: int, board) -> String:
 					useful=true
 				else:
 					reason="無可強化符石"
-			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff":
+			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce":
 				useful=true
 			_:
 				return "尚未開放"
@@ -403,14 +417,16 @@ func cast_skill(index: int, board) -> Dictionary:
 			"enemy_delay":
 				cooldown+=int(effect.turns)
 			"direct_damage":
-				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(ELEMENTS.find(effect.element),int(enemy.element))*_vulnerability()*_shield_multiplier(ELEMENTS.find(effect.element),0,true))
+				var typ=ELEMENTS.find(effect.element)
+				var shield=_pierced_shield(_shield_multiplier(typ,0,true),float(effect.get("pierce_fraction",0.0)))
+				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(typ,int(enemy.element))*_vulnerability()*shield)
 				enemy_hp=maxi(0,enemy_hp-hit)
 				result.damage+=hit
 			"recharge_allies":
 				for i in range(skill_cd.size()):
 					if i!=index:
 						skill_cd[i]=maxi(0,skill_cd[i]-int(effect.amount))
-			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff":
+			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce":
 				var buff: Dictionary=effect.duplicate(true)
 				buff.source=index
 				buffs.append(buff)
@@ -478,7 +494,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			for buff in buffs:
 				if buff.type=="extra_attack" and buff.source==member_index:
 					hit+=roundi(base_hit*float(buff.multiplier))*int(buff.hits)
-			hit=roundi(hit*_shield_multiplier(typ,effective_combo)) if target_exists else 0
+			hit=roundi(hit*_normal_shield_multiplier(typ,effective_combo,card)) if target_exists else 0
 			if multi:
 				enemy_hp=maxi(0,enemy_hp-hit)
 				newly_enraged=_phase_check() or newly_enraged

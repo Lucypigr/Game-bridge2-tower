@@ -318,6 +318,25 @@ func _run() -> void:
 	assert(scene.model.cells.size()==30 and scene.model.matches().is_empty())
 	assert(scene.battle.buffs.any(func(buff): return buff.type=="skyfall_buff" and buff.turns==1))
 	print("PASS: Greek leader and skyfall cast in the real scene")
+	# Select an Egyptian leader and activate the real battle skill control.
+	scene._reset_run()
+	if not "MY06" in scene.profile.owned:
+		scene.profile.owned.append("MY06")
+		scene.profile.growth["MY06"]=scene.Profile.default_growth()
+	assert(scene.profile.equip(0,"MY06"))
+	assert(scene.profile.leader_id=="MY06" or scene.profile.choose_leader("MY06"))
+	scene._reset_run()
+	scene.model.reset(42)
+	scene._press(Vector2(62,398),0)
+	scene._press(scene.SKILL_CAST.get_center(),0)
+	var egypt_wait=0
+	while scene.resolving and egypt_wait<120:
+		await create_timer(0.05).timeout
+		egypt_wait+=1
+	assert(not scene.resolving)
+	assert(scene.battle.skill_cd[0]>0)
+	assert(scene.battle.buffs.any(func(buff): return buff.type=="guard_pierce"))
+	print("PASS: Egyptian leader and piercing skill in the real scene")
 	scene.stop_asset_sounds()
 	scene.queue_free()
 	await process_frame
