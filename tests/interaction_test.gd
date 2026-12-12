@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	assert(scene.db_count==15)
+	assert(scene.db_count==30)
 	assert(scene.default_sounds.size()==14)
 	assert(scene.default_sounds.match is AudioStreamWAV)
 	assert(scene.default_sounds.match.data.size()>0)
@@ -19,7 +19,7 @@ func _run() -> void:
 	scene._press(scene.SETTINGS_CLOSE.get_center(),0)
 	assert(not scene.settings_open)
 	assert(scene.battle.team.size()==6)
-	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==15)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==30)
 	for tex in scene.GEM_ART:
 		assert(tex.get_width()>64)
 	for card in scene.catalog_cards:
@@ -39,6 +39,13 @@ func _run() -> void:
 	assert(scene.selected==-1 and scene.home_open)
 	scene._press(scene.HOME_BAG.get_center(),0)
 	assert(scene.inventory_open and scene.home_open)
+	scene._press(scene.INVENTORY_NEXT.get_center(),0)
+	assert(scene.inventory_page==1 and scene.inventory_card=="MY01")
+	scene._press(scene._inventory_card_rect(14).get_center(),0)
+	assert(scene.inventory_card=="MY15" and not scene._can_equip())
+	scene._press(scene.INVENTORY_PREV.get_center(),0)
+	assert(scene.inventory_page==0)
+
 	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
 	scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	assert(not scene.home_open and scene.challenge_started)

@@ -96,3 +96,24 @@ V1.3 replaces all 15 character card portraits, 15 full illustrations and 3 enemy
 | enemy.webp | image/character/f192.png |
 | enemy_wood.webp | image/character/f207.png |
 | enemy_boss.webp | image/character/f189.png |
+
+## V1.5 Mythology expansion — 15 additional hand-illustrated portraits
+Same licensed JewelSaviorFREE archive and mandatory credit as V1.3. These assets are fantasy visual interpretations of public-domain mythological names; no art or card data from Tower of Saviors.
+
+| Card art (JPEG + WebP) | Original archive file |
+|---|---|
+| MY01 | image/character/f136.png |
+| MY02 | image/character/f315.png |
+| MY03 | image/character/f149.png |
+| MY04 | image/character/f337.png |
+| MY05 | image/character/f319.png |
+| MY06 | image/character/f310.png |
+| MY07 | image/character/f281.png |
+| MY08 | image/character/f272.png |
+| MY09 | image/character/f283.png |
+| MY10 | image/character/f289.png |
+| MY11 | image/character/f349.png |
+| MY12 | image/character/f341.png |
+| MY13 | image/character/f287.png |
+| MY14 | image/character/f150.png |
+| MY15 | image/character/f170.png |

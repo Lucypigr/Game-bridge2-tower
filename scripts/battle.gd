@@ -44,7 +44,7 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 		for card in cards:
 			if card.id==id:
 				var stats: Dictionary=CardProfile.card_stats(card,growth.get(id,{}))
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{}),"passive":card.get("passive_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
 				break
 	# Gentle scaling only after enhancement; level-one and custom tests keep the original curve.
 	var level_total=0
@@ -82,7 +82,11 @@ func _recalculate_stats() -> void:
 	recovery=0
 	for member in team:
 		max_hp+=roundi(member.hp*_stat_multiplier("hp_multiplier",member))
-		recovery+=roundi(member.recovery*_stat_multiplier("recovery_multiplier",member))
+		var recovery_multiplier=_stat_multiplier("recovery_multiplier",member)
+		for effect in member.passive.get("effects",[]):
+			if effect.type=="passive_recovery":
+				recovery_multiplier*=float(effect.multiplier)
+		recovery+=roundi(member.recovery*recovery_multiplier)
 
 func set_leader(index: int) -> bool:
 	if not leader_enabled or encounter_started or outcome!="active" or index<0 or index>=team.size():
@@ -168,6 +172,10 @@ func reset() -> void:
 
 func move_limit() -> float:
 	var limit=5.0
+	for member in team:
+		for effect in member.passive.get("effects",[]):
+			if effect.type=="passive_time":
+				limit+=float(effect.seconds)
 	for buff in buffs:
 		if buff.type=="extend_move_time":
 			limit+=float(buff.seconds)
@@ -198,6 +206,12 @@ func skill_reason(index: int, board) -> String:
 					reason="無對應符石"
 				else:
 					useful=true
+			"create_orbs":
+				var typ=ORBS.find(effect.element)
+				if typ>=0 and board.cells.any(func(cell): return cell!=typ):
+					useful=true
+				else:
+					reason="無對應符石"
 			"heal":
 				if hp>=max_hp:
 					reason="生命已滿"
@@ -229,6 +243,16 @@ func cast_skill(index: int, board) -> Dictionary:
 				for j in range(mini(int(effect.count),candidates.size())):
 					var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
 					board.cells[cell]=ORBS.find(effect.to)
+					result.changed.append(cell)
+			"create_orbs":
+				var typ=ORBS.find(effect.element)
+				var choices: Array[int]=[]
+				for i in range(board.cells.size()):
+					if board.cells[i]!=typ:
+						choices.append(i)
+				for j in range(mini(int(effect.count),choices.size())):
+					var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
+					board.cells[cell]=typ
 					result.changed.append(cell)
 			"heal":
 				var gain=mini(max_hp-hp,roundi(max_hp*float(effect.fraction)))
@@ -295,6 +319,9 @@ func resolve(groups: Array) -> Dictionary:
 			var bonus=attack_multiplier(card,matched,effective_combo)
 			leader_multipliers.append(bonus)
 			var active_bonus=1.0
+			for effect in card.passive.get("effects",[]):
+				if effect.type=="passive_attack" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+					active_bonus*=float(effect.multiplier)
 			for buff in buffs:
 				if buff.type=="attack_buff" and _matches_target(buff,card):
 					active_bonus*=float(buff.multiplier)
@@ -324,7 +351,12 @@ func resolve(groups: Array) -> Dictionary:
 		cooldown-=1
 		if cooldown==0:
 			var strength=float(enemy.attack)*(1.5 if enraged else 1.0)
-			received=mini(hp,roundi(strength*(1.0-shield_fraction)))
+			var guard_multiplier=1.0
+			for member in team:
+				for effect in member.passive.get("effects",[]):
+					if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+						guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
+			received=mini(hp,roundi(strength*(1.0-shield_fraction)*guard_multiplier))
 			hp-=received
 			cooldown=int(enemy.period)
 			if hp==0:

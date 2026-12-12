@@ -190,7 +190,11 @@ func award_clear() -> String:
 	gold+=100
 	for id in team_ids:
 		add_xp(id,CLEAR_XP)
-	for id in catalog:
+	# Alternate the original collection and mythology pool, then exhaust remaining cards.
+	var candidates: Array=catalog.keys()
+	if clears%2==0:
+		candidates=candidates.filter(func(id): return catalog[id].has("series"))+candidates.filter(func(id): return not catalog[id].has("series"))
+	for id in candidates:
 		if not id in owned:
 			owned.append(id)
 			growth[id]=default_growth()

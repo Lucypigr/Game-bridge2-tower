@@ -11,6 +11,10 @@ var rewarded_run=false
 var inventory_open=false
 var inventory_slot=0
 var inventory_card=""
+var inventory_page=0
+const PAGE_SIZE=15
+const INVENTORY_PREV=Rect2(18,212,72,27)
+const INVENTORY_NEXT=Rect2(450,212,72,27)
 var growth_open=false
 var growth_confirm=false
 var growth_notice=""
@@ -87,7 +91,22 @@ const HERO_ART = {
 	"F003":preload("res://assets/visual/F003.jpg"),
 	"G003":preload("res://assets/visual/G003.jpg"),
 	"L003":preload("res://assets/visual/L003.jpg"),
-	"D003":preload("res://assets/visual/D003.jpg")
+	"D003":preload("res://assets/visual/D003.jpg"),
+	"MY01":preload("res://assets/visual/MY01.jpg"),
+	"MY02":preload("res://assets/visual/MY02.jpg"),
+	"MY03":preload("res://assets/visual/MY03.jpg"),
+	"MY04":preload("res://assets/visual/MY04.jpg"),
+	"MY05":preload("res://assets/visual/MY05.jpg"),
+	"MY06":preload("res://assets/visual/MY06.jpg"),
+	"MY07":preload("res://assets/visual/MY07.jpg"),
+	"MY08":preload("res://assets/visual/MY08.jpg"),
+	"MY09":preload("res://assets/visual/MY09.jpg"),
+	"MY10":preload("res://assets/visual/MY10.jpg"),
+	"MY11":preload("res://assets/visual/MY11.jpg"),
+	"MY12":preload("res://assets/visual/MY12.jpg"),
+	"MY13":preload("res://assets/visual/MY13.jpg"),
+	"MY14":preload("res://assets/visual/MY14.jpg"),
+	"MY15":preload("res://assets/visual/MY15.jpg")
 }
 const FULL_HERO_ART = {
 	"D001":preload("res://assets/visual/portraits/D001.webp"),
@@ -104,7 +123,22 @@ const FULL_HERO_ART = {
 	"L003":preload("res://assets/visual/portraits/L003.webp"),
 	"W001":preload("res://assets/visual/portraits/W001.webp"),
 	"W002":preload("res://assets/visual/portraits/W002.webp"),
-	"W003":preload("res://assets/visual/portraits/W003.webp")
+	"W003":preload("res://assets/visual/portraits/W003.webp"),
+	"MY01":preload("res://assets/visual/portraits/MY01.webp"),
+	"MY02":preload("res://assets/visual/portraits/MY02.webp"),
+	"MY03":preload("res://assets/visual/portraits/MY03.webp"),
+	"MY04":preload("res://assets/visual/portraits/MY04.webp"),
+	"MY05":preload("res://assets/visual/portraits/MY05.webp"),
+	"MY06":preload("res://assets/visual/portraits/MY06.webp"),
+	"MY07":preload("res://assets/visual/portraits/MY07.webp"),
+	"MY08":preload("res://assets/visual/portraits/MY08.webp"),
+	"MY09":preload("res://assets/visual/portraits/MY09.webp"),
+	"MY10":preload("res://assets/visual/portraits/MY10.webp"),
+	"MY11":preload("res://assets/visual/portraits/MY11.webp"),
+	"MY12":preload("res://assets/visual/portraits/MY12.webp"),
+	"MY13":preload("res://assets/visual/portraits/MY13.webp"),
+	"MY14":preload("res://assets/visual/portraits/MY14.webp"),
+	"MY15":preload("res://assets/visual/portraits/MY15.webp")
 }
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
 const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
@@ -286,6 +320,7 @@ func _open_inventory() -> void:
 	inventory_open=true
 	inventory_slot=0
 	inventory_card=profile.team_ids[0]
+	inventory_page=0
 
 func _reset_run() -> void:
 	model.reset()
@@ -324,6 +359,9 @@ func _inventory_team_rect(index: int) -> Rect2:
 func _inventory_card_rect(index: int) -> Rect2:
 	return Rect2(18+(index%5)*102,241+(index/5)*115,96,108)
 
+func _page_count() -> int:
+	return maxi(1,ceili(float(catalog_cards.size())/PAGE_SIZE))
+
 func _can_equip() -> bool:
 	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
 
@@ -350,10 +388,22 @@ func _inventory_press(pos: Vector2) -> void:
 		if _inventory_team_rect(i).has_point(pos):
 			inventory_slot=i
 			inventory_card=profile.team_ids[i]
+			for j in range(catalog_cards.size()):
+				if catalog_cards[j].id==inventory_card:
+					inventory_page=j/PAGE_SIZE
+					break
 			return
-	for i in range(catalog_cards.size()):
+	if INVENTORY_PREV.has_point(pos):
+		inventory_page=maxi(0,inventory_page-1)
+		inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE].id)
+		return
+	if INVENTORY_NEXT.has_point(pos):
+		inventory_page=mini(_page_count()-1,inventory_page+1)
+		inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE].id)
+		return
+	for i in range(mini(PAGE_SIZE,catalog_cards.size()-inventory_page*PAGE_SIZE)):
 		if _inventory_card_rect(i).has_point(pos):
-			inventory_card=str(catalog_cards[i].id)
+			inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE+i].id)
 			return
 
 func _growth_locked() -> bool:
@@ -471,9 +521,13 @@ func _draw_inventory() -> void:
 		_center_text("隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if i==inventory_slot else Color("#c2cddd"))
 	_center_text("選擇隊伍位置，再選卡片" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
-	_center_text("卡片圖鑑",Vector2(270,233),16,GOLD)
-	for i in range(catalog_cards.size()):
-		var card: Dictionary=catalog_cards[i]
+	_center_text("卡片圖鑑  %d/%d" % [inventory_page+1,_page_count()],Vector2(270,233),16,GOLD)
+	_plate(INVENTORY_PREV,Color("#294361") if inventory_page>0 else Color("#192938"),GOLD)
+	_plate(INVENTORY_NEXT,Color("#294361") if inventory_page<_page_count()-1 else Color("#192938"),GOLD)
+	_center_text("上一頁",INVENTORY_PREV.get_center()+Vector2(0,5),13)
+	_center_text("下一頁",INVENTORY_NEXT.get_center()+Vector2(0,5),13)
+	for i in range(mini(PAGE_SIZE,catalog_cards.size()-inventory_page*PAGE_SIZE)):
+		var card: Dictionary=catalog_cards[inventory_page*PAGE_SIZE+i]
 		var rect=_inventory_card_rect(i)
 		var element=Battle.ELEMENTS.find(card.element)
 		var owned_card=card.id in profile.owned
@@ -493,7 +547,7 @@ func _draw_inventory() -> void:
 		_crop_texture(_card_texture(inventory_card,element),Rect2(30,604,96,96))
 		draw_rect(Rect2(30,604,96,96),COLORS[element],false,2)
 		_text(str(card.name),140,627,23,GOLD)
-		_text("Lv.%d   %d★  ·  %s屬" % [profile.state_for(inventory_card).level,profile.rarity_for(inventory_card),ELEMENT_NAMES[element]],140,654,17,Color("#c9d9e5"))
+		_text("Lv.%d   %d★  ·  %s屬%s" % [profile.state_for(inventory_card).level,profile.rarity_for(inventory_card),ELEMENT_NAMES[element],(" · "+str(card.series)) if card.has("series") else ""],140,654,17,Color("#c9d9e5"))
 		_text("生命 %d  攻擊 %d  回復 %d" % [stats.hp,stats.attack,stats.recovery],140,681,15)
 		draw_line(Vector2(30,711),Vector2(510,711),Color(GOLD,0.40),1,true)
 		_text("主動技能",32,737,15,Color("#afc4d0"))
@@ -502,6 +556,9 @@ func _draw_inventory() -> void:
 		for effect in card.active_skill.effects:
 			_text(_skill_description(effect),32,y,15)
 			y+=23
+		if card.has("passive_skill"):
+			_text("被動技能："+str(card.passive_skill.name),32,816,15,GOLD)
+			_text(_skill_description(card.passive_skill.effects[0]),32,838,14)
 		var note="存檔失敗：瀏覽器儲存受限" if save_failed else ("未取得：完成關卡可解鎖新卡" if not card.id in profile.owned else "已取得")
 		_text(note,32,864,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
 		_plate(INVENTORY_GROWTH,Color("#285a56"),GOLD,true)
@@ -548,6 +605,21 @@ func _skill_description(effect: Dictionary) -> String:
 	match effect.type:
 		"convert_orbs":
 			return "%s符石 → %s符石（最多 %d 顆）" % [ELEMENT_NAMES[Battle.ORBS.find(effect.from)],ELEMENT_NAMES[Battle.ORBS.find(effect.to)],int(effect.count)]
+		"create_orbs": return "隨機將最多 %d 顆轉為%s符石" % [int(effect.count),ELEMENT_NAMES[Battle.ORBS.find(effect.element)]]
+		"passive_attack":
+			var c: Dictionary=effect.get("condition",{})
+			var prefix=""
+			if c.has("min_combo"):
+				prefix="%d Combo 以上" % int(c.min_combo)
+			elif c.has("min_matched_orbs"):
+				var e: String=c.min_matched_orbs.keys()[0]
+				prefix="消除 %d 顆%s符石" % [int(c.min_matched_orbs[e]),ELEMENT_NAMES[Battle.ORBS.find(e)]]
+			elif c.has("max_hp_fraction"):
+				prefix="生命不超過 50%"
+			return prefix+"，自身攻擊 ×"+str(effect.multiplier)
+		"passive_recovery": return "自身回復力 ×%s" % str(effect.multiplier)
+		"passive_guard": return "生命不超過 50%，隊伍減傷 %d%%" % roundi(float(effect.fraction)*100)
+		"passive_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"heal":
 			return "恢復隊伍最大生命的 %d%%" % roundi(float(effect.fraction)*100)
 		"damage_reduction":
@@ -583,7 +655,10 @@ func _draw_skill() -> void:
 	var label="可以施放" if reason.is_empty() else reason
 	if cd>0:
 		label+="（%d）" % cd
-	_center_text(label,Vector2(270,565),20,Color("#85e6b4") if reason.is_empty() else Color("#db9b87"))
+	_center_text(label,Vector2(270,557),19,Color("#85e6b4") if reason.is_empty() else Color("#db9b87"))
+	if not card.passive.is_empty():
+		_center_text("被動："+str(card.passive.name),Vector2(270,581),14,GOLD)
+		_center_text(_skill_description(card.passive.effects[0]),Vector2(270,603),13)
 	_plate(SKILL_CLOSE,Color("#24374f"),GOLD)
 	_center_text("取消",SKILL_CLOSE.get_center()+Vector2(0,7),20)
 	_plate(SKILL_CAST,Color("#285a56") if reason.is_empty() else Color("#293143"),GOLD if reason.is_empty() else Color("#66728a"),reason.is_empty())
