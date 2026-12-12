@@ -37,7 +37,7 @@
     "skill_cooldown_unit": "completed_player_turn",
     "effect_turns_include_current_player_turn": true,
     "convert_orbs_selection": "random_unique_matching_cells_up_to_count",
-    "leader_effects": "apply_if_equipped_as_leader",
+    "leader_effects": "apply_only_if_equipped_as_selected_leader",
     "conditional_values_evaluate": "during_turn_damage_resolution",
     "passive_effects": "active for any equipped card without leader requirements"
   },
@@ -889,6 +889,11 @@
             "type": "create_orbs",
             "element": "light",
             "count": 5
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 5
           }
         ]
       },
@@ -901,6 +906,27 @@
             "condition": {
               "min_combo": 5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY01_L",
+        "name": "雷霆星律",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "god"
+            },
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_combo": 5
+            },
+            "multiplier": 1.4
           }
         ]
       }
@@ -963,6 +989,31 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY02_L",
+        "name": "潮汐王庭",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "water": 7
+              }
+            },
+            "multiplier": 1.35
+          }
+        ]
       }
     },
     {
@@ -1004,6 +1055,10 @@
             "type": "create_orbs",
             "element": "wood",
             "count": 5
+          },
+          {
+            "type": "cleanse_marks",
+            "count": 3
           }
         ]
       },
@@ -1015,6 +1070,26 @@
             "fraction": 0.12,
             "condition": {
               "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY03_L",
+        "name": "智慧壁壘",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "race": "god"
+            },
+            "multiplier": 1.35
+          },
+          {
+            "type": "leader_guard",
+            "fraction": 0.15,
+            "condition": {
+              "min_combo": 4
             }
           }
         ]
@@ -1075,6 +1150,31 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY04_L",
+        "name": "赤光獵陣",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.55
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            },
+            "multiplier": 1.5
+          }
+        ]
       }
     },
     {
@@ -1128,6 +1228,27 @@
             "condition": {
               "max_hp_fraction": 0.5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY05_L",
+        "name": "冥府界門",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "max_hp_fraction": 0.5
+            },
+            "multiplier": 1.65
           }
         ]
       }
@@ -1187,6 +1308,27 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY06_L",
+        "name": "日輪升起",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "light"
+            },
+            "multiplier": 1.5
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_combo": 6
+            },
+            "multiplier": 1.45
+          }
+        ]
       }
     },
     {
@@ -1227,6 +1369,10 @@
             "type": "create_orbs",
             "element": "heal",
             "count": 6
+          },
+          {
+            "type": "cleanse_marks",
+            "count": 5
           }
         ]
       },
@@ -1236,6 +1382,27 @@
           {
             "type": "passive_recovery",
             "multiplier": 1.3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY07_L",
+        "name": "河畔聖泉",
+        "effects": [
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.55
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "heal": 5
+              }
+            },
+            "multiplier": 1.5
           }
         ]
       }
@@ -1292,6 +1459,27 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY08_L",
+        "name": "天秤之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "god"
+            },
+            "multiplier": 1.5
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_distinct_attack_elements": 3
+            },
+            "multiplier": 1.4
+          }
+        ]
       }
     },
     {
@@ -1336,6 +1524,11 @@
             },
             "multiplier": 1.65,
             "turns": 1
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "fire",
+            "count": 4
           }
         ]
       },
@@ -1348,6 +1541,23 @@
             "condition": {
               "max_hp_fraction": 0.5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY09_L",
+        "name": "砂海征途",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.6
+          },
+          {
+            "type": "leader_time",
+            "seconds": 1.0
           }
         ]
       }
@@ -1401,6 +1611,22 @@
             "multiplier": 1.35
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY10_L",
+        "name": "復甦循環",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": "team",
+            "multiplier": 1.25
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.35
+          }
+        ]
       }
     },
     {
@@ -1451,6 +1677,24 @@
           {
             "type": "passive_time",
             "seconds": 0.75
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY11_L",
+        "name": "符文星盤",
+        "effects": [
+          {
+            "type": "leader_time",
+            "seconds": 1.5
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_combo": 6
+            },
+            "multiplier": 1.75
           }
         ]
       }
@@ -1509,6 +1753,29 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY12_L",
+        "name": "驚雷號角",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "light"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "light": 6
+              }
+            },
+            "multiplier": 1.45
+          }
+        ]
       }
     },
     {
@@ -1563,6 +1830,24 @@
             "seconds": 1
           }
         ]
+      },
+      "leader_skill": {
+        "id": "MY13_L",
+        "name": "幻象交錯",
+        "effects": [
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_distinct_attack_elements": 3
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "leader_time",
+            "seconds": 1.0
+          }
+        ]
       }
     },
     {
@@ -1603,6 +1888,11 @@
           {
             "type": "heal",
             "fraction": 0.25
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "wood",
+            "count": 5
           }
         ]
       },
@@ -1612,6 +1902,31 @@
           {
             "type": "passive_recovery",
             "multiplier": 1.3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY14_L",
+        "name": "森花誓約",
+        "effects": [
+          {
+            "type": "recovery_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.4
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "heal": 5
+              }
+            },
+            "multiplier": 1.6
           }
         ]
       }
@@ -1666,6 +1981,28 @@
             "fraction": 0.15,
             "condition": {
               "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MY15_L",
+        "name": "海風結界",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "leader_guard",
+            "fraction": 0.2,
+            "condition": {
+              "min_matched_orbs": {
+                "water": 5
+              }
             }
           }
         ]
@@ -1725,6 +2062,25 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "CN01_L",
+        "name": "萬里破雲",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.35
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_combo": 7
+            },
+            "multiplier": 1.7
+          }
+        ]
       }
     },
     {
@@ -1782,6 +2138,29 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "CN02_L",
+        "name": "火輪連陣",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.55
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 8
+              }
+            },
+            "multiplier": 1.5
+          }
+        ]
       }
     },
     {
@@ -1821,6 +2200,10 @@
           {
             "type": "recharge_allies",
             "amount": 1
+          },
+          {
+            "type": "cleanse_marks",
+            "count": 8
           }
         ]
       },
@@ -1830,6 +2213,25 @@
           {
             "type": "passive_recovery",
             "multiplier": 1.35
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CN03_L",
+        "name": "五彩天穹",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": "team",
+            "multiplier": 1.25
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_distinct_attack_elements": 4
+            },
+            "multiplier": 1.6
           }
         ]
       }
@@ -1882,6 +2284,24 @@
           {
             "type": "passive_time",
             "seconds": 0.75
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CN04_L",
+        "name": "天眼定星",
+        "effects": [
+          {
+            "type": "leader_time",
+            "seconds": 1.0
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_combo": 5
+            },
+            "multiplier": 1.8
           }
         ]
       }
@@ -1938,6 +2358,26 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "CN05_L",
+        "name": "幽都令旗",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.4
+          },
+          {
+            "type": "leader_guard",
+            "fraction": 0.25,
+            "condition": {
+              "max_hp_fraction": 0.4
+            }
+          }
+        ]
       }
     },
     {
@@ -1990,6 +2430,24 @@
             "multiplier": 1.25
           }
         ]
+      },
+      "leader_skill": {
+        "id": "JP01_L",
+        "name": "日曜之庭",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "light"
+            },
+            "multiplier": 1.45
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.4
+          }
+        ]
       }
     },
     {
@@ -2034,6 +2492,11 @@
             },
             "multiplier": 1.45,
             "turns": 1
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "water",
+            "count": 5
           }
         ]
       },
@@ -2046,6 +2509,27 @@
             "condition": {
               "min_combo": 5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "JP02_L",
+        "name": "海原風刃",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_distinct_attack_elements": 3
+            },
+            "multiplier": 1.5
           }
         ]
       }
@@ -2088,6 +2572,10 @@
           {
             "type": "recharge_allies",
             "amount": 1
+          },
+          {
+            "type": "cleanse_marks",
+            "count": 4
           }
         ]
       },
@@ -2097,6 +2585,24 @@
           {
             "type": "passive_time",
             "seconds": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "JP03_L",
+        "name": "月相輪轉",
+        "effects": [
+          {
+            "type": "leader_time",
+            "seconds": 2.0
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_combo": 6
+            },
+            "multiplier": 1.55
           }
         ]
       }
@@ -2149,6 +2655,27 @@
           {
             "type": "passive_recovery",
             "multiplier": 1.3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "JP04_L",
+        "name": "稻田祝祭",
+        "effects": [
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.5
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "heal": 6
+              }
+            },
+            "multiplier": 1.6
           }
         ]
       }
@@ -2208,6 +2735,29 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "JP05_L",
+        "name": "熾焰祭壇",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.6
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "condition": {
+              "max_hp_fraction": 0.6
+            },
+            "multiplier": 1.45
+          }
+        ]
       }
     },
     {
@@ -2261,6 +2811,29 @@
             "condition": {
               "min_combo": 4
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "DM01_L",
+        "name": "獄火軍旗",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "demon"
+            },
+            "multiplier": 1.7
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            },
+            "multiplier": 1.4
           }
         ]
       }
@@ -2319,6 +2892,29 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "DM02_L",
+        "name": "暮夜狩場",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "demon"
+            },
+            "multiplier": 1.55
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "demon"
+            },
+            "condition": {
+              "max_hp_fraction": 0.45
+            },
+            "multiplier": 1.6
+          }
+        ]
       }
     },
     {
@@ -2369,6 +2965,26 @@
             "seconds": 1
           }
         ]
+      },
+      "leader_skill": {
+        "id": "DM03_L",
+        "name": "幻潮共鳴",
+        "effects": [
+          {
+            "type": "leader_time",
+            "seconds": 1.0
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "water": 6
+              }
+            },
+            "multiplier": 1.8
+          }
+        ]
       }
     },
     {
@@ -2410,6 +3026,11 @@
             "type": "enemy_defense_reduction",
             "fraction": 0.25,
             "turns": 2
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "wood",
+            "count": 6
           }
         ]
       },
@@ -2422,6 +3043,29 @@
             "condition": {
               "max_hp_fraction": 0.5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "DM04_L",
+        "name": "荊棘契約",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "race": "demon"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "wood": 6
+              }
+            },
+            "multiplier": 1.7
           }
         ]
       }
@@ -2476,6 +3120,26 @@
             "fraction": 0.15,
             "condition": {
               "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "DM05_L",
+        "name": "星蝕聖誓",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "demon"
+            },
+            "multiplier": 1.35
+          },
+          {
+            "type": "leader_guard",
+            "fraction": 0.2,
+            "condition": {
+              "min_combo": 5
             }
           }
         ]
@@ -2537,6 +3201,31 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "DR01_L",
+        "name": "海淵龍群",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "water": 7
+              }
+            },
+            "multiplier": 1.35
+          }
+        ]
       }
     },
     {
@@ -2594,6 +3283,31 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "DR02_L",
+        "name": "焚翼龍陣",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.6
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            },
+            "multiplier": 1.45
+          }
+        ]
       }
     },
     {
@@ -2645,6 +3359,24 @@
             "multiplier": 1.4
           }
         ]
+      },
+      "leader_skill": {
+        "id": "DR03_L",
+        "name": "古森龍脈",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.4
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.4
+          }
+        ]
       }
     },
     {
@@ -2685,6 +3417,11 @@
           {
             "type": "recharge_allies",
             "amount": 1
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 6
           }
         ]
       },
@@ -2697,6 +3434,29 @@
             "condition": {
               "min_combo": 5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "DR04_L",
+        "name": "金曜飛群",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "condition": {
+              "min_combo": 6
+            },
+            "multiplier": 1.5
           }
         ]
       }
@@ -2752,6 +3512,27 @@
             "condition": {
               "max_hp_fraction": 0.5
             }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "DR05_L",
+        "name": "冥淵龍界",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "max_hp_fraction": 0.5
+            },
+            "multiplier": 1.55
           }
         ]
       }
@@ -2820,6 +3601,38 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "BG01_L",
+        "name": "海皇星域",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.9
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.35
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "water": 8
+              }
+            },
+            "multiplier": 1.5
+          }
+        ]
       }
     },
     {
@@ -2882,6 +3695,33 @@
             }
           }
         ]
+      },
+      "leader_skill": {
+        "id": "BG02_L",
+        "name": "炎帝戰旗",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.7
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 8
+              }
+            },
+            "multiplier": 1.7
+          },
+          {
+            "type": "leader_time",
+            "seconds": 1.0
+          }
+        ]
       }
     },
     {
@@ -2936,6 +3776,32 @@
           {
             "type": "passive_recovery",
             "multiplier": 1.6
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "BG03_L",
+        "name": "萬森長春",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": "team",
+            "multiplier": 1.4
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": "team",
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "heal": 5
+              }
+            },
+            "multiplier": 1.7
           }
         ]
       }
@@ -2996,6 +3862,29 @@
             "seconds": 2
           }
         ]
+      },
+      "leader_skill": {
+        "id": "BG04_L",
+        "name": "群星王座",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.45
+          },
+          {
+            "type": "leader_time",
+            "seconds": 2.0
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_distinct_attack_elements": 4
+            },
+            "multiplier": 1.85
+          }
+        ]
       }
     },
     {
@@ -3051,6 +3940,34 @@
           {
             "type": "passive_attack",
             "multiplier": 1.75,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "BG05_L",
+        "name": "深淵王權",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "demon"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "max_hp_fraction": 0.5
+            },
+            "multiplier": 1.9
+          },
+          {
+            "type": "leader_guard",
+            "fraction": 0.25,
             "condition": {
               "max_hp_fraction": 0.5
             }

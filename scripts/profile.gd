@@ -237,6 +237,12 @@ func restore(raw) -> bool:
 	stage_clears=valid_clears
 	return true
 
+func choose_leader(id: String) -> bool:
+	if not id in team_ids or leader_id==id:
+		return false
+	leader_id=id
+	return true
+
 func equip(slot: int, id: String) -> bool:
 	if slot<0 or slot>=team_ids.size() or not id in owned:
 		return false
