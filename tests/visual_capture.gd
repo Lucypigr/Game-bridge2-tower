@@ -16,7 +16,7 @@ func _run() -> void:
 		scene.profile.summon_rng.seed=2
 		scene._press(scene.SUMMON_DRAW.get_center(),0)
 		scene.summon_reveal_until=0.0
-	if OS.get_environment("RELIC_VIEW") in ["inventory","growth"]:
+	if OS.get_environment("RELIC_VIEW") in ["inventory","growth","detail"]:
 		scene._press(scene.INVENTORY_RECT.get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="inventory":
 			# Representative collection preview: two mythology unlocks, selected first card.
@@ -26,6 +26,9 @@ func _run() -> void:
 			scene.profile.summon("日本")
 			scene._press(scene.INVENTORY_NEXT.get_center(),0)
 			scene._press(scene.INVENTORY_NEXT.get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="detail":
+			scene.inventory_page=1
+			scene._press(scene._inventory_card_rect(0).get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="growth":
 			scene.profile.gold=100
 			scene._press(scene.INVENTORY_GROWTH.get_center(),0)
