@@ -933,6 +933,14 @@ func _condition_label(condition: Dictionary) -> String:
 		for enemy_element in condition.enemy_elements:
 			enemy_names.append(ELEMENT_NAMES[Battle.ELEMENTS.find(enemy_element)])
 		parts.append("敵人為"+"／".join(enemy_names)+"屬")
+	if condition.has("min_natural_combo"):
+		parts.append("實際消除 %d Combo 以上" % int(condition.min_natural_combo))
+	if condition.has("min_groups"):
+		for element in condition.min_groups:
+			parts.append("消除至少 %d 組%s符石" % [int(condition.min_groups[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
+	if condition.has("min_enhanced"):
+		for element in condition.min_enhanced:
+			parts.append("消除至少 %d 顆%s強化符石" % [int(condition.min_enhanced[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
 	if condition.has("min_combo"):
 		parts.append("%d Combo 以上" % int(condition.min_combo))
 	if condition.has("min_distinct_attack_elements"):
@@ -941,7 +949,7 @@ func _condition_label(condition: Dictionary) -> String:
 		parts.append("生命不超過 %d%%" % roundi(float(condition.max_hp_fraction)*100))
 	if condition.has("min_matched_orbs"):
 		for element in condition.min_matched_orbs:
-			parts.append("消除 %d 顆%s符石" % [int(condition.min_matched_orbs[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
+			parts.append("消除至少 %d 顆%s符石" % [int(condition.min_matched_orbs[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
 	return "、".join(parts)
 
 func _skill_description(effect: Dictionary) -> String:
@@ -988,7 +996,9 @@ func _skill_description(effect: Dictionary) -> String:
 				desc+="，穿透屬性盾 %d%%" % roundi(float(effect.pierce_fraction)*100)
 			return desc
 		"guard_pierce": return "%d回合%s普攻穿透敵盾 %d%%" % [int(effect.turns),_target_label(effect.target),roundi(float(effect.fraction)*100)]
-		"attack_buff": return "%d 回合%s屬攻擊 ×%s" % [int(effect.turns),ELEMENT_NAMES[Battle.ELEMENTS.find(effect.target.element)],str(effect.multiplier)]
+		"attack_buff":
+			var condition=_condition_label(effect.get("condition",{}))
+			return "%d 回合" % int(effect.turns)+(condition+"，" if not condition.is_empty() else "")+_target_label(effect.target)+"攻擊 ×"+str(effect.multiplier)
 		"extend_move_time": return "%d 回合轉珠時間 +%s 秒" % [int(effect.turns),str(effect.seconds)]
 		"extra_combo": return "%d 回合額外 %d Combo" % [int(effect.turns),int(effect.amount)]
 		"extra_attack": return "%d 回合自身追擊 %d 次 ×%s" % [int(effect.turns),int(effect.hits),str(effect.multiplier)]
