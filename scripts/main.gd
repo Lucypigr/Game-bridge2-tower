@@ -863,7 +863,7 @@ func _draw_inventory() -> void:
 		_text(str(card.active_skill.name)+"  CD "+str(Profile.skill_cooldown(int(card.active_skill.cooldown_turns),profile.skill_level(inventory_card))),132,737,18,GOLD)
 		var y=758 if card.active_skill.effects.size()>2 else 765
 		for effect in card.active_skill.effects:
-			_text(_skill_description(effect),32,y,15)
+			_detail_fit_text(_skill_description(effect),32,y,474,15)
 			y+=18 if card.active_skill.effects.size()>2 else 23
 		if card.has("leader_skill"):
 			_text("隊長技能："+str(card.leader_skill.name),32,816,15,GOLD)
@@ -945,6 +945,8 @@ func _skill_description(effect: Dictionary) -> String:
 			var stat: String={"attack_multiplier":"攻擊","hp_multiplier":"生命","recovery_multiplier":"回復","conditional_attack_multiplier":"攻擊"}[effect.type]
 			var condition=_condition_label(effect.get("condition",{}))
 			return (condition+"，" if not condition.is_empty() else "")+_target_label(effect.get("target","team"))+stat+" ×"+str(effect.multiplier)
+		"leader_skyfall": return "消除%s珠後，前%d次落珠：%s珠權重 ×%s" % [ELEMENT_NAMES[Battle.ORBS.find(effect.element)],int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
+		"skyfall_buff": return "%d回合前%d次落珠：%s珠權重 ×%s" % [int(effect.turns),int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"leader_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"leader_guard":
 			var condition=_condition_label(effect.get("condition",{}))
@@ -997,7 +999,11 @@ func _draw_skill() -> void:
 	_center_text(str(skill.get("name","—")),Vector2(270,424),26,GOLD)
 	var y=455 if skill.get("effects",[]).size()>2 else 461
 	for effect in skill.get("effects",[]):
-		_center_text(_skill_description(effect),Vector2(270,y),18)
+		var desc=_skill_description(effect)
+		var size=18
+		while size>11 and UI_FONT.get_string_size(desc,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>420:
+			size-=1
+		_center_text(desc,Vector2(270,y),size)
 		y+=22 if skill.get("effects",[]).size()>2 else 33
 	_center_text("技能 Lv.%d · 冷卻 %d 回合" % [card.skill_level,int(skill.get("cooldown_turns",0))],Vector2(270,528),17,Color("#a0b9d8"))
 	var reason=battle.skill_reason(skill_index,model)
@@ -1133,7 +1139,7 @@ func _resolve() -> void:
 			model.clear_groups([group])
 			flash.clear()
 		# All groups belong to the same wave. Apply one gravity pass.
-		var origins = model.refill()
+		var origins = model.refill(battle.skyfall_weights(cascades,turn_groups))
 		var duration = _start_falls(origins)
 		play_asset_sound("drop")
 		await get_tree().create_timer(duration+0.035).timeout
