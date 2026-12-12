@@ -414,6 +414,20 @@ func _run() -> void:
 	assert(scene.battle.buffs.is_empty())
 	print("PASS: Norse four dark team, enhance active and rune leader in real scene")
 
+	# Regression: a turn starting with twelve holes must refill even without a match.
+	scene._reset_run()
+	scene.model.reset(713)
+	for i in range(12):
+		scene.model.cells[i]=-1
+	assert(not scene.model.is_full())
+	scene._resolve()
+	var refill_wait=0
+	while scene.resolving and refill_wait<400:
+		await create_timer(0.05).timeout
+		refill_wait+=1
+	assert(not scene.resolving and scene.model.is_full())
+	assert(scene.model.matches().is_empty() and scene.drops.is_empty())
+	print("PASS: twelve empty cells restored before next turn")
 	scene.stop_asset_sounds()
 	scene.queue_free()
 	await process_frame
