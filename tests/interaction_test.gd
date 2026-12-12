@@ -21,6 +21,7 @@ func _run() -> void:
 	for card in scene.catalog_cards:
 		assert(scene.HERO_ART.has(card.id))
 		assert(scene.HERO_ART[card.id].get_width()>=300)
+		assert(scene.FULL_HERO_ART.has(card.id) and scene.FULL_HERO_ART[card.id].get_height()>=350)
 	assert(scene.ENEMY_ARTS.size()==3 and scene.ENEMY_ARTS[0]!=scene.ENEMY_ARTS[1])
 	assert(scene.music_player.stream is AudioStreamOggVorbis and scene.music_player.stream.loop)
 	for stream in scene.default_sounds.values():

@@ -85,6 +85,23 @@ const HERO_ART = {
 	"L003":preload("res://assets/visual/L003.jpg"),
 	"D003":preload("res://assets/visual/D003.jpg")
 }
+const FULL_HERO_ART = {
+	"D001":preload("res://assets/visual/portraits/D001.webp"),
+	"D002":preload("res://assets/visual/portraits/D002.webp"),
+	"D003":preload("res://assets/visual/portraits/D003.webp"),
+	"F001":preload("res://assets/visual/portraits/F001.webp"),
+	"F002":preload("res://assets/visual/portraits/F002.webp"),
+	"F003":preload("res://assets/visual/portraits/F003.webp"),
+	"G001":preload("res://assets/visual/portraits/G001.webp"),
+	"G002":preload("res://assets/visual/portraits/G002.webp"),
+	"G003":preload("res://assets/visual/portraits/G003.webp"),
+	"L001":preload("res://assets/visual/portraits/L001.webp"),
+	"L002":preload("res://assets/visual/portraits/L002.webp"),
+	"L003":preload("res://assets/visual/portraits/L003.webp"),
+	"W001":preload("res://assets/visual/portraits/W001.webp"),
+	"W002":preload("res://assets/visual/portraits/W002.webp"),
+	"W003":preload("res://assets/visual/portraits/W003.webp")
+}
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
 const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
 const ENEMY_ARTS=[preload("res://assets/visual/enemy.webp"),preload("res://assets/visual/enemy_wood.webp"),preload("res://assets/visual/enemy_boss.webp")]
@@ -379,7 +396,15 @@ func _draw_growth() -> void:
 	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.84))
 	_panel(Rect2(42,211,456,552),Color("#172a42"),GOLD,12)
 	_center_text("卡片成長",Vector2(270,251),25,GOLD)
-	_crop_texture(_card_texture(inventory_card,element),Rect2(66,273,103,117))
+	var full_art: Texture2D=FULL_HERO_ART.get(inventory_card) if custom_assets.texture_for(inventory_card)==null else null
+	if full_art!=null:
+		var art_area=Rect2(66,270,110,134)
+		_panel(art_area,Color("#142238"),COLORS[element],5)
+		var factor=minf(art_area.size.x/full_art.get_width(),art_area.size.y/full_art.get_height())
+		var size=full_art.get_size()*factor
+		draw_texture_rect(full_art,Rect2(art_area.get_center()-size/2,size),false)
+	else:
+		_crop_texture(_card_texture(inventory_card,element),Rect2(66,273,103,117))
 	_text(str(card.name),188,302,23,GOLD)
 	_text("Lv.%d / %d    %d★" % [state.level,cap,profile.rarity_for(inventory_card)],188,335,18)
 	_text("已進化" if state.evolved else "未進化",188,365,15,Color("#90dfb6"))
@@ -923,7 +948,7 @@ func _draw_home() -> void:
 	_center_text("音效開" if sound_enabled else "音效關",SOUND_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_panel(ASSETS_RECT,Color("#152a3b"),GOLD,6)
 	_center_text("素材："+("開" if custom_assets.enabled else "關"),ASSETS_RECT.get_center()+Vector2(0,6),16,GOLD)
-	_center_text("V"+str(ProjectSettings.get_setting("application/config/version","1.1.0")),Vector2(270,929),12,Color("#bac6d4"))
+	_center_text("V"+str(ProjectSettings.get_setting("application/config/version","1.2.0")),Vector2(270,929),12,Color("#bac6d4"))
 
 func _draw_battle() -> void:
 	# Full-bleed arena, no top header or side panels.
