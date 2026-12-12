@@ -462,6 +462,90 @@ func _initialize() -> void:
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],1.55))
 	print("PASS: Japanese shrine five active skills and leaders, separate groups, natural combo, enhancement, expiry and exact burst damage")
 
+	# Chinese fivefold: consecutive-turn charge, simultaneous color conversion,
+	# rainbow clears regardless of roster, and paired attack/guard conditions.
+	var five_battle=Battle.new()
+	var five_target: Dictionary=Battle.ENCOUNTERS[0].duplicate(true)
+	five_target.hp=100000
+	five_target.period=20
+	five_target.element=0
+	five_battle.setup(raw.cards,["CN01","W001"],[five_target,five_target])
+	b.reset(12)
+	b.cells.fill(1)
+	assert(five_battle.cast_skill(0,b).changed.size()==6 and b.cells.count(3)==6)
+	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==4)
+	assert(five_battle.leader_streak_progress().current==0)
+	var five_result=five_battle.resolve([{"type":3,"size":3},{"type":3,"size":3}])
+	assert(five_battle.leader_streak_progress().current==1 and is_equal_approx(five_result.leader_multipliers[0],1.4))
+	var monkey_hit=roundi(five_battle.team[0].attack*2.0*1.2*1.4)
+	assert(five_result.member_hits[0]==monkey_hit+2*roundi(monkey_hit*0.55))
+	assert(five_battle.buffs[0].turns==1)
+	five_battle.enemy_hp=1
+	five_result=five_battle.resolve([{"type":3,"size":3}])
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.4*1.65) and five_battle.leader_streak_progress().current==2)
+	assert(five_battle.buffs.is_empty() and five_battle.outcome=="floor_clear")
+	assert(five_battle.advance_floor() and five_battle.leader_streak_progress().current==2)
+	five_result=five_battle.resolve([])
+	assert(five_battle.leader_streak_progress().current==0 and is_equal_approx(five_result.leader_multipliers[0],1.4))
+	five_battle.resolve([{"type":3,"size":3}])
+	five_battle.reset()
+	assert(five_battle.leader_streak_progress().current==0)
+	five_battle.setup(raw.cards,["CN02","CN03"],[five_target])
+	b.reset(12)
+	b.cells.assign([0,0,0,0,0,0,0,0,4,4,4,4,4,4,4,4,2,2,2,2,2,2,2,2,5,5,5,5,5,5])
+	b.set_mark(0,Board.Mark.LOCKED)
+	b.set_mark(8,Board.Mark.FROZEN)
+	assert(not five_battle.cast_skill(0,b).is_empty() and b.cells.count(1)==7 and b.cells.count(2)==14)
+	assert(b.cells[0]==0 and b.cells[8]==4)
+	five_result=five_battle.resolve([{"type":1,"size":3},{"type":2,"size":3}])
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.55*1.65))
+	assert(five_result.member_hits[0]==roundi(five_battle.team[0].attack*1.2*0.75*1.55*1.65*1.4))
+	assert(five_battle.buffs[0].turns==1)
+	five_result=five_battle.resolve([{"type":1,"size":3}])
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.55) and five_battle.buffs.is_empty())
+	five_battle.setup(raw.cards,["CN03","W001"],[five_target])
+	five_battle.hp=1
+	five_battle.skill_cd[1]=3
+	b.reset(12)
+	for i in range(10):
+		b.set_mark(i,Board.Mark.LOCKED)
+	assert(five_battle.cast_skill(0,b).heal==roundi(five_battle.max_hp*0.4) and five_battle.skill_cd[1]==2)
+	assert(range(10).all(func(i): return b.mark_at(i)==Board.Mark.NORMAL))
+	var five_colors=[{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3},{"type":5,"size":3}]
+	five_result=five_battle.resolve(five_colors)
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.25))
+	five_colors.append({"type":3,"size":3})
+	five_result=five_battle.resolve(five_colors)
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.25*1.65))
+	five_colors.append({"type":4,"size":3})
+	five_result=five_battle.resolve(five_colors)
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.25*1.65*1.25))
+	five_battle.setup(raw.cards,["CN04","CN01"],[five_target])
+	b.reset(12)
+	b.cells.assign([2,2,2,2,2,2,1,1,1,1,1,1,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5])
+	assert(five_battle.cast_skill(0,b).changed.size()==12 and b.cells.count(0)==6 and b.cells.count(3)==6)
+	five_battle.cooldown=1
+	five_result=five_battle.resolve([{"type":0,"size":3},{"type":3,"size":3}])
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.45*1.55) and five_result.received==roundi(five_target.attack*0.8))
+	assert(five_result.member_hits[0]==roundi(five_battle.team[0].attack*1.2*1.45*1.55*1.25))
+	five_battle.resolve([])
+	assert(five_battle.buffs.is_empty())
+	five_battle.setup(raw.cards,["CN05"],[five_target])
+	b.reset(12)
+	b.cells.fill(3)
+	var delay_before=five_battle.cooldown
+	var underworld=five_battle.cast_skill(0,b)
+	assert(underworld.shield==2 and five_battle.cooldown==delay_before+2 and b.cells.count(4)==7)
+	five_battle.hp=roundi(five_battle.max_hp*0.39)
+	five_result=five_battle.resolve([{"type":4,"size":3},{"type":5,"size":3}])
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.55*1.5))
+	five_battle.hp=roundi(five_battle.max_hp*0.39)
+	five_battle.cooldown=1
+	five_result=five_battle.resolve([{"type":4,"size":3}])
+	assert(is_equal_approx(five_result.leader_multipliers[0],1.55))
+	assert(five_result.received==roundi(five_target.attack*0.7*0.75*0.85) and five_battle.shield_turns==0)
+	print("PASS: Chinese fivefold five active and leader skills, streak continuity/reset, rainbow, pairs, conversion, delay and damage reduction")
+
 
 	# Free summon offers all saves one new card; paid draws are uniform and unique.
 	var summoner=Profile.new()

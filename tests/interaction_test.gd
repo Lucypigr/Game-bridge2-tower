@@ -105,7 +105,7 @@ func _run() -> void:
 		assert(not scene._detail_effect_lines(card.active_skill.effects,"").has("效果資訊尚未提供"))
 		assert(not card.leader_skill.effects.is_empty())
 		assert(not scene._detail_effect_lines(card.leader_skill.effects,"").has("效果資訊尚未提供"))
-		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") else scene._detail_effect_lines(card.leader_skill.effects,""):
+		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") or str(card.id).begins_with("CN") else scene._detail_effect_lines(card.leader_skill.effects,""):
 			for ch in line:
 				assert(scene.UI_FONT.has_char(ch.unicode_at(0)))
 		assert(scene._detail_effect_lines(card.active_skill.effects,"").size()+scene._detail_effect_lines(card.leader_skill.effects,"").size()+scene._detail_effect_lines(card.get("passive_skill",{}).get("effects",[]),"無被動技能").size()<=10)
@@ -360,6 +360,30 @@ func _run() -> void:
 	assert(is_equal_approx(scene.battle.last.leader_multipliers[0],1.5*1.65))
 	assert(scene.battle.buffs.is_empty())
 	print("PASS: Japanese shrine separate water groups and conditional active skill in the real scene")
+
+	# Select the Chinese streak leader and cast through the real skill control.
+	if not "CN01" in scene.profile.owned:
+		scene.profile.owned.append("CN01")
+		scene.profile.growth["CN01"]=scene.Profile.default_growth()
+	assert(scene.profile.equip(0,"CN01"))
+	assert(scene.profile.leader_id=="CN01" or scene.profile.choose_leader("CN01"))
+	scene._reset_run()
+	scene.model.reset(42)
+	scene._press(Vector2(62,398),0)
+	scene._press(scene.SKILL_CAST.get_center(),0)
+	assert(scene.battle.buffs.any(func(buff): return buff.type=="extra_attack" and buff.turns==2))
+	assert(scene.battle.leader_streak_progress().current==0)
+	scene.model.cells.assign([3,3,3,1,2,0,1,2,0,4,5,1,2,0,4,1,2,3,0,4,5,1,2,3,4,5,1,2,3,4])
+	var five_turn=scene.turns
+	scene._resolve()
+	var five_wait=0
+	while scene.resolving and five_wait<400:
+		await create_timer(0.05).timeout
+		five_wait+=1
+	assert(not scene.resolving and scene.turns==five_turn+1)
+	assert(scene.battle.leader_streak_progress().current==1)
+	assert(scene.battle.buffs.any(func(buff): return buff.type=="extra_attack" and buff.turns==1))
+	print("PASS: Chinese streak indicator and two-turn follow-up skill in real scene")
 
 	scene.stop_asset_sounds()
 	scene.queue_free()

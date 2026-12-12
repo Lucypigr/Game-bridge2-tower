@@ -933,6 +933,11 @@ func _condition_label(condition: Dictionary) -> String:
 		for enemy_element in condition.enemy_elements:
 			enemy_names.append(ELEMENT_NAMES[Battle.ELEMENTS.find(enemy_element)])
 		parts.append("敵人為"+"／".join(enemy_names)+"屬")
+	if condition.has("min_match_streak"):
+		for element in condition.min_match_streak:
+			parts.append("連續 %d 回合消除%s符石" % [int(condition.min_match_streak[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
+	if condition.has("min_distinct_matched_elements"):
+		parts.append("消除至少 %d 種攻擊符石" % int(condition.min_distinct_matched_elements))
 	if condition.has("min_natural_combo"):
 		parts.append("實際消除 %d Combo 以上" % int(condition.min_natural_combo))
 	if condition.has("min_groups"):
@@ -1662,6 +1667,11 @@ func _draw_battle() -> void:
 		if i==battle.leader_index:
 			_panel(Rect2(x+2,391,30,17),Color("#2b3021"),GOLD,3)
 			_center_text("隊長",Vector2(x+17,404),10,GOLD)
+			var progress: Dictionary=battle.leader_streak_progress()
+			if not progress.is_empty():
+				var charged: bool=int(progress.current)>=int(progress.needed)
+				_panel(Rect2(x+35,391,39,17),Color("#293d36") if charged else Color("#182637"),GOLD if charged else COLORS[int(progress.type)],3)
+				_center_text("%s%d/%d" % [ELEMENT_NAMES[int(progress.type)],int(progress.current),int(progress.needed)],Vector2(x+54,404),10,GOLD if charged else Color.WHITE)
 		var cd: int=battle.skill_cd[i]
 		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
 		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)
