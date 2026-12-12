@@ -969,6 +969,12 @@ func _skill_description(effect: Dictionary) -> String:
 		"leader_skyfall": return "消除%s珠後，前%d次落珠：%s珠權重 ×%s" % [ELEMENT_NAMES[Battle.ORBS.find(effect.element)],int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"skyfall_buff": return "%d回合前%d次落珠：%s珠權重 ×%s" % [int(effect.turns),int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"leader_rune_power": return "每顆強化%s珠額外增加 %d%% 基礎攻擊力" % [ELEMENT_NAMES[Battle.ELEMENTS.find(effect.element)],roundi(float(effect.bonus)*100)]
+		"leader_orb_echo": return "心符石兼具水符石 %d%% 攻擊效果" % roundi(float(effect.fraction)*100)
+		"leader_charge": return "消除火符石累積 1 能量；%d 次後火屬攻擊 ×%s" % [int(effect.needed),str(effect.multiplier)]
+		"leader_overheal_guard": return "溢出的回復抵擋本回合敵方攻擊，上限生命 %d%%" % roundi(float(effect.fraction)*100)
+		"leader_combo_bonus": return "消除至少 4 種攻擊符石，額外 %d Combo" % int(effect.amount)
+		"pattern_board": return "排成六色三連符石陣（保留異常限制）"
+		"blood_pact": return "將生命降至不超過 %d%%，不會死亡" % roundi(float(effect.fraction)*100)
 		"leader_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"leader_guard":
 			var condition=_condition_label(effect.get("condition",{}))
