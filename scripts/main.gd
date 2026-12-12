@@ -37,6 +37,8 @@ var skill_index=-1
 var skill_flash: Array=[]
 var skill_flash_until=0.0
 var default_sounds: Dictionary = {}
+var music_player: AudioStreamPlayer
+var render_elapsed=0.0
 var sound_enabled=true
 var shown_enemy_hp=0
 var shown_team_hp=0
@@ -68,10 +70,19 @@ const HERO_ART = {
 	"G001":preload("res://assets/visual/G001.jpg"),
 	"L001":preload("res://assets/visual/L001.jpg"),
 	"D001":preload("res://assets/visual/D001.jpg"),
-	"W002":preload("res://assets/visual/W002.jpg")
+	"W002":preload("res://assets/visual/W002.jpg"),
+	"F002":preload("res://assets/visual/F002.jpg"),
+	"G002":preload("res://assets/visual/G002.jpg"),
+	"L002":preload("res://assets/visual/L002.jpg"),
+	"D002":preload("res://assets/visual/D002.jpg"),
+	"W003":preload("res://assets/visual/W003.jpg"),
+	"F003":preload("res://assets/visual/F003.jpg"),
+	"G003":preload("res://assets/visual/G003.jpg"),
+	"L003":preload("res://assets/visual/L003.jpg"),
+	"D003":preload("res://assets/visual/D003.jpg")
 }
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
-const ENEMY_ART=preload("res://assets/visual/enemy.webp")
+const ENEMY_ARTS=[preload("res://assets/visual/enemy.webp"),preload("res://assets/visual/enemy_wood.webp"),preload("res://assets/visual/enemy_boss.webp")]
 const UI_FONT=preload("res://assets/visual/astral_ui.otf")
 const GOLD=Color("#d9b97c")
 const ELEMENT_NAMES=["水","火","木","光","暗","心"]
@@ -115,6 +126,12 @@ func _ready() -> void:
 				profile.load_progress()
 			_load_team()
 	default_sounds=SFX.build()
+	music_player=AudioStreamPlayer.new()
+	var music: AudioStreamOggVorbis=SFX.BATTLE_MUSIC.duplicate()
+	music.loop=true
+	music_player.stream=music
+	music_player.volume_db=-19.0
+	add_child(music_player)
 	_sync_display()
 	queue_redraw()
 
@@ -135,7 +152,10 @@ func _process(delta: float) -> void:
 		elapsed += delta
 		if elapsed>=battle.move_limit():
 			_finish_drag()
-	queue_redraw()
+	render_elapsed+=delta
+	if selected>=0 or resolving or not motions.is_empty() or not drops.is_empty() or render_elapsed>=1.0/30.0:
+		render_elapsed=0.0
+		queue_redraw()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and selected>=0:
@@ -165,6 +185,8 @@ func _cell_at(pos: Vector2) -> int:
 	return floori(xy.y)*Board.W+floori(xy.x)
 
 func _press(pos: Vector2, id: int) -> void:
+	if sound_enabled and not SOUND_RECT.has_point(pos) and music_player!=null and not music_player.playing:
+		music_player.play()
 	if resolving or selected>=0 or asset_panel.opened:
 		return
 	if inventory_open:
@@ -191,6 +213,8 @@ func _press(pos: Vector2, id: int) -> void:
 	if SOUND_RECT.has_point(pos):
 		sound_enabled=not sound_enabled
 		if sound_enabled:
+			if music_player!=null and not music_player.playing:
+				music_player.play()
 			play_asset_sound("pick")
 		else:
 			stop_asset_sounds()
@@ -778,8 +802,11 @@ func _draw_combat_fx() -> void:
 			var t=clampf(age/0.24,0,1)
 			draw_circle(target,18+30*t,Color(color,0.16*(1-t)))
 			draw_arc(target,12+65*t,0,TAU,48,Color(color,1-t),4,true)
-			for j in range(9):
-				var direction=Vector2.from_angle(TAU*j/9.0+active_attacker*0.4)
+			draw_arc(target,8+46*t,0,TAU,48,Color(Color.WHITE,0.75*(1-t)),2,true)
+			draw_circle(target,12+12*t,Color(color.lightened(0.7),0.55*(1-t)))
+			for j in range(12):
+				var direction=Vector2.from_angle(TAU*j/12.0+active_attacker*0.4)
+				draw_circle(target+direction*(14+70*t),4*(1-t)+1,Color(color.lightened(0.6),1-t))
 				draw_line(target+direction*(12+42*t),target+direction*(25+65*t),Color(color.lightened(0.4),1-t),3,true)
 			_center_text(str(fx_value),target+Vector2(2,-26-38*t),29,Color("#101729"))
 			_center_text(str(fx_value),target+Vector2(0,-28-38*t),29,Color("#fff3bd"))
@@ -826,10 +853,11 @@ func _crop_texture(tex: Texture2D, rect: Rect2, tint: Color=Color.WHITE) -> void
 		source.y=dim.x/aspect
 	draw_texture_rect_region(tex,rect,Rect2((dim-source)/2,source),tint)
 
-func _orb(center: Vector2, typ: int, r: float, bright: bool=false) -> void:
+func _orb(center: Vector2, typ: int, r: float, bright: bool=false, squash: Vector2=Vector2.ONE) -> void:
 	var tex: Texture2D=GEM_ART[typ]
 	var size=tex.get_size()
 	size*=r*2.0/maxf(size.x,size.y)
+	size*=squash
 	draw_circle(center+Vector2(0,4),r*0.76,Color(0.03,0.05,0.06,0.58))
 	if bright:
 		draw_circle(center,r*1.08,Color(COLORS[typ],0.24))
@@ -846,16 +874,24 @@ func _draw() -> void:
 		_panel(Rect2(116,179,308,66),Color("#17253e"),GOLD,7)
 		_center_text(floor_banner,Vector2(270,222),23,GOLD)
 	# The original board geometry and state machine are unchanged.
-	_panel(Rect2(16,462,508,426),Color("#0a1221"),Color("#8f826c"),10)
+	_panel(Rect2(16,462,508,426),Color("#09141e"),Color("#bc9b64"),10)
 	for i in range(model.cells.size()):
 		var rect=Rect2(ORIGIN+Vector2(i%Board.W,(i/Board.W))*CELL+Vector2(2,2),Vector2(CELL-4,CELL-4))
-		_panel(rect,Color("#2a3448") if (i%Board.W+i/Board.W)%2==0 else Color("#222c3e"),Color("#364257"),7)
+		_panel(rect,Color("#22344a") if (i%Board.W+i/Board.W)%2==0 else Color("#19293b"),Color("#3b5365"),8)
 	for i in range(model.cells.size()):
 		if model.cells[i]<0 or i==selected:
 			continue
 		var pos = _orb_position(i)
 		var radius = 36.0
+		var squash=Vector2.ONE
 		if drops.has(i):
+			var motion: Dictionary=drops[i]
+			var land=clampf((time_clock-motion.start)/motion.duration,0,1)
+			if land>0.80:
+				var bump=sin((land-0.8)*PI/0.2)
+				squash=Vector2(1.0+0.12*bump,1.0-0.18*bump)
+			else:
+				squash=Vector2(0.96,1.06)
 			radius=minf(radius,pos.y-ORIGIN.y)
 			if radius<4.0:
 				continue
@@ -867,9 +903,10 @@ func _draw() -> void:
 				for j in range(6):
 					var angle = j*TAU/6.0
 					var v=Vector2(cos(angle),sin(angle))
-					draw_line(pos+v*(24.0+p*16.0),pos+v*(31.0+p*21.0),Color(1,0.95,0.78,1.0-p),2.0,true)
+					draw_line(pos+v*(24.0+p*16.0),pos+v*(31.0+p*21.0),Color(COLORS[model.cells[i]].lightened(0.6),1.0-p),3.0,true)
+					draw_circle(pos+v*(18+26*p),3.6*(1-p),Color(1,0.95,0.78,1-p))
 		if radius>4.0:
-			_orb(pos,model.cells[i],radius,flash.has(i))
+			_orb(pos,model.cells[i],radius,flash.has(i),squash)
 			if i in skill_flash and time_clock<skill_flash_until:
 				draw_arc(pos,39,0,TAU,40,Color(GOLD,clampf((skill_flash_until-time_clock)/0.6,0,1)),3,true)
 	if selected>=0:
@@ -879,9 +916,9 @@ func _draw() -> void:
 			draw_line(touch_trail[j-1],touch_trail[j],Color(1,0.88,0.6,float(j)/touch_trail.size()*0.24),4,true)
 		_orb(visual_pos,model.cells[selected],39,true)
 	_center_text(status,Vector2(270,906),15,Color("#dce7fa"))
-	_panel(RESET_RECT,Color("#263b59"),GOLD,7)
+	_panel(RESET_RECT,Color("#203c49"),GOLD,7)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
-	_panel(INVENTORY_RECT,Color("#263b59"),GOLD,7)
+	_panel(INVENTORY_RECT,Color("#203c49"),GOLD,7)
 	_center_text("背包 %d/15" % profile.owned.size(),INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
 	_draw_leader()
@@ -900,9 +937,9 @@ func _draw_battle() -> void:
 	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
 	_text("星痕祕境",24,34,27,GOLD)
 	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","0.12.0")),271,33,11,Color("#e6cc92"))
+	_text("V"+str(ProjectSettings.get_setting("application/config/version","1.0.0")),271,33,11,Color("#e6cc92"))
 	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
-	_center_text("SFX ON" if sound_enabled else "SFX OFF",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
+	_center_text("音效開" if sound_enabled else "音效關",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
 	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
 	_center_text("素材："+("開" if custom_assets.enabled else "關"),Vector2(457,36),14)
 	draw_line(Vector2(18,56),Vector2(522,56),Color("#736a5a"),2,true)
@@ -916,26 +953,24 @@ func _draw_battle() -> void:
 	_panel(Rect2(370,73,134,51),Color(0.045,0.09,0.17,0.89),Color("#a78e71"),6)
 	_text("敵方攻擊倒數",382,93,12,Color("#e4c593"))
 	_center_text(str(battle.cooldown) if battle.outcome=="active" else "—",Vector2(436,116),24,Color("#ffcf9c"))
-	var enemy_dim=ENEMY_ART.get_size()
+	var sprite: Texture2D=ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)]
+	var enemy_dim=sprite.get_size()
 	var available=Vector2(304,232) if not battle.enemy.boss else Vector2(330,243)
 	var enemy_scale=minf(available.x/enemy_dim.x,available.y/enemy_dim.y)
 	var enemy_size=enemy_dim*enemy_scale
 	var bounce=sin(time_clock*2.2)*1.5
 	var enemy_pos=Vector2(270-enemy_size.x/2,322-enemy_size.y+bounce)
-	# Temporary recolour of existing original art until final art replacement.
-	var tint=Color.WHITE
-	if battle.floor_index==1:
-		tint=Color("#8adcb0")
-	elif battle.floor_index==2:
-		tint=Color("#d3a4fb") if not battle.enraged else Color("#ffa2bc")
-	if fx_mode=="impact" and time_clock-fx_start<0.10:
-		tint=Color(1.22,1.16,1.08)
+	var tint=Color("#ffc3ca") if battle.enraged else Color.WHITE
+	if fx_mode=="impact" and time_clock-fx_start<0.15:
+		var impact=1.0-clampf((time_clock-fx_start)/0.15,0,1)
+		enemy_pos.x+=sin(impact*36.0)*7.0*impact
+		tint=Color(1.18+0.20*impact,1.13+0.15*impact,1.10)
 	if shown_enemy_hp==0:
 		tint.a=0.30
 	draw_set_transform(Vector2(270,320),0,Vector2(1,0.23))
 	draw_circle(Vector2.ZERO,76,Color(0.02,0.025,0.06,0.48))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
-	draw_texture_rect(ENEMY_ART,Rect2(enemy_pos,enemy_size),false,tint)
+	draw_texture_rect(sprite,Rect2(enemy_pos,enemy_size),false,tint)
 	# Combo label uses its own left-hand panel, independent of the gem board.
 	_panel(Rect2(28,226,90,80),Color(0.045,0.09,0.17,0.84),Color("#8493a8"),8)
 	_text("連擊",41,247,14,GOLD)
@@ -1009,7 +1044,7 @@ func play_asset_sound(event: String, pitch: float=1.0, element: int=-1) -> void:
 		return
 	if not sound_players.has(event):
 		var player=AudioStreamPlayer.new()
-		player.volume_db=-10
+		player.volume_db=-16.0 if event in ["pick","swap","drop"] else -9.0
 		add_child(player)
 		sound_players[event]=player
 	var player: AudioStreamPlayer=sound_players[event]
@@ -1018,6 +1053,8 @@ func play_asset_sound(event: String, pitch: float=1.0, element: int=-1) -> void:
 	player.play()
 
 func stop_asset_sounds() -> void:
+	if music_player!=null:
+		music_player.stop()
 	for player in sound_players.values():
 		player.stop()
 		player.stream=null

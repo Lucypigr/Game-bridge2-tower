@@ -2,7 +2,7 @@
   "schema_version": 1,
   "content_type": "original_rpg_starter_card_database",
   "language": "zh-TW",
-  "balance_status": "prototype_unplaytested",
+  "balance_status": "initial_release_automated_tests_only",
   "asset_settings": {
     "custom_art_enabled_by_default": false,
     "missing_art_fallback": "element_symbol",
@@ -157,8 +157,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/W003.jpg",
+        "icon": "res://assets/visual/W003.jpg",
         "custom_asset_key": "W003"
       },
       "active_skill": {
@@ -269,8 +269,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/F002.jpg",
+        "icon": "res://assets/visual/F002.jpg",
         "custom_asset_key": "F002"
       },
       "active_skill": {
@@ -324,8 +324,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/F003.jpg",
+        "icon": "res://assets/visual/F003.jpg",
         "custom_asset_key": "F003"
       },
       "active_skill": {
@@ -431,8 +431,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/G002.jpg",
+        "icon": "res://assets/visual/G002.jpg",
         "custom_asset_key": "G002"
       },
       "active_skill": {
@@ -481,8 +481,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/G003.jpg",
+        "icon": "res://assets/visual/G003.jpg",
         "custom_asset_key": "G003"
       },
       "active_skill": {
@@ -589,8 +589,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/L002.jpg",
+        "icon": "res://assets/visual/L002.jpg",
         "custom_asset_key": "L002"
       },
       "active_skill": {
@@ -643,8 +643,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/L003.jpg",
+        "icon": "res://assets/visual/L003.jpg",
         "custom_asset_key": "L003"
       },
       "active_skill": {
@@ -750,8 +750,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/D002.jpg",
+        "icon": "res://assets/visual/D002.jpg",
         "custom_asset_key": "D002"
       },
       "active_skill": {
@@ -803,8 +803,8 @@
         }
       },
       "art": {
-        "portrait": null,
-        "icon": null,
+        "portrait": "res://assets/visual/D003.jpg",
+        "icon": "res://assets/visual/D003.jpg",
         "custom_asset_key": "D003"
       },
       "active_skill": {
