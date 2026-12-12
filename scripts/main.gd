@@ -13,6 +13,12 @@ var inventory_open=false
 var inventory_slot=0
 var inventory_card=""
 var inventory_page=0
+var detail_card=""
+const DETAIL_CLOSE=Rect2(410,24,104,46)
+const DETAIL_PREVIEW=Rect2(30,604,96,96)
+const DETAIL_SUMMON=Rect2(154,310,232,269)
+const DETAIL_SKILL=Rect2(218,262,104,80)
+const DETAIL_RACES={"human":"人類","beast":"獸族","spirit":"精靈","construct":"機械","god":"神族","demon":"魔族","dragon":"龍族"}
 const PAGE_SIZE=15
 const INVENTORY_PREV=Rect2(18,212,72,27)
 const INVENTORY_NEXT=Rect2(450,212,72,27)
@@ -324,6 +330,10 @@ func _cell_at(pos: Vector2) -> int:
 func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened:
 		return
+	if not detail_card.is_empty():
+		if DETAIL_CLOSE.has_point(pos) or Rect2(18,896,504,54).has_point(pos):
+			detail_card=""
+		return
 	if inventory_open:
 		_inventory_press(pos)
 		return
@@ -376,7 +386,9 @@ func _press(pos: Vector2, id: int) -> void:
 			play_asset_sound("pick")
 		return
 	if skill_index>=0:
-		if SKILL_CLOSE.has_point(pos):
+		if DETAIL_SKILL.has_point(pos):
+			_open_card_detail(str(battle.team[skill_index].id))
+		elif SKILL_CLOSE.has_point(pos):
 			skill_index=-1
 		elif SKILL_CAST.has_point(pos):
 			_activate_skill()
@@ -424,6 +436,9 @@ func _summon_pool_rect(index: int) -> Rect2:
 
 func _summon_press(pos: Vector2) -> void:
 	if time_clock<summon_reveal_until:
+		return
+	if not summon_card.is_empty() and DETAIL_SUMMON.has_point(pos):
+		_open_card_detail(summon_card)
 		return
 	if SUMMON_CLOSE.has_point(pos):
 		summon_open=false
@@ -518,6 +533,9 @@ func _inventory_press(pos: Vector2) -> void:
 	if growth_open:
 		_growth_press(pos)
 		return
+	if DETAIL_PREVIEW.has_point(pos):
+		_open_card_detail(inventory_card)
+		return
 	if INVENTORY_GROWTH.has_point(pos):
 		growth_open=true
 		growth_confirm=false
@@ -553,6 +571,9 @@ func _inventory_press(pos: Vector2) -> void:
 	for i in range(mini(PAGE_SIZE,catalog_cards.size()-inventory_page*PAGE_SIZE)):
 		if _inventory_card_rect(i).has_point(pos):
 			inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE+i].id)
+			# The name strip selects the card without opening the portrait.
+			if pos.y<_inventory_card_rect(i).position.y+86:
+				_open_card_detail(inventory_card)
 			return
 
 func _growth_locked() -> bool:
@@ -663,6 +684,110 @@ func _card_texture(id: String, element: int) -> Texture2D:
 		tex=GEM_ART[element]
 	return tex
 
+func _open_card_detail(id: String) -> void:
+	if profile.catalog.has(id):
+		detail_card=id
+		play_asset_sound("pick")
+		queue_redraw()
+
+func _detail_fit_text(value: String, x: float, y: float, width: float, size: int, color: Color=Color.WHITE) -> void:
+	var font_size=size
+	while font_size>11 and UI_FONT.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>width:
+		font_size-=1
+	_text(value,x,y,font_size,color)
+
+func _detail_effect_lines(effects: Array, fallback: String) -> Array[String]:
+	var lines: Array[String]=[]
+	for effect in effects:
+		var description=_skill_description(effect)
+		if description=="尚未開放":
+			description="效果資訊尚未提供"
+		var line=""
+		for i in range(description.length()):
+			var ch=description.substr(i,1)
+			if UI_FONT.get_string_size(line+ch,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x>474 and not line.is_empty():
+				lines.append(line)
+				line=""
+			line+=ch
+		if not line.is_empty():
+			lines.append(line)
+	if lines.is_empty():
+		lines.append(fallback)
+	return lines
+
+func _draw_card_detail() -> void:
+	if detail_card.is_empty():
+		return
+	var card: Dictionary=profile.catalog.get(detail_card,{})
+	if card.is_empty():
+		return
+	var element=Battle.ELEMENTS.find(card.element)
+	var accent: Color=COLORS[element]
+	var owned: bool=detail_card in profile.owned
+	var state: Dictionary=profile.state_for(detail_card)
+	var stats: Dictionary=profile.stats_for(detail_card)
+	var series: String=str(card.get("series","旅者"))
+	var race: String=str(DETAIL_RACES.get(str(card.get("race","")),"未知"))
+	var black: bool=card.get("black_gold",false)
+	draw_rect(Rect2(0,0,540,960),Color("#0b1425"))
+	# Original astral archive frame: midnight blue, element accents and engraved corners.
+	_panel(Rect2(10,10,520,940),Color("#111e31"),Color("#4f6687"),12)
+	draw_rect(Rect2(18,20,5,66),accent)
+	_orb(Vector2(54,49),element,25)
+	_detail_fit_text(str(card.name),88,49,306,29,Color("#f5e8cd"))
+	_detail_fit_text("%s屬 · %s · %d★%s" % [ELEMENT_NAMES[element],race,profile.rarity_for(detail_card)," · 黑金" if black else ""],88,76,310,17,accent.lightened(0.4))
+	_panel(DETAIL_CLOSE,Color("#21354d"),Color("#6583a4"),8)
+	_center_text("返回",DETAIL_CLOSE.get_center()+Vector2(0,6),20)
+	var art_rect=Rect2(18,102,504,410)
+	_panel(art_rect,Color("#101d30"),accent,8)
+	# Fit the complete artwork without stretching or cropping the character.
+	var art: Texture2D=custom_assets.texture_for(detail_card)
+	if art==null:
+		art=FULL_HERO_ART.get(detail_card)
+	if art==null:
+		art=_card_texture(detail_card,element)
+	if art!=null:
+		var size: Vector2=art.get_size()
+		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
+		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
+	draw_rect(art_rect,accent,false,2)
+	var tag=Rect2(228,451,284,51)
+	_panel(tag,Color(0.035,0.06,0.11,0.94),accent,7)
+	_detail_fit_text(series+"系列  ·  "+race,240,471,262,15,accent.lightened(0.5))
+	_detail_fit_text(str(card.name)+"   #"+detail_card,240,493,262,18,GOLD if black else Color.WHITE)
+	_panel(Rect2(18,524,504,106),Color("#172b40"),Color("#46617a"),9)
+	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],32,549,24,GOLD)
+	_text("已取得" if owned else "未取得 · 初始數值",310,549,17,Color("#b6cfdf"))
+	_text("生命  %d" % stats.hp,32,582,21)
+	_text("攻擊  %d" % stats.attack,278,582,21)
+	_text("回復  %d" % stats.recovery,32,613,21)
+	_text("星級  %d★" % profile.rarity_for(detail_card),278,613,20,GOLD)
+	var active: Dictionary=card.get("active_skill",{})
+	var passive: Dictionary=card.get("passive_skill",{})
+	var act_lines=_detail_effect_lines(active.get("effects",[]),"無主動技能")
+	var pass_lines=_detail_effect_lines(passive.get("effects",[]),"無被動技能")
+	# Compact the two sections for cards with unusually many effect lines.
+	var effect_spacing=minf(21.0,150.0/maxi(1,act_lines.size()+pass_lines.size()))
+	var active_height=int(49+act_lines.size()*effect_spacing)
+	var passive_height=int(49+pass_lines.size()*effect_spacing)
+	var y=640
+	_panel(Rect2(18,y,504,active_height),Color("#162b40"),accent.darkened(0.25),8)
+	_text("主動技能",32,y+20,15,accent.lightened(0.4))
+	var skill_lv=profile.skill_level(detail_card)
+	_text("Lv.%d · CD %d" % [skill_lv,Profile.skill_cooldown(int(active.get("cooldown_turns",1)),skill_lv)],374,y+20,14)
+	_detail_fit_text(str(active.get("name","—")),32,y+43,474,21,GOLD)
+	for i in range(act_lines.size()):
+		_text(act_lines[i],32,y+43+(i+1)*effect_spacing,17)
+	y+=active_height+7
+	_panel(Rect2(18,y,504,passive_height),Color("#19283a"),Color("#526884"),8)
+	_text("被動技能",32,y+20,15,Color("#b0c5de"))
+	_detail_fit_text(str(passive.get("name","—")),32,y+43,474,21,GOLD)
+	for i in range(pass_lines.size()):
+		_text(pass_lines[i],32,y+43+(i+1)*effect_spacing,17)
+	var back=Rect2(18,896,504,54)
+	_panel(back,Color("#20374e"),Color("#6583a4"),8)
+	_center_text("返回上一頁",back.get_center()+Vector2(0,6),20)
+
 func _draw_inventory() -> void:
 	if not inventory_open:
 		return
@@ -682,7 +807,7 @@ func _draw_inventory() -> void:
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(68,60)))
 		draw_rect(Rect2(rect.position+Vector2(4,61),Vector2(68,15)),Color("#122031"))
 		_center_text("隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if i==inventory_slot else Color("#c2cddd"))
-	_center_text("選擇隊伍位置，再選卡片" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
+	_center_text("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
 	_center_text("卡片圖鑑  %d/%d" % [inventory_page+1,_page_count()],Vector2(270,233),16,GOLD)
 	_plate(INVENTORY_PREV,Color("#294361") if inventory_page>0 else Color("#192938"),GOLD)
@@ -794,7 +919,7 @@ func _skill_description(effect: Dictionary) -> String:
 				prefix="生命不超過 50%"
 			return prefix+"，自身攻擊 ×"+str(effect.multiplier)
 		"passive_recovery": return "自身回復力 ×%s" % str(effect.multiplier)
-		"passive_guard": return "生命不超過 50%，隊伍減傷 %d%%" % roundi(float(effect.fraction)*100)
+		"passive_guard": return "生命不超過 50%%，隊伍減傷 %d%%" % roundi(float(effect.fraction)*100)
 		"passive_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"heal":
 			return "恢復隊伍最大生命的 %d%%" % roundi(float(effect.fraction)*100)
@@ -1303,6 +1428,7 @@ func _draw() -> void:
 		_draw_trials()
 		_draw_summon()
 		_draw_inventory()
+		_draw_card_detail()
 		return
 	draw_rect(Rect2(0,0,540,960),BG)
 	_draw_battle()
@@ -1363,6 +1489,7 @@ func _draw() -> void:
 	_center_text("背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
 	_draw_inventory()
+	_draw_card_detail()
 
 func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 	_panel(rect,Color("#101613"),Color("#5d6a58"),3)
