@@ -1153,6 +1153,14 @@ func _resolve() -> void:
 	while cascades<64:
 		var groups = model.matches()
 		if groups.is_empty():
+			if not model.is_full():
+				var repair_origins = model.repair_empty()
+				var repair_duration = _start_falls(repair_origins)
+				queue_redraw()
+				await get_tree().create_timer(repair_duration+0.035).timeout
+				drops.clear()
+				cascades+=1
+				continue
 			break
 		cascades+=1
 		for group in groups:
@@ -1179,8 +1187,13 @@ func _resolve() -> void:
 		play_asset_sound("drop")
 		await get_tree().create_timer(duration+0.035).timeout
 		drops.clear()
-	if not model.matches().is_empty():
+	if not model.is_full() or not model.matches().is_empty():
+		var saved_burn_touches = model.burn_touches
 		model.reset()
+		model.burn_touches=saved_burn_touches
+	drops.clear()
+	flash.clear()
+	queue_redraw()
 	var burn_damage=roundi(battle.max_hp*0.025*mini(model.burn_touches,8))
 	model.burn_touches=0
 	model.thaw()
@@ -1188,8 +1201,15 @@ func _resolve() -> void:
 	combo=int(battle.last.get("effective_combo",combo))
 	await _animate_combat()
 	await _finish_encounter()
+	if not model.is_full():
+		model.repair_empty()
+		if not model.matches().is_empty():
+			model.reset()
+	drops.clear()
+	flash.clear()
 	resolving=false
 	elapsed=0.0
+	queue_redraw()
 
 func _finish_encounter() -> void:
 	if battle.outcome=="floor_clear":
