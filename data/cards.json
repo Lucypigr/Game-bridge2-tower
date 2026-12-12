@@ -28,7 +28,9 @@
     "beast",
     "spirit",
     "construct",
-    "god"
+    "god",
+    "demon",
+    "dragon"
   ],
   "rules": {
     "stat_growth": "linear_round_down",
@@ -1662,6 +1664,1091 @@
           {
             "type": "passive_guard",
             "fraction": 0.15,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CN01",
+      "name": "孫悟空",
+      "series": "中國",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 325,
+          "attack": 185,
+          "recovery": 36
+        },
+        "max_level": {
+          "hp": 2600,
+          "attack": 1665,
+          "recovery": 216
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CN01.jpg",
+        "icon": "res://assets/visual/CN01.jpg",
+        "custom_asset_key": "CN01"
+      },
+      "active_skill": {
+        "id": "CN01_A",
+        "name": "破天棍",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "extra_attack",
+            "hits": 2,
+            "multiplier": 0.65,
+            "turns": 1
+          },
+          {
+            "type": "extra_combo",
+            "amount": 1,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "鬥戰之心",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CN02",
+      "name": "哪吒",
+      "series": "中國",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 300,
+          "attack": 180,
+          "recovery": 42
+        },
+        "max_level": {
+          "hp": 2400,
+          "attack": 1620,
+          "recovery": 252
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CN02.jpg",
+        "icon": "res://assets/visual/CN02.jpg",
+        "custom_asset_key": "CN02"
+      },
+      "active_skill": {
+        "id": "CN02_A",
+        "name": "風火燎原",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 7
+          },
+          {
+            "type": "direct_damage",
+            "multiplier": 2,
+            "element": "fire"
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "烈火之威",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CN03",
+      "name": "女媧",
+      "series": "中國",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 330,
+          "attack": 125,
+          "recovery": 95
+        },
+        "max_level": {
+          "hp": 2640,
+          "attack": 1125,
+          "recovery": 570
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CN03.jpg",
+        "icon": "res://assets/visual/CN03.jpg",
+        "custom_asset_key": "CN03"
+      },
+      "active_skill": {
+        "id": "CN03_A",
+        "name": "補天神石",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.35
+          },
+          {
+            "type": "recharge_allies",
+            "amount": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "造化之力",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.35
+          }
+        ]
+      }
+    },
+    {
+      "id": "CN04",
+      "name": "二郎神",
+      "series": "中國",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 355,
+          "attack": 145,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 2840,
+          "attack": 1305,
+          "recovery": 288
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CN04.jpg",
+        "icon": "res://assets/visual/CN04.jpg",
+        "custom_asset_key": "CN04"
+      },
+      "active_skill": {
+        "id": "CN04_A",
+        "name": "天眼洞察",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.3,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 6
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "神目",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "id": "CN05",
+      "name": "閻羅王",
+      "series": "中國",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 375,
+          "attack": 150,
+          "recovery": 45
+        },
+        "max_level": {
+          "hp": 3000,
+          "attack": 1350,
+          "recovery": 270
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CN05.jpg",
+        "icon": "res://assets/visual/CN05.jpg",
+        "custom_asset_key": "CN05"
+      },
+      "active_skill": {
+        "id": "CN05_A",
+        "name": "冥判歸魂",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "dark",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "幽冥護佑",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.15,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "JP01",
+      "name": "天照",
+      "series": "日本",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 290,
+          "attack": 165,
+          "recovery": 80
+        },
+        "max_level": {
+          "hp": 2320,
+          "attack": 1485,
+          "recovery": 480
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/JP01.jpg",
+        "icon": "res://assets/visual/JP01.jpg",
+        "custom_asset_key": "JP01"
+      },
+      "active_skill": {
+        "id": "JP01_A",
+        "name": "天日之耀",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 6
+          },
+          {
+            "type": "recovery_buff",
+            "multiplier": 1.5,
+            "turns": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "日輪祝福",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "JP02",
+      "name": "須佐之男",
+      "series": "日本",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 350,
+          "attack": 164,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 2800,
+          "attack": 1476,
+          "recovery": 288
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/JP02.jpg",
+        "icon": "res://assets/visual/JP02.jpg",
+        "custom_asset_key": "JP02"
+      },
+      "active_skill": {
+        "id": "JP02_A",
+        "name": "風暴斬",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "multiplier": 3.5,
+            "element": "water"
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.45,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "海原狂潮",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "JP03",
+      "name": "月讀",
+      "series": "日本",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 300,
+          "attack": 145,
+          "recovery": 75
+        },
+        "max_level": {
+          "hp": 2400,
+          "attack": 1305,
+          "recovery": 450
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/JP03.jpg",
+        "icon": "res://assets/visual/JP03.jpg",
+        "custom_asset_key": "JP03"
+      },
+      "active_skill": {
+        "id": "JP03_A",
+        "name": "月夜靜止",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "extend_move_time",
+            "seconds": 3,
+            "turns": 1
+          },
+          {
+            "type": "recharge_allies",
+            "amount": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "月之加護",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "JP04",
+      "name": "稻荷",
+      "series": "日本",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 300,
+          "attack": 135,
+          "recovery": 90
+        },
+        "max_level": {
+          "hp": 2400,
+          "attack": 1215,
+          "recovery": 540
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/JP04.jpg",
+        "icon": "res://assets/visual/JP04.jpg",
+        "custom_asset_key": "JP04"
+      },
+      "active_skill": {
+        "id": "JP04_A",
+        "name": "稻穗豐收",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 8
+          },
+          {
+            "type": "recovery_buff",
+            "multiplier": 1.6,
+            "turns": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "五穀之福",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "id": "JP05",
+      "name": "迦具土",
+      "series": "日本",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 330,
+          "attack": 176,
+          "recovery": 40
+        },
+        "max_level": {
+          "hp": 2640,
+          "attack": 1584,
+          "recovery": 240
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/JP05.jpg",
+        "icon": "res://assets/visual/JP05.jpg",
+        "custom_asset_key": "JP05"
+      },
+      "active_skill": {
+        "id": "JP05_A",
+        "name": "炎神爆裂",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "water",
+            "to": "fire",
+            "count": 7
+          },
+          {
+            "type": "extra_attack",
+            "hits": 1,
+            "multiplier": 0.8,
+            "turns": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "火神之怒",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.4,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DM01",
+      "name": "赤焰魔將",
+      "series": "魔族",
+      "element": "fire",
+      "race": "demon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 340,
+          "attack": 183,
+          "recovery": 25
+        },
+        "max_level": {
+          "hp": 2720,
+          "attack": 1647,
+          "recovery": 150
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DM01.jpg",
+        "icon": "res://assets/visual/DM01.jpg",
+        "custom_asset_key": "DM01"
+      },
+      "active_skill": {
+        "id": "DM01_A",
+        "name": "煉獄烈焰",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.3,
+            "turns": 1
+          },
+          {
+            "type": "direct_damage",
+            "multiplier": 3.5,
+            "element": "fire"
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "炎獄戰意",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_combo": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DM02",
+      "name": "永夜魔君",
+      "series": "魔族",
+      "element": "dark",
+      "race": "demon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 310,
+          "attack": 185,
+          "recovery": 32
+        },
+        "max_level": {
+          "hp": 2480,
+          "attack": 1665,
+          "recovery": 192
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DM02.jpg",
+        "icon": "res://assets/visual/DM02.jpg",
+        "custom_asset_key": "DM02"
+      },
+      "active_skill": {
+        "id": "DM02_A",
+        "name": "暗噬領域",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "dark",
+            "count": 7
+          },
+          {
+            "type": "extra_attack",
+            "hits": 2,
+            "multiplier": 0.45,
+            "turns": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "黑夜狂化",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.45,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DM03",
+      "name": "魅影妖姬",
+      "series": "魔族",
+      "element": "water",
+      "race": "demon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 275,
+          "attack": 158,
+          "recovery": 80
+        },
+        "max_level": {
+          "hp": 2200,
+          "attack": 1422,
+          "recovery": 480
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DM03.jpg",
+        "icon": "res://assets/visual/DM03.jpg",
+        "custom_asset_key": "DM03"
+      },
+      "active_skill": {
+        "id": "DM03_A",
+        "name": "魅惑幻境",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "turns": 1
+          },
+          {
+            "type": "recharge_allies",
+            "amount": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "幻影之舞",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "DM04",
+      "name": "荊棘魔后",
+      "series": "魔族",
+      "element": "wood",
+      "race": "demon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 350,
+          "attack": 151,
+          "recovery": 53
+        },
+        "max_level": {
+          "hp": 2800,
+          "attack": 1359,
+          "recovery": 318
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DM04.jpg",
+        "icon": "res://assets/visual/DM04.jpg",
+        "custom_asset_key": "DM04"
+      },
+      "active_skill": {
+        "id": "DM04_A",
+        "name": "腐化花園",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "wood",
+            "count": 7
+          },
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.25,
+            "turns": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "荊棘甲",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.12,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DM05",
+      "name": "墮光騎士",
+      "series": "魔族",
+      "element": "light",
+      "race": "demon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 370,
+          "attack": 164,
+          "recovery": 35
+        },
+        "max_level": {
+          "hp": 2960,
+          "attack": 1476,
+          "recovery": 210
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DM05.jpg",
+        "icon": "res://assets/visual/DM05.jpg",
+        "custom_asset_key": "DM05"
+      },
+      "active_skill": {
+        "id": "DM05_A",
+        "name": "破曉禁印",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "damage_reduction",
+            "fraction": 0.4,
+            "turns": 2
+          },
+          {
+            "type": "extra_combo",
+            "amount": 2,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "殘光庇護",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.15,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DR01",
+      "name": "蒼海巨龍",
+      "series": "龍族",
+      "element": "water",
+      "race": "dragon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 430,
+          "attack": 148,
+          "recovery": 27
+        },
+        "max_level": {
+          "hp": 3440,
+          "attack": 1332,
+          "recovery": 162
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DR01.jpg",
+        "icon": "res://assets/visual/DR01.jpg",
+        "custom_asset_key": "DR01"
+      },
+      "active_skill": {
+        "id": "DR01_A",
+        "name": "龍息洪潮",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 9
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.5,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "海龍之鱗",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.12,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DR02",
+      "name": "熔岩翼龍",
+      "series": "龍族",
+      "element": "fire",
+      "race": "dragon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 385,
+          "attack": 180,
+          "recovery": 22
+        },
+        "max_level": {
+          "hp": 3080,
+          "attack": 1620,
+          "recovery": 132
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DR02.jpg",
+        "icon": "res://assets/visual/DR02.jpg",
+        "custom_asset_key": "DR02"
+      },
+      "active_skill": {
+        "id": "DR02_A",
+        "name": "熔火龍息",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "multiplier": 4,
+            "element": "fire"
+          },
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "燃燒龍血",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DR03",
+      "name": "森靈古龍",
+      "series": "龍族",
+      "element": "wood",
+      "race": "dragon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 420,
+          "attack": 135,
+          "recovery": 46
+        },
+        "max_level": {
+          "hp": 3360,
+          "attack": 1215,
+          "recovery": 276
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DR03.jpg",
+        "icon": "res://assets/visual/DR03.jpg",
+        "custom_asset_key": "DR03"
+      },
+      "active_skill": {
+        "id": "DR03_A",
+        "name": "翠林再生",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.4,
+            "turns": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "古龍復甦",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "DR04",
+      "name": "金曜天龍",
+      "series": "龍族",
+      "element": "light",
+      "race": "dragon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 390,
+          "attack": 175,
+          "recovery": 30
+        },
+        "max_level": {
+          "hp": 3120,
+          "attack": 1575,
+          "recovery": 180
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DR04.jpg",
+        "icon": "res://assets/visual/DR04.jpg",
+        "custom_asset_key": "DR04"
+      },
+      "active_skill": {
+        "id": "DR04_A",
+        "name": "天光龍吟",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 8
+          },
+          {
+            "type": "recharge_allies",
+            "amount": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "金曜共鳴",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "DR05",
+      "name": "深淵冥龍",
+      "series": "龍族",
+      "element": "dark",
+      "race": "dragon",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 415,
+          "attack": 168,
+          "recovery": 25
+        },
+        "max_level": {
+          "hp": 3320,
+          "attack": 1512,
+          "recovery": 150
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/DR05.jpg",
+        "icon": "res://assets/visual/DR05.jpg",
+        "custom_asset_key": "DR05"
+      },
+      "active_skill": {
+        "id": "DR05_A",
+        "name": "深淵吞噬",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.35,
+            "turns": 2
+          },
+          {
+            "type": "direct_damage",
+            "multiplier": 3,
+            "element": "dark"
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "冥龍怒吼",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.4,
             "condition": {
               "max_hp_fraction": 0.5
             }

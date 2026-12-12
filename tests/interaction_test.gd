@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	assert(scene.db_count==30)
+	assert(scene.db_count==50)
 	assert(scene.default_sounds.size()==14)
 	assert(scene.default_sounds.match is AudioStreamWAV)
 	assert(scene.default_sounds.match.data.size()>0)
@@ -19,7 +19,7 @@ func _run() -> void:
 	scene._press(scene.SETTINGS_CLOSE.get_center(),0)
 	assert(not scene.settings_open)
 	assert(scene.battle.team.size()==6)
-	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==30)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==50)
 	for tex in scene.GEM_ART:
 		assert(tex.get_width()>64)
 	for card in scene.catalog_cards:
@@ -47,6 +47,27 @@ func _run() -> void:
 	assert(scene.inventory_page==0)
 
 	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
+
+	var before_summon=scene.profile.snapshot()
+	scene._press(scene.HOME_SUMMON.get_center(),0)
+	assert(scene.summon_open and scene.home_open)
+	scene._press(scene._summon_pool_rect(1).get_center(),0)
+	assert(scene.summon_pool==1)
+	scene._press(scene.SUMMON_DRAW.get_center(),0)
+	assert(scene.summon_card.begins_with("CN") and scene.profile.owned.size()==7)
+	var drawn=scene.summon_card
+	scene._press(scene.SUMMON_DRAW.get_center(),0)
+	assert(scene.profile.owned.size()==7)
+	await create_timer(0.8).timeout
+	scene._press(scene.SUMMON_BAG.get_center(),0)
+	assert(scene.inventory_open and not scene.summon_open and scene.inventory_card==drawn and scene.inventory_page==2)
+	scene._press(scene.INVENTORY_EQUIP.get_center(),0)
+	assert(scene.profile.team_ids[0]==drawn)
+	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
+	assert(scene.profile.restore(before_summon))
+	scene._load_team()
+	scene._sync_display()
+	print("PASS: summon screen, free draw, rapid tap protection, collection page and equipped hero")
 	scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	assert(not scene.home_open and scene.challenge_started)
 	assert(scene.TOWER_ART.get_height()>600)

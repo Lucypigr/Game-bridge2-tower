@@ -222,7 +222,11 @@ func skill_reason(index: int, board) -> String:
 					reason="屏障使用中"
 				else:
 					useful=true
-			"enemy_delay","direct_damage","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
+			"recharge_allies":
+				for i in range(skill_cd.size()):
+					if i!=index and skill_cd[i]>0:
+						useful=true
+			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
 				useful=true
 			_:
 				return "尚未開放"
@@ -269,7 +273,11 @@ func cast_skill(index: int, board) -> Dictionary:
 				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(ELEMENTS.find(effect.element),int(enemy.element))*_vulnerability())
 				enemy_hp=maxi(0,enemy_hp-hit)
 				result.damage+=hit
-			"attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
+			"recharge_allies":
+				for i in range(skill_cd.size()):
+					if i!=index:
+						skill_cd[i]=maxi(0,skill_cd[i]-int(effect.amount))
+			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
 				var buff: Dictionary=effect.duplicate(true)
 				buff.source=index
 				buffs.append(buff)
@@ -336,7 +344,11 @@ func resolve(groups: Array) -> Dictionary:
 		else:
 			member_hits.append(0)
 			leader_multipliers.append(1.0)
-	var heal=mini(max_hp-hp,roundi(recovery*powers[5]*multiplier))
+	var recovery_bonus=1.0
+	for buff in buffs:
+		if buff.type=="recovery_buff":
+			recovery_bonus*=float(buff.multiplier)
+	var heal=mini(max_hp-hp,roundi(recovery*powers[5]*multiplier*recovery_bonus))
 	hp+=heal
 	enemy_hp=maxi(0,enemy_hp-damage)
 	var received=0

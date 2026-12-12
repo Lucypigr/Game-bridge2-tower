@@ -117,3 +117,29 @@ Same licensed JewelSaviorFREE archive and mandatory credit as V1.3. These assets
 | MY13 | image/character/f287.png |
 | MY14 | image/character/f150.png |
 | MY15 | image/character/f170.png |
+
+## V1.6 Star Realm expansion — 20 further hand-illustrated portraits
+Same JewelSaviorFREE archive and terms as V1.3; original gameplay and fantasy interpretations, with no third-party card names, card statistics, frames or game mechanics imported.
+
+| Card art (JPEG + WebP) | Original archive file |
+|---|---|
+| CN01 | image/character/f260.png |
+| CN02 | image/character/f096.png |
+| CN03 | image/character/f152.png |
+| CN04 | image/character/f256.png |
+| CN05 | image/character/f105.png |
+| JP01 | image/character/f068.png |
+| JP02 | image/character/f327.png |
+| JP03 | image/character/f090.png |
+| JP04 | image/character/f132.png |
+| JP05 | image/character/f154.png |
+| DM01 | image/character/f117.png |
+| DM02 | image/character/f124.png |
+| DM03 | image/character/f279.png |
+| DM04 | image/character/f290.png |
+| DM05 | image/character/f111.png |
+| DR01 | image/character/f010.png |
+| DR02 | image/character/f275.png |
+| DR03 | image/character/f116.png |
+| DR04 | image/character/f270.png |
+| DR05 | image/character/f184.png |
