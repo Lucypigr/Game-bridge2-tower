@@ -187,9 +187,9 @@ func _initialize() -> void:
 	invalid.team[0]="unknown"
 	assert(not reload.restore(invalid) and reload.clears==2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	for i in range(raw.cards.size()-8):
+	for i in range(50-8):
 		profile.award_clear()
-	assert(profile.owned.size()==raw.cards.size() and profile.award_clear()=="" and profile.gold==4500)
+	assert(profile.owned.size()==50 and profile.award_clear()=="" and profile.gold==4500)
 	# Version-one saves retain ownership, formation and gold; new progress defaults to level one.
 	var legacy=profile.snapshot()
 	legacy.version=1
@@ -276,7 +276,7 @@ func _initialize() -> void:
 	myth.setup(raw.cards,["MY02"])
 	b.cells.fill(1)
 	assert(myth.cast_skill(0,b).changed.size()==8 and b.cells.count(0)==8)
-	print("PASS: 35 mythology and faction actives, four passive families, cooldown, generated orbs and leader opt-out")
+	print("PASS: 40 mythology, faction and black-gold actives, four passive families, cooldown, generated orbs and leader opt-out")
 
 
 	# Free summon offers all saves one new card; paid draws are uniform and unique.
@@ -314,6 +314,50 @@ func _initialize() -> void:
 	assert(not myth.cast_skill(0,b).is_empty())
 	assert(myth.resolve([{"type":5,"size":3}]).heal==150)
 	print("PASS: summon pool, free entitlement migration, duplicate prevention, price, empty pool, equip, cooldown recharge and recovery buff")
+
+	var stages=preload("res://scripts/stages.gd")
+	var trials=Profile.new()
+	trials.setup(raw.cards)
+	assert(trials.summon_price("黑金")==500 and trials.summon_candidates("黑金").size()==5)
+	assert(trials.summon_candidates("全部").size()==44)
+	assert(trials.summon("黑金")=="" and not trials.free_summon_used)
+	for region in range(5):
+		assert(trials.stage_unlocked(region,0) and not trials.stage_unlocked(region,2))
+		assert(trials.award_stage(region,2).is_empty())
+		for difficulty in range(3):
+			var stage=stages.encounters(region,difficulty)
+			assert(stage.size()==3 and stage[2].skill==stages.SKILLS[region])
+			var reward=trials.award_stage(region,difficulty)
+			assert(reward.first and reward.gold==stages.BASE_GOLD[difficulty]+stages.FIRST_BONUS[difficulty])
+			assert(trials.stage_completed(region,difficulty))
+			if difficulty==2:
+				assert(reward.card==stages.BLACK_REWARDS[region])
+			assert(not trials.award_stage(region,difficulty).first and trials.award_stage(region,difficulty).card=="")
+	assert(trials.summon_candidates("黑金").is_empty())
+	var stage_save=Profile.new()
+	stage_save.setup(raw.cards)
+	assert(stage_save.restore(trials.snapshot()) and stage_save.stage_completed(4,2))
+	stage_save.setup(raw.cards)
+	stage_save.gold=500
+	assert(stage_save.summon("黑金").begins_with("BG") and stage_save.gold==0 and not stage_save.free_summon_used)
+	var stage_battle=Battle.new()
+	stage_battle.leader_enabled=false
+	stage_battle.setup(raw.cards,["W001"],[stages.encounters(3,0)[2]])
+	stage_battle.cooldown=2
+	var guarded=stage_battle.resolve([{"type":0,"size":3}]).damage
+	stage_battle.reset()
+	stage_battle.enemy.skill=""
+	stage_battle.cooldown=2
+	assert(abs(guarded-roundi(stage_battle.resolve([{"type":0,"size":3}]).damage*0.25))<=1)
+	stage_battle.setup(raw.cards,Profile.STARTERS,[stages.encounters(4,0)[2]])
+	stage_battle.enemy_hp-=500
+	stage_battle.cooldown=1
+	assert(stage_battle.resolve([]).enemy_heal>0)
+	stage_battle.setup(raw.cards,Profile.STARTERS,[stages.encounters(0,0)[2]])
+	stage_battle.cooldown=1
+	b.cells.fill(5)
+	assert(stage_battle.resolve([]).enemy_skill and stage_battle.apply_enemy_skill(b).size()==5 and b.cells.count(0)==5)
+	print("PASS: 15 trials, rewards, progress restore, exclusive black-gold summon and boss mechanics")
 	var assets=Assets.new()
 	var img=Image.create(12,16,false,Image.FORMAT_RGBA8)
 	img.fill(Color.RED)

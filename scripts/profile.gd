@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Stages=preload("res://scripts/stages.gd")
 const STARTERS=["W001","F001","G001","L001","D001","W002"]
 const SAVE_PATH="user://astral_relics_profile.json"
 # The repository Pages releases share an origin even when their paths change.
@@ -11,8 +12,10 @@ var leader_id="W001"
 var gold=0
 var clears=0
 var free_summon_used=false
+var stage_clears: Dictionary={}
 const SUMMON_COST=100
-const SUMMON_POOLS=["全部","中國","日本","魔族","龍族"]
+const BLACK_SUMMON_COST=500
+const SUMMON_POOLS=["全部","中國","日本","魔族","龍族","黑金"]
 var summon_rng=RandomNumberGenerator.new()
 var growth: Dictionary={}
 const TRAIN_COST=25
@@ -31,6 +34,7 @@ func setup(cards: Array) -> void:
 	gold=0
 	clears=0
 	free_summon_used=false
+	stage_clears.clear()
 	summon_rng.randomize()
 	growth.clear()
 	for id in owned:
@@ -118,7 +122,7 @@ func evolve(id: String) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used}
+	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"stage_clears":stage_clears.duplicate(true)}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2):
@@ -143,6 +147,21 @@ func restore(raw) -> bool:
 		return false
 	var free_used=raw.get("free_summon_used",false)
 	if not free_used is bool:
+		return false
+	var raw_stages=raw.get("stage_clears",{})
+	if not raw_stages is Dictionary:
+		return false
+	var valid_clears={}
+	for region in range(Stages.IDS.size()):
+		for difficulty in range(Stages.DIFFICULTIES.size()):
+			var stage_key=Stages.key(region,difficulty)
+			if raw_stages.has(stage_key):
+				if raw_stages[stage_key]!=true:
+					return false
+				if difficulty>0 and not valid_clears.has(Stages.key(region,difficulty-1)):
+					return false
+				valid_clears[stage_key]=true
+	if valid_clears.size()!=raw_stages.size():
 		return false
 	var money=raw.get("gold",0)
 	var wins=raw.get("clears",0)
@@ -178,6 +197,7 @@ func restore(raw) -> bool:
 	gold=int(money)
 	clears=int(wins)
 	free_summon_used=free_used
+	stage_clears=valid_clears
 	return true
 
 func equip(slot: int, id: String) -> bool:
@@ -200,17 +220,17 @@ func summon_candidates(pool: String) -> Array[String]:
 	if not pool in SUMMON_POOLS:
 		return result
 	for id in catalog:
-		if not id in owned and (pool=="全部" or catalog[id].get("series","")==pool):
+		if not id in owned and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or catalog[id].get("series","")==pool))):
 			result.append(id)
 	return result
 
-func summon_price() -> int:
-	return SUMMON_COST if free_summon_used else 0
+func summon_price(pool: String="全部") -> int:
+	return BLACK_SUMMON_COST if pool=="黑金" else (SUMMON_COST if free_summon_used else 0)
 
 func summon_reason(pool: String) -> String:
 	if summon_candidates(pool).is_empty():
 		return "卡池已收集完成"
-	if gold<summon_price():
+	if gold<summon_price(pool):
 		return "金幣不足"
 	return ""
 
@@ -220,8 +240,9 @@ func summon(pool: String) -> String:
 		return ""
 	var choices=summon_candidates(pool)
 	var id=choices[summon_rng.randi_range(0,choices.size()-1)]
-	gold-=summon_price()
-	free_summon_used=true
+	gold-=summon_price(pool)
+	if pool!="黑金":
+		free_summon_used=true
 	owned.append(id)
 	growth[id]=default_growth()
 	return id
@@ -232,7 +253,7 @@ func award_clear() -> String:
 	for id in team_ids:
 		add_xp(id,CLEAR_XP)
 	# Alternate the original collection and mythology pool, then exhaust remaining cards.
-	var candidates: Array=catalog.keys()
+	var candidates: Array=catalog.keys().filter(func(id): return not catalog[id].get("black_gold",false))
 	if clears%2==0:
 		candidates=candidates.filter(func(id): return catalog[id].has("series"))+candidates.filter(func(id): return not catalog[id].has("series"))
 	for id in candidates:
@@ -241,6 +262,30 @@ func award_clear() -> String:
 			growth[id]=default_growth()
 			return id
 	return ""
+
+func stage_unlocked(region: int,difficulty: int) -> bool:
+	return Stages.valid(region,difficulty) and (difficulty==0 or stage_clears.has(Stages.key(region,difficulty-1)))
+
+func stage_completed(region: int,difficulty: int) -> bool:
+	return Stages.valid(region,difficulty) and stage_clears.has(Stages.key(region,difficulty))
+
+func award_stage(region: int,difficulty: int) -> Dictionary:
+	if not stage_unlocked(region,difficulty):
+		return {}
+	var first=not stage_completed(region,difficulty)
+	var money: int=Stages.BASE_GOLD[difficulty]+(Stages.FIRST_BONUS[difficulty] if first else 0)
+	var id: String=Stages.BLACK_REWARDS[region] if difficulty==2 else Stages.REWARDS[region]
+	var drop=""
+	if first and catalog.has(id) and not id in owned:
+		owned.append(id)
+		growth[id]=default_growth()
+		drop=id
+	stage_clears[Stages.key(region,difficulty)]=true
+	gold+=money
+	clears+=1
+	for member in team_ids:
+		add_xp(member,CLEAR_XP)
+	return {"first":first,"gold":money,"card":drop}
 
 func load_progress(path: String=SAVE_PATH) -> bool:
 	var contents=""

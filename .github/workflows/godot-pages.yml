@@ -71,6 +71,14 @@ jobs:
           export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-summon.png"
           xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
           test -s "$RELIC_SCREENSHOT_PATH"
+          export RELIC_VIEW=trial
+          export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-trial.png"
+          xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
+          test -s "$RELIC_SCREENSHOT_PATH"
+          export RELIC_VIEW=trial_boss
+          export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-trial_boss.png"
+          xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
+          test -s "$RELIC_SCREENSHOT_PATH"
       - name: Export Web
         run: |
           release_id="${GITHUB_SHA:0:12}"
@@ -85,7 +93,7 @@ jobs:
           python3 - "$release_dir/index.pck" <<'PY'
           import pathlib, sys
           pack = pathlib.Path(sys.argv[1]).read_bytes()
-          for name in ("assets/visual/enemy.webp.import", "assets/visual/water.webp.import", "assets/visual/arena.jpg.import", "assets/visual/W001.jpg.import", "assets/visual/W003.jpg.import", "assets/visual/D003.jpg.import", "assets/visual/enemy_wood.webp.import", "assets/visual/enemy_boss.webp.import", "assets/audio/battle.ogg.import", "assets/audio/match.wav.import", "assets/audio/attack_4.wav.import", "assets/visual/tower_home.jpg.import"):
+          for name in ("assets/visual/enemy.webp.import", "assets/visual/water.webp.import", "assets/visual/arena.jpg.import", "assets/visual/W001.jpg.import", "assets/visual/W003.jpg.import", "assets/visual/D003.jpg.import", "assets/visual/enemy_wood.webp.import", "assets/visual/enemy_boss.webp.import", "assets/audio/battle.ogg.import", "assets/audio/match.wav.import", "assets/audio/attack_4.wav.import", "assets/visual/tower_home.jpg.import", "assets/visual/BG01.jpg.import", "assets/visual/portraits/BG05.webp.import", "assets/visual/stages/dark.jpg.import"):
               assert name.encode() in pack, f"Missing generated art: {name}"
           print("PASS: Web export contains generated artwork")
           PY
@@ -95,6 +103,8 @@ jobs:
           cp "$RUNNER_TEMP/relic-boss.png" "$release_dir/boss-preview.png"
           cp "$RUNNER_TEMP/relic-home.png" "$release_dir/home-preview.png"
           cp "$RUNNER_TEMP/relic-summon.png" "$release_dir/summon-preview.png"
+          cp "$RUNNER_TEMP/relic-trial.png" "$release_dir/trial-preview.png"
+          cp "$RUNNER_TEMP/relic-trial_boss.png" "$release_dir/trial-boss-preview.png"
           cp "$RUNNER_TEMP/relic-battle.png" build/web/preview.png
           app_version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
           printf '{"commit":"%s","path":"releases/%s/","version":"%s"}\n' "$GITHUB_SHA" "$release_id" "$app_version" > build/web/version.json
