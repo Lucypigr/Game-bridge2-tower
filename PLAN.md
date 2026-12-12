@@ -12,3 +12,5 @@
 
 
 Final pass replaces all 15 portraits and all three enemy sprites, adds licensed recorded audio and looping battle music, improves hit and gem landing VFX, limits idle redraw frequency and gently scales enemy stats with training. Save schema unchanged. Automated regression and visual capture are required for deployment; physical iPhone performance, audio preference and long-run balance remain subject to player testing.
+
+V1.1: tower home with battle entry/resume, inventory and audio/asset controls; overhead enemy HP and attack/countdown; no leader skills in live game, legacy save metadata retained.

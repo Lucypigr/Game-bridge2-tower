@@ -31,6 +31,8 @@ var shield_turns=0
 var shield_fraction=0.0
 var buffs: Array[Dictionary]=[]
 var leader_index=0
+# Legacy card/save metadata retained, but the live game opts out.
+var leader_enabled=true
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
@@ -55,7 +57,7 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 	reset()
 
 func leader_effects() -> Array:
-	if leader_index<0 or leader_index>=team.size():
+	if not leader_enabled or leader_index<0 or leader_index>=team.size():
 		return []
 	var skill: Dictionary=team[leader_index].leader
 	return skill.get("effects",[])
@@ -83,7 +85,7 @@ func _recalculate_stats() -> void:
 		recovery+=roundi(member.recovery*_stat_multiplier("recovery_multiplier",member))
 
 func set_leader(index: int) -> bool:
-	if encounter_started or outcome!="active" or index<0 or index>=team.size():
+	if not leader_enabled or encounter_started or outcome!="active" or index<0 or index>=team.size():
 		return false
 	leader_index=index
 	_recalculate_stats()

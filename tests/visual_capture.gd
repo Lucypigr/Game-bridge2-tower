@@ -6,6 +6,8 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
+	if OS.get_environment("RELIC_VIEW")!="home":
+		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
 	if OS.get_environment("RELIC_VIEW") in ["inventory","growth"]:
 		scene._press(scene.INVENTORY_RECT.get_center(),0)
