@@ -289,7 +289,8 @@ func _initialize() -> void:
 	assert(lead.set_leader(3))
 	assert(lead.move_limit()>6.4)
 	assert(is_equal_approx(lead.attack_multiplier(lead.team[0],matched,2),1.0))
-	assert(is_equal_approx(lead.attack_multiplier(lead.team[0],matched,6),1.75))
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[0],matched,6),1.0))
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[3],matched,6),1.65))
 	assert(lead.set_leader(4))
 	var expected_hp=0
 	for member in lead.team:
@@ -545,6 +546,79 @@ func _initialize() -> void:
 	assert(is_equal_approx(five_result.leader_multipliers[0],1.55))
 	assert(five_result.received==roundi(five_target.attack*0.7*0.75*0.85) and five_battle.shield_turns==0)
 	print("PASS: Chinese fivefold five active and leader skills, streak continuity/reset, rainbow, pairs, conversion, delay and damage reduction")
+
+	# Norse rune leaders: four same-element cards unlock the roster bonus.
+	# Enhanced-orb coefficient affects only actually cleared matching runes.
+	var norse=Battle.new()
+	var norse_target: Dictionary=Battle.ENCOUNTERS[0].duplicate(true)
+	norse_target.hp=100000
+	norse_target.period=20
+	norse_target.element=4
+	var rune_cases=[
+		["MY11","D001","D002","D003",4,1.65,0.15],
+		["MY12","L001","L002","L003",3,1.65,0.2],
+		["MY13","F001","F002","F003",1,1.65,0.15],
+		["MY14","G001","G002","G003",2,1.6,0.15],
+		["MY15","W001","W002","W003",0,1.6,0.15]
+	]
+	for spec in rune_cases:
+		var rune_type: int=spec[4]
+		var rune_base: float=spec[5]
+		var rune_power: float=spec[6]
+		var other: String="D001" if rune_type!=4 else "W001"
+		norse.setup(raw.cards,[spec[0],spec[1],spec[2],other],[norse_target])
+		var rune_group=[{"type":rune_type,"size":3,"enhanced":2}]
+		var rune_result=norse.resolve(rune_group)
+		assert(is_equal_approx(rune_result.leader_multipliers[0],rune_base))
+		assert(is_equal_approx(rune_result.leader_multipliers[3],1.0))
+		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*(1.0+2*(0.15+rune_power))*rune_base*Battle.affinity(rune_type,4)))
+		norse.setup(raw.cards,[spec[0],spec[1],spec[2],spec[3],other],[norse_target])
+		rune_result=norse.resolve(rune_group)
+		assert(is_equal_approx(rune_result.leader_multipliers[0],rune_base*1.5))
+		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*(1.0+2*(0.15+rune_power))*rune_base*1.5*Battle.affinity(rune_type,4)))
+		assert(is_equal_approx(norse._rune_power_bonus(rune_type),rune_power))
+		assert(is_equal_approx(norse._rune_power_bonus((rune_type+1)%5),0.0))
+		norse.reset()
+		rune_result=norse.resolve([{"type":rune_type,"size":3}])
+		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*rune_base*1.5*Battle.affinity(rune_type,4)))
+		norse.reset()
+		norse.leader_enabled=false
+		rune_result=norse.resolve(rune_group)
+		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*1.3*Battle.affinity(rune_type,4)))
+		norse.leader_enabled=true
+	# Verify each active, including marks, direct damage, healing and shield.
+	norse.setup(raw.cards,["MY11"],[norse_target])
+	b.reset(7)
+	b.cells.fill(4)
+	var move_before=norse.move_limit()
+	assert(norse.cast_skill(0,b).changed.size()==8 and is_equal_approx(norse.move_limit(),move_before+3))
+	assert(norse.resolve([{"type":4,"size":3}]).effective_combo==3 and norse.buffs.is_empty())
+	norse.setup(raw.cards,["MY12"],[norse_target])
+	b.reset(7)
+	b.cells.fill(2)
+	b.set_mark(0,Board.Mark.LOCKED)
+	var hammer=norse.cast_skill(0,b)
+	assert(hammer.damage==roundi(norse.team[0].attack*4*1.5) and b.cells.count(3)==8 and b.cells[0]==2)
+	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==8)
+	norse.setup(raw.cards,["MY13"],[norse_target])
+	b.reset(7)
+	b.cells.assign([0,0,0,0,0,0,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5])
+	assert(not norse.cast_skill(0,b).is_empty() and b.cells.count(1)==12)
+	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==8)
+	norse.setup(raw.cards,["MY14"],[norse_target])
+	b.reset(7)
+	b.cells.fill(1)
+	norse.hp=1
+	assert(norse.cast_skill(0,b).heal==roundi(norse.max_hp*0.35) and b.cells.count(2)==7)
+	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==7)
+	norse.setup(raw.cards,["MY15"],[norse_target])
+	b.reset(7)
+	b.cells.fill(1)
+	assert(norse.cast_skill(0,b).shield==2 and b.cells.count(0)==7)
+	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==7)
+	norse.cooldown=1
+	assert(norse.resolve([{"type":0,"size":5}]).received==roundi(norse_target.attack*0.55*0.8))
+	print("PASS: Norse rune five active skills, three/four member threshold, exact enhanced damage, other colors and disabled leader")
 
 
 	# Free summon offers all saves one new card; paid draws are uniform and unique.

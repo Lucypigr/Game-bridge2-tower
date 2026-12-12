@@ -1791,13 +1791,18 @@
       },
       "active_skill": {
         "id": "MY11_A",
-        "name": "符文預言",
+        "name": "神王刻印",
         "cooldown_turns": 7,
         "effects": [
           {
             "type": "extend_move_time",
             "seconds": 3,
             "turns": 1
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "dark",
+            "count": 8
           },
           {
             "type": "extra_combo",
@@ -1817,19 +1822,35 @@
       },
       "leader_skill": {
         "id": "MY11_L",
-        "name": "符文星盤",
+        "name": "幽闇符文",
         "effects": [
           {
-            "type": "leader_time",
-            "seconds": 1.5
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.65
           },
           {
             "type": "conditional_attack_multiplier",
-            "target": "team",
-            "condition": {
-              "min_combo": 6
+            "target": {
+              "element": "dark"
             },
-            "multiplier": 1.75
+            "condition": {
+              "min_team_elements": {
+                "dark": 4
+              }
+            },
+            "multiplier": 1.5
+          },
+          {
+            "type": "leader_rune_power",
+            "element": "dark",
+            "bonus": 0.15
+          },
+          {
+            "type": "leader_time",
+            "seconds": 1.5
           }
         ]
       }
@@ -1861,19 +1882,24 @@
       },
       "active_skill": {
         "id": "MY12_A",
-        "name": "雷錘震擊",
+        "name": "雷霆鑄印",
         "cooldown_turns": 7,
         "effects": [
-          {
-            "type": "direct_damage",
-            "multiplier": 4,
-            "element": "light"
-          },
           {
             "type": "convert_orbs",
             "from": "wood",
             "to": "light",
-            "count": 6
+            "count": 8
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 8
+          },
+          {
+            "type": "direct_damage",
+            "element": "light",
+            "multiplier": 4
           }
         ]
       },
@@ -1891,12 +1917,14 @@
       },
       "leader_skill": {
         "id": "MY12_L",
-        "name": "驚雷號角",
+        "name": "雷光符文",
         "effects": [
           {
             "type": "attack_multiplier",
-            "target": "team",
-            "multiplier": 1.45
+            "target": {
+              "element": "light"
+            },
+            "multiplier": 1.65
           },
           {
             "type": "conditional_attack_multiplier",
@@ -1904,11 +1932,16 @@
               "element": "light"
             },
             "condition": {
-              "min_matched_orbs": {
-                "light": 6
+              "min_team_elements": {
+                "light": 4
               }
             },
-            "multiplier": 1.45
+            "multiplier": 1.5
+          },
+          {
+            "type": "leader_rune_power",
+            "element": "light",
+            "bonus": 0.2
           }
         ]
       }
@@ -1940,7 +1973,7 @@
       },
       "active_skill": {
         "id": "MY13_A",
-        "name": "詭計變幻",
+        "name": "烈焰詭術",
         "cooldown_turns": 6,
         "effects": [
           {
@@ -1951,9 +1984,14 @@
           },
           {
             "type": "convert_orbs",
-            "from": "wood",
-            "to": "heal",
-            "count": 5
+            "from": "dark",
+            "to": "fire",
+            "count": 6
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "fire",
+            "count": 8
           }
         ]
       },
@@ -1968,15 +2006,31 @@
       },
       "leader_skill": {
         "id": "MY13_L",
-        "name": "幻象交錯",
+        "name": "烈火符文",
         "effects": [
           {
-            "type": "conditional_attack_multiplier",
-            "target": "team",
-            "condition": {
-              "min_distinct_attack_elements": 3
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
             },
             "multiplier": 1.65
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "condition": {
+              "min_team_elements": {
+                "fire": 4
+              }
+            },
+            "multiplier": 1.5
+          },
+          {
+            "type": "leader_rune_power",
+            "element": "fire",
+            "bonus": 0.15
           },
           {
             "type": "leader_time",
@@ -2012,22 +2066,22 @@
       },
       "active_skill": {
         "id": "MY14_A",
-        "name": "花舞祝福",
+        "name": "森靈之泉",
         "cooldown_turns": 6,
         "effects": [
           {
             "type": "create_orbs",
             "element": "wood",
-            "count": 6
-          },
-          {
-            "type": "heal",
-            "fraction": 0.25
+            "count": 7
           },
           {
             "type": "enhance_orbs",
             "element": "wood",
-            "count": 5
+            "count": 7
+          },
+          {
+            "type": "heal",
+            "fraction": 0.35
           }
         ]
       },
@@ -2042,14 +2096,14 @@
       },
       "leader_skill": {
         "id": "MY14_L",
-        "name": "森花誓約",
+        "name": "森息符文",
         "effects": [
           {
-            "type": "recovery_multiplier",
+            "type": "attack_multiplier",
             "target": {
               "element": "wood"
             },
-            "multiplier": 1.4
+            "multiplier": 1.6
           },
           {
             "type": "conditional_attack_multiplier",
@@ -2057,11 +2111,23 @@
               "element": "wood"
             },
             "condition": {
-              "min_matched_orbs": {
-                "heal": 5
+              "min_team_elements": {
+                "wood": 4
               }
             },
-            "multiplier": 1.6
+            "multiplier": 1.5
+          },
+          {
+            "type": "leader_rune_power",
+            "element": "wood",
+            "bonus": 0.15
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.4
           }
         ]
       }
@@ -2093,7 +2159,7 @@
       },
       "active_skill": {
         "id": "MY15_A",
-        "name": "海風庇護",
+        "name": "潮汐結界",
         "cooldown_turns": 7,
         "effects": [
           {
@@ -2104,7 +2170,12 @@
           {
             "type": "create_orbs",
             "element": "water",
-            "count": 6
+            "count": 7
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "water",
+            "count": 7
           }
         ]
       },
@@ -2122,14 +2193,38 @@
       },
       "leader_skill": {
         "id": "MY15_L",
-        "name": "海風結界",
+        "name": "海潮符文",
         "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.6
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "condition": {
+              "min_team_elements": {
+                "water": 4
+              }
+            },
+            "multiplier": 1.5
+          },
+          {
+            "type": "leader_rune_power",
+            "element": "water",
+            "bonus": 0.15
+          },
           {
             "type": "hp_multiplier",
             "target": {
               "element": "water"
             },
-            "multiplier": 1.3
+            "multiplier": 1.25
           },
           {
             "type": "leader_guard",

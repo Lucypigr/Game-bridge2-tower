@@ -105,7 +105,7 @@ func _run() -> void:
 		assert(not scene._detail_effect_lines(card.active_skill.effects,"").has("效果資訊尚未提供"))
 		assert(not card.leader_skill.effects.is_empty())
 		assert(not scene._detail_effect_lines(card.leader_skill.effects,"").has("效果資訊尚未提供"))
-		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") or str(card.id).begins_with("CN") else scene._detail_effect_lines(card.leader_skill.effects,""):
+		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") or str(card.id).begins_with("CN") or card.get("series","")=="北歐" else scene._detail_effect_lines(card.leader_skill.effects,""):
 			for ch in line:
 				assert(scene.UI_FONT.has_char(ch.unicode_at(0)))
 		assert(scene._detail_effect_lines(card.active_skill.effects,"").size()+scene._detail_effect_lines(card.leader_skill.effects,"").size()+scene._detail_effect_lines(card.get("passive_skill",{}).get("effects",[]),"無被動技能").size()<=10)
@@ -384,6 +384,35 @@ func _run() -> void:
 	assert(scene.battle.leader_streak_progress().current==1)
 	assert(scene.battle.buffs.any(func(buff): return buff.type=="extra_attack" and buff.turns==1))
 	print("PASS: Chinese streak indicator and two-turn follow-up skill in real scene")
+
+	# Equip four dark cards, use Odin's real active control and settle enhanced orbs.
+	for id in ["MY11","D001","D002","D003"]:
+		if not id in scene.profile.owned:
+			scene.profile.owned.append(id)
+			scene.profile.growth[id]=scene.Profile.default_growth()
+	# Build a legal unique six-card team using existing profile API.
+	var dark_team=["MY11","D002","D003","D001","L001","W002"]
+	for i in range(dark_team.size()):
+		if scene.profile.team_ids[i]!=dark_team[i]:
+			assert(scene.profile.equip(i,dark_team[i]))
+	assert(scene.profile.leader_id=="MY11" or scene.profile.choose_leader("MY11"))
+	scene._reset_run()
+	scene.model.reset(42)
+	scene.model.cells.assign([4,4,4,1,2,3,1,2,3,4,5,1,2,3,4,1,2,3,3,4,5,1,2,3,4,5,1,2,3,4])
+	scene._press(Vector2(62,398),0)
+	scene._press(scene.SKILL_CAST.get_center(),0)
+	assert(scene.model.mark_at(0)==scene.Board.Mark.ENHANCED)
+	assert(is_equal_approx(scene.battle._rune_power_bonus(4),0.15))
+	var rune_turn=scene.turns
+	scene._resolve()
+	var rune_wait=0
+	while scene.resolving and rune_wait<400:
+		await create_timer(0.05).timeout
+		rune_wait+=1
+	assert(not scene.resolving and scene.turns==rune_turn+1)
+	assert(is_equal_approx(scene.battle.last.leader_multipliers[0],1.65*1.5))
+	assert(scene.battle.buffs.is_empty())
+	print("PASS: Norse four dark team, enhance active and rune leader in real scene")
 
 	scene.stop_asset_sounds()
 	scene.queue_free()
