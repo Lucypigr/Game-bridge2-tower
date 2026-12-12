@@ -128,22 +128,49 @@ func _spawn_type(weights: Array) -> int:
 			return i
 	return TYPES-1
 
+func is_full() -> bool:
+	if cells.size()!=W*H or marks.size()!=W*H:
+		return false
+	for value in cells:
+		if value<0 or value>=TYPES:
+			return false
+	return true
+
 func refill(weights: Array=[]) -> Dictionary:
 	var origins = {}
+	# Build a fresh board so gravity never reads from a partially rewritten column.
+	var next_cells: Array[int]=[]
+	var next_marks: Array[int]=[]
+	next_cells.resize(W*H)
+	next_cells.fill(-1)
+	next_marks.resize(W*H)
+	next_marks.fill(Mark.NORMAL)
 	for x in range(W):
-		var write = H-1
+		var write: int=H-1
 		for y in range(H-1,-1,-1):
-			var v = cells[y*W+x]
-			if v >= 0:
-				cells[write*W+x]=v
-				marks[write*W+x]=mark_at(y*W+x)
-				origins[write*W+x]=y
+			var source: int=y*W+x
+			var v: int=cells[source]
+			if v>=0 and v<TYPES:
+				var destination: int=write*W+x
+				next_cells[destination]=v
+				next_marks[destination]=mark_at(source)
+				origins[destination]=y
 				write-=1
-		var spawn_row = -1
+		var spawn_row: int=-1
 		while write>=0:
-			cells[write*W+x]=_spawn_type(weights)
-			marks[write*W+x]=Mark.NORMAL
-			origins[write*W+x]=spawn_row
+			var destination: int=write*W+x
+			next_cells[destination]=_spawn_type(weights)
+			origins[destination]=spawn_row
 			spawn_row-=1
 			write-=1
+	cells.assign(next_cells)
+	marks.assign(next_marks)
 	return origins
+
+func repair_empty() -> Dictionary:
+	if cells.size()!=W*H:
+		reset()
+		return {}
+	if is_full():
+		return {}
+	return refill()
