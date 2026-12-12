@@ -15,6 +15,8 @@ var inventory_card=""
 var inventory_page=0
 var detail_card=""
 const DETAIL_CLOSE=Rect2(410,24,104,46)
+const DETAIL_BACK=Rect2(18,896,244,54)
+const DETAIL_LEADER=Rect2(278,896,244,54)
 const DETAIL_PREVIEW=Rect2(30,604,96,96)
 const DETAIL_SUMMON=Rect2(154,310,232,269)
 const DETAIL_SKILL=Rect2(218,262,104,80)
@@ -226,7 +228,7 @@ const STAGE_ART=[preload("res://assets/visual/stages/water.jpg"),preload("res://
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
 const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
 const ENEMY_ARTS=[preload("res://assets/visual/enemy.webp"),preload("res://assets/visual/enemy_wood.webp"),preload("res://assets/visual/enemy_boss.webp")]
-const UI_FONT=preload("res://assets/visual/astral_ui.otf")
+var UI_FONT=preload("res://assets/visual/astral_ui.otf")
 const GOLD=Color("#d9b97c")
 const ELEMENT_NAMES=["水","火","木","光","暗","心"]
 const BG = Color("#0c1729")
@@ -256,6 +258,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf")]
 	asset_panel.assets=custom_assets
 	add_child(asset_panel)
 	model.reset()
@@ -331,8 +334,14 @@ func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened:
 		return
 	if not detail_card.is_empty():
-		if DETAIL_CLOSE.has_point(pos) or Rect2(18,896,504,54).has_point(pos):
+		if DETAIL_CLOSE.has_point(pos) or DETAIL_BACK.has_point(pos):
 			detail_card=""
+		elif DETAIL_LEADER.has_point(pos):
+			if _can_choose_leader(detail_card) and profile.choose_leader(detail_card):
+				if battle.outcome=="active" and not battle.encounter_started:
+					battle.set_leader(profile.team_ids.find(detail_card))
+					_sync_display()
+				_save_profile()
 		return
 	if inventory_open:
 		_inventory_press(pos)
@@ -510,8 +519,9 @@ func _reset_run() -> void:
 	status=["冰珠一回合不可移動","燃珠經過會扣血","鎖珠不可轉換","強化珠提高攻擊與回復","鎖珠不可轉換"][stage_region] if stage_region>=0 else "開始新挑戰"
 
 func _load_team() -> void:
-	battle.leader_enabled=false
+	battle.leader_enabled=true
 	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth,profile.skill_levels)
+	battle.set_leader(profile.team_ids.find(profile.leader_id))
 
 func _save_profile() -> void:
 	if save_enabled:
@@ -684,6 +694,9 @@ func _card_texture(id: String, element: int) -> Texture2D:
 		tex=GEM_ART[element]
 	return tex
 
+func _can_choose_leader(id: String) -> bool:
+	return inventory_open and not _growth_locked() and id in profile.team_ids and id!=profile.leader_id
+
 func _open_card_detail(id: String) -> void:
 	if profile.catalog.has(id):
 		detail_card=id
@@ -738,7 +751,7 @@ func _draw_card_detail() -> void:
 	_detail_fit_text("%s屬 · %s · %d★%s" % [ELEMENT_NAMES[element],race,profile.rarity_for(detail_card)," · 黑金" if black else ""],88,76,310,17,accent.lightened(0.4))
 	_panel(DETAIL_CLOSE,Color("#21354d"),Color("#6583a4"),8)
 	_center_text("返回",DETAIL_CLOSE.get_center()+Vector2(0,6),20)
-	var art_rect=Rect2(18,102,504,410)
+	var art_rect=Rect2(18,102,504,320)
 	_panel(art_rect,Color("#101d30"),accent,8)
 	# Fit the complete artwork without stretching or cropping the character.
 	var art: Texture2D=custom_assets.texture_for(detail_card)
@@ -751,42 +764,47 @@ func _draw_card_detail() -> void:
 		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
 		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
 	draw_rect(art_rect,accent,false,2)
-	var tag=Rect2(228,451,284,51)
+	var tag=Rect2(228,361,284,51)
 	_panel(tag,Color(0.035,0.06,0.11,0.94),accent,7)
-	_detail_fit_text(series+"系列  ·  "+race,240,471,262,15,accent.lightened(0.5))
-	_detail_fit_text(str(card.name)+"   #"+detail_card,240,493,262,18,GOLD if black else Color.WHITE)
-	_panel(Rect2(18,524,504,106),Color("#172b40"),Color("#46617a"),9)
-	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],32,549,24,GOLD)
-	_text("已取得" if owned else "未取得 · 初始數值",310,549,17,Color("#b6cfdf"))
-	_text("生命  %d" % stats.hp,32,582,21)
-	_text("攻擊  %d" % stats.attack,278,582,21)
-	_text("回復  %d" % stats.recovery,32,613,21)
-	_text("星級  %d★" % profile.rarity_for(detail_card),278,613,20,GOLD)
+	_detail_fit_text(series+"系列  ·  "+race,240,381,262,15,accent.lightened(0.5))
+	_detail_fit_text(str(card.name)+"   #"+detail_card,240,403,262,18,GOLD if black else Color.WHITE)
+	_panel(Rect2(18,434,504,97),Color("#172b40"),Color("#46617a"),9)
+	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],32,459,24,GOLD)
+	_text("已取得" if owned else "未取得 · Lv.1",310,459,17,Color("#b6cfdf"))
+	_text("生命  %d" % stats.hp,32,490,21)
+	_text("攻擊  %d" % stats.attack,278,490,21)
+	_text("回復  %d" % stats.recovery,32,518,21)
+	_text("星級  %d★" % profile.rarity_for(detail_card),278,518,20,GOLD)
 	var active: Dictionary=card.get("active_skill",{})
+	var leader: Dictionary=card.get("leader_skill",{})
 	var passive: Dictionary=card.get("passive_skill",{})
 	var act_lines=_detail_effect_lines(active.get("effects",[]),"無主動技能")
+	var lead_lines=_detail_effect_lines(leader.get("effects",[]),"無隊長技能")
 	var pass_lines=_detail_effect_lines(passive.get("effects",[]),"無被動技能")
-	# Compact the two sections for cards with unusually many effect lines.
-	var effect_spacing=minf(21.0,150.0/maxi(1,act_lines.size()+pass_lines.size()))
-	var active_height=int(49+act_lines.size()*effect_spacing)
-	var passive_height=int(49+pass_lines.size()*effect_spacing)
-	var y=640
-	_panel(Rect2(18,y,504,active_height),Color("#162b40"),accent.darkened(0.25),8)
-	_text("主動技能",32,y+20,15,accent.lightened(0.4))
 	var skill_lv=profile.skill_level(detail_card)
-	_text("Lv.%d · CD %d" % [skill_lv,Profile.skill_cooldown(int(active.get("cooldown_turns",1)),skill_lv)],374,y+20,14)
-	_detail_fit_text(str(active.get("name","—")),32,y+43,474,21,GOLD)
-	for i in range(act_lines.size()):
-		_text(act_lines[i],32,y+43+(i+1)*effect_spacing,17)
-	y+=active_height+7
-	_panel(Rect2(18,y,504,passive_height),Color("#19283a"),Color("#526884"),8)
-	_text("被動技能",32,y+20,15,Color("#b0c5de"))
-	_detail_fit_text(str(passive.get("name","—")),32,y+43,474,21,GOLD)
-	for i in range(pass_lines.size()):
-		_text(pass_lines[i],32,y+43+(i+1)*effect_spacing,17)
-	var back=Rect2(18,896,504,54)
-	_panel(back,Color("#20374e"),Color("#6583a4"),8)
-	_center_text("返回上一頁",back.get_center()+Vector2(0,6),20)
+	var sections=[
+		["主動技能",str(active.get("name","—")),act_lines,"Lv.%d · CD %d" % [skill_lv,Profile.skill_cooldown(int(active.get("cooldown_turns",1)),skill_lv)],accent],
+		["隊長技能",str(leader.get("name","—")),lead_lines,"擔任隊長時生效",GOLD],
+		["被動技能",str(passive.get("name","—")),pass_lines,"編入隊伍時生效",Color("#8eaac7")]
+	]
+	var total_lines=act_lines.size()+lead_lines.size()+pass_lines.size()
+	var spacing=minf(21.0,190.0/maxi(1,total_lines))
+	var y: float=541
+	for section in sections:
+		var height=47+section[2].size()*spacing
+		_panel(Rect2(18,y,504,height),Color("#162b40"),section[4].darkened(0.25),8)
+		_text(section[0],32,y+18,15,section[4].lightened(0.3))
+		_detail_fit_text(section[3],365,y+18,145,14,Color("#c4d5e5"))
+		_detail_fit_text(section[1],32,y+39,474,20,GOLD)
+		for i in range(section[2].size()):
+			_text(section[2][i],32,y+39+(i+1)*spacing,17)
+		y+=height+6
+	_panel(DETAIL_BACK,Color("#20374e"),Color("#6583a4"),8)
+	_center_text("返回上一頁",DETAIL_BACK.get_center()+Vector2(0,6),20)
+	var enabled=_can_choose_leader(detail_card)
+	_panel(DETAIL_LEADER,Color("#285a56") if enabled else Color("#20374e"),GOLD if detail_card==profile.leader_id else Color("#6583a4"),8)
+	var leader_label="目前隊長" if detail_card==profile.leader_id else ("設為隊長" if enabled else ("戰鬥中不可更換" if _growth_locked() else "先編入隊伍"))
+	_center_text(leader_label,DETAIL_LEADER.get_center()+Vector2(0,6),18,GOLD if enabled or detail_card==profile.leader_id else Color("#abb8c8"))
 
 func _draw_inventory() -> void:
 	if not inventory_open:
@@ -806,7 +824,7 @@ func _draw_inventory() -> void:
 		_plate(rect,Color("#182c40"),GOLD if i==inventory_slot else COLORS[element],i==inventory_slot)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(68,60)))
 		draw_rect(Rect2(rect.position+Vector2(4,61),Vector2(68,15)),Color("#122031"))
-		_center_text("隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if i==inventory_slot else Color("#c2cddd"))
+		_center_text("隊長" if card.id==profile.leader_id else "隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if card.id==profile.leader_id or i==inventory_slot else Color("#c2cddd"))
 	_center_text("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
 	_center_text("卡片圖鑑  %d/%d" % [inventory_page+1,_page_count()],Vector2(270,233),16,GOLD)
@@ -847,9 +865,9 @@ func _draw_inventory() -> void:
 		for effect in card.active_skill.effects:
 			_text(_skill_description(effect),32,y,15)
 			y+=18 if card.active_skill.effects.size()>2 else 23
-		if card.has("passive_skill"):
-			_text("被動技能："+str(card.passive_skill.name),32,816,15,GOLD)
-			_text(_skill_description(card.passive_skill.effects[0]),32,838,14)
+		if card.has("leader_skill"):
+			_text("隊長技能："+str(card.leader_skill.name),32,816,15,GOLD)
+			_detail_fit_text(_skill_description(card.leader_skill.effects[0]),32,838,474,14)
 		var note="存檔失敗：瀏覽器儲存受限" if save_failed else (("未取得：黑金召喚／地獄級" if card.get("black_gold",false) else "未取得：完成關卡可解鎖新卡") if not card.id in profile.owned else "已取得")
 		_text(note,32,864,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
 		_plate(INVENTORY_GROWTH,Color("#285a56"),GOLD,true)
@@ -900,8 +918,39 @@ func _activate_skill() -> void:
 		resolving=false
 	queue_redraw()
 
+func _target_label(target) -> String:
+	if target is Dictionary:
+		if target.has("element"):
+			return ELEMENT_NAMES[Battle.ELEMENTS.find(target.element)]+"屬"
+		if target.has("race"):
+			return str(DETAIL_RACES.get(target.race,"種族"))
+	return "全隊"
+
+func _condition_label(condition: Dictionary) -> String:
+	var parts: Array[String]=[]
+	if condition.has("min_combo"):
+		parts.append("%d Combo 以上" % int(condition.min_combo))
+	if condition.has("min_distinct_attack_elements"):
+		parts.append("消除隊伍中 %d 種攻擊屬性" % int(condition.min_distinct_attack_elements))
+	if condition.has("max_hp_fraction"):
+		parts.append("生命不超過 %d%%" % roundi(float(condition.max_hp_fraction)*100))
+	if condition.has("min_matched_orbs"):
+		for element in condition.min_matched_orbs:
+			parts.append("消除 %d 顆%s符石" % [int(condition.min_matched_orbs[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
+	return "、".join(parts)
+
 func _skill_description(effect: Dictionary) -> String:
 	match effect.type:
+		"attack_multiplier","hp_multiplier","recovery_multiplier","conditional_attack_multiplier":
+			var stat: String={"attack_multiplier":"攻擊","hp_multiplier":"生命","recovery_multiplier":"回復","conditional_attack_multiplier":"攻擊"}[effect.type]
+			var condition=_condition_label(effect.get("condition",{}))
+			return (condition+"，" if not condition.is_empty() else "")+_target_label(effect.get("target","team"))+stat+" ×"+str(effect.multiplier)
+		"leader_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
+		"leader_guard":
+			var condition=_condition_label(effect.get("condition",{}))
+			return (condition+"，" if not condition.is_empty() else "")+"全隊減傷 %d%%" % roundi(float(effect.fraction)*100)
+		"cleanse_marks": return "解除最多 %d 顆符石的鎖定、冰凍或燃燒" % int(effect.count)
+		"enhance_orbs": return "強化最多 %d 顆%s符石" % [int(effect.count),ELEMENT_NAMES[Battle.ORBS.find(effect.element)]]
 		"convert_orbs":
 			return "%s符石 → %s符石（最多 %d 顆）" % [ELEMENT_NAMES[Battle.ORBS.find(effect.from)],ELEMENT_NAMES[Battle.ORBS.find(effect.to)],int(effect.count)]
 		"recharge_allies": return "其他隊員技能冷卻減少 %d 回合" % int(effect.amount)
@@ -957,7 +1006,10 @@ func _draw_skill() -> void:
 	if cd>0:
 		label+="（%d）" % cd
 	_center_text(label,Vector2(270,557),19,Color("#85e6b4") if reason.is_empty() else Color("#db9b87"))
-	if not card.passive.is_empty():
+	if skill_index==battle.leader_index:
+		_center_text("隊長："+str(card.leader.name),Vector2(270,581),14,GOLD)
+		_center_text("點立繪查看隊長與被動技能",Vector2(270,603),13)
+	elif not card.passive.is_empty():
 		_center_text("被動："+str(card.passive.name),Vector2(270,581),14,GOLD)
 		_center_text(_skill_description(card.passive.effects[0]),Vector2(270,603),13)
 	_plate(SKILL_CLOSE,Color("#24374f"),GOLD)
@@ -1574,13 +1626,16 @@ func _draw_battle() -> void:
 		_panel(rect,Color("#152540"),COLORS[typ],5)
 		if tex!=null:
 			_crop_texture(tex,rect.grow(-3))
-		draw_rect(rect,GOLD if profile.catalog.get(card.id,{}).get("black_gold",false) else Color(COLORS[typ],0.85),false,2)
+		draw_rect(rect,GOLD if i==battle.leader_index or profile.catalog.get(card.id,{}).get("black_gold",false) else Color(COLORS[typ],0.85),false,2)
 		var hits: Array=battle.last.get("member_hits",[])
 		var hit: int=hits[i] if i<hits.size() else 0
 		if active_attacker==i:
 			draw_rect(rect.grow(-1),GOLD,false,3)
 		_panel(Rect2(x+2,369,19,20),Color("#0d1829"),COLORS[typ],4)
 		_center_text(ELEMENT_NAMES[typ],Vector2(x+12,384),13)
+		if i==battle.leader_index:
+			_panel(Rect2(x+2,391,30,17),Color("#2b3021"),GOLD,3)
+			_center_text("隊長",Vector2(x+17,404),10,GOLD)
 		var cd: int=battle.skill_cd[i]
 		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
 		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)

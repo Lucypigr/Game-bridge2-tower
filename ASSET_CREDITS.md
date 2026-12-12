@@ -8,7 +8,7 @@ Active default visual assets for Astral Relics:
 | Three fantasy enemy sprites | JewelSaviorFREE 2014 release; alpha trimmed | assets/visual/{enemy,enemy_wood,enemy_boss}.webp |
 | Original crystalline ruins arena | Generated for this project; resized to web-friendly JPEG | assets/visual/arena.jpg |
 | Original six elemental gems | Generated for this project with transparent background; atlas split to individual sprites | assets/visual/{water,fire,wood,light,dark,heal}.webp |
-| Noto Sans CJK TC, subset and renamed Astral UI | Noto project authors; https://github.com/notofonts/noto-cjk; SIL OFL 1.1 (bundled notice) | assets/visual/astral_ui.otf |
+| Noto Sans CJK TC, subset and renamed Astral UI | Noto project authors; https://github.com/notofonts/noto-cjk; SIL OFL 1.1 (bundled notice) | assets/visual/astral_ui.otf; assets/visual/astral_supplement.otf (TC glyph subset) |
 
 V0.5's free artwork is superseded by the active images and no longer referenced in the battle scene. Its source/license credits remain available in the prior Git revision.
 Only authorized reusable illustration assets from the JewelSaviorFREE archive are used; no Tower of Saviors artwork is included.

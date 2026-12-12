@@ -35,7 +35,7 @@ var shield_turns=0
 var shield_fraction=0.0
 var buffs: Array[Dictionary]=[]
 var leader_index=0
-# Legacy card/save metadata retained, but the live game opts out.
+# The selected leader is set before combat; all other leader skills are inactive.
 var leader_enabled=true
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
@@ -48,7 +48,7 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 		for card in cards:
 			if card.id==id:
 				var stats: Dictionary=CardProfile.card_stats(card,growth.get(id,{}))
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}).duplicate(true),"skill_level":int(skill_levels.get(id,1)),"leader":card.get("leader_skill",{}),"passive":card.get("passive_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"race":str(card.get("race","")),"name":str(card.name),"skill":card.get("active_skill",{}).duplicate(true),"skill_level":int(skill_levels.get(id,1)),"leader":card.get("leader_skill",{}),"passive":card.get("passive_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
 				break
 	for member in team:
 		member.skill.cooldown_turns=CardProfile.skill_cooldown(int(member.skill.cooldown_turns),int(member.skill_level))
@@ -75,8 +75,11 @@ func _matches_target(effect: Dictionary, member: Dictionary) -> bool:
 	var target=effect.get("target","team")
 	if target is String and target=="team":
 		return true
-	if target is Dictionary and target.has("element"):
-		return member.element==ELEMENTS.find(target.element)
+	if target is Dictionary:
+		if target.has("element"):
+			return member.element==ELEMENTS.find(target.element)
+		if target.has("race"):
+			return member.get("race","")==target.race
 	return false
 
 func _stat_multiplier(type: String, member: Dictionary) -> float:
@@ -255,6 +258,9 @@ func reset() -> void:
 
 func move_limit() -> float:
 	var limit=5.0
+	for effect in leader_effects():
+		if effect.type=="leader_time":
+			limit+=float(effect.seconds)
 	for member in team:
 		for effect in member.passive.get("effects",[]):
 			if effect.type=="passive_time":
@@ -309,6 +315,17 @@ func skill_reason(index: int, board) -> String:
 				for i in range(skill_cd.size()):
 					if i!=index and skill_cd[i]>0:
 						useful=true
+			"cleanse_marks":
+				if range(board.cells.size()).any(func(i): return board.mark_at(i) in [Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]):
+					useful=true
+				else:
+					reason="無異常符石"
+			"enhance_orbs":
+				var typ=ORBS.find(effect.element)
+				if range(board.cells.size()).any(func(i): return board.cells[i]==typ and board.mark_at(i)==Board.Mark.NORMAL):
+					useful=true
+				else:
+					reason="無可強化符石"
 			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
 				useful=true
 			_:
@@ -341,6 +358,18 @@ func cast_skill(index: int, board) -> Dictionary:
 					var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
 					board.cells[cell]=typ
 					result.changed.append(cell)
+			"cleanse_marks","enhance_orbs":
+				var choices: Array[int]=[]
+				for i in range(board.cells.size()):
+					if effect.type=="cleanse_marks" and board.mark_at(i) in [Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]:
+						choices.append(i)
+					elif effect.type=="enhance_orbs" and board.cells[i]==ORBS.find(effect.element) and board.mark_at(i)==Board.Mark.NORMAL:
+						choices.append(i)
+				for j in range(mini(int(effect.count),choices.size())):
+					var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
+					board.set_mark(cell,Board.Mark.NORMAL if effect.type=="cleanse_marks" else Board.Mark.ENHANCED)
+					if not cell in result.changed:
+						result.changed.append(cell)
 			"heal":
 				var gain=mini(max_hp-hp,roundi(max_hp*float(effect.fraction)))
 				hp+=gain
@@ -471,6 +500,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				counter_targets.append(index)
 				var strength=float(enemy.attack)*(1.5 if enraged else 1.0)
 				var guard_multiplier=1.0
+				for effect in leader_effects():
+					if effect.type=="leader_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+						guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
 				for member in team:
 					for effect in member.passive.get("effects",[]):
 						if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):

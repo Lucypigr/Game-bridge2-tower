@@ -277,6 +277,54 @@ func _initialize() -> void:
 	b.cells.fill(1)
 	assert(myth.cast_skill(0,b).changed.size()==8 and b.cells.count(0)==8)
 	print("PASS: 40 mythology, faction and black-gold actives, four passive families, cooldown, generated orbs and leader opt-out")
+	# All cards have an original, executable leader skill. Only the selected leader applies.
+	for card in raw.cards:
+		assert(not card.leader_skill.effects.is_empty())
+	var lead=Battle.new()
+	lead.setup(raw.cards,["DR02","DR01","F001","MY11","MY03","W001"])
+	matched=[0,6,0,0,0,0]
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[0],matched,2),1.6*1.45))
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[1],matched,2),1.6*1.45))
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[2],matched,2),1.0))
+	assert(lead.set_leader(3))
+	assert(lead.move_limit()>6.4)
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[0],matched,2),1.0))
+	assert(is_equal_approx(lead.attack_multiplier(lead.team[0],matched,6),1.75))
+	assert(lead.set_leader(4))
+	var expected_hp=0
+	for member in lead.team:
+		expected_hp+=roundi(member.hp*(1.35 if member.race=="god" else 1.0))
+	assert(lead.max_hp==expected_hp)
+	lead.cooldown=1
+	lead.resolve([{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3},{"type":3,"size":3}])
+	assert(not lead.set_leader(0))
+	var guardian=Battle.new()
+	guardian.setup(raw.cards,["MY03"])
+	guardian.cooldown=1
+	var leader_guarded=guardian.resolve([{"type":0,"size":3},{"type":1,"size":3},{"type":3,"size":3},{"type":4,"size":3}])
+	assert(leader_guarded.received==221)
+	guardian.reset()
+	guardian.cooldown=1
+	assert(guardian.resolve([{"type":0,"size":3}]).received==260)
+	# New active skills only affect the matching board marks.
+	var mark_battle=Battle.new()
+	mark_battle.setup(raw.cards,["MY03"])
+	b.reset(15)
+	b.set_mark(0,Board.Mark.LOCKED)
+	b.set_mark(1,Board.Mark.FROZEN)
+	b.set_mark(2,Board.Mark.BURNING)
+	b.set_mark(3,Board.Mark.ENHANCED)
+	assert(not mark_battle.cast_skill(0,b).is_empty())
+	assert(b.mark_at(0)==Board.Mark.NORMAL and b.mark_at(1)==Board.Mark.NORMAL and b.mark_at(2)==Board.Mark.NORMAL)
+	assert(b.mark_at(3)==Board.Mark.ENHANCED)
+	mark_battle.setup(raw.cards,["MY01"])
+	b.reset(15)
+	b.cells.fill(3)
+	b.set_mark(0,Board.Mark.FROZEN)
+	assert(not mark_battle.cast_skill(0,b).is_empty())
+	assert(b.marks.count(Board.Mark.ENHANCED)==5 and b.mark_at(0)==Board.Mark.FROZEN)
+	assert(mark_battle.cast_skill(0,b).is_empty())
+	print("PASS: race targeting, conditional leader bonuses, role lock, abnormal marks and enhanced orbs")
 
 
 	# Free summon offers all saves one new card; paid draws are uniform and unique.
