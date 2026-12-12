@@ -38,3 +38,6 @@ No proprietary game character, image, level or interface artwork is included.
 
 ## Art direction
 Original semi-realistic painted fantasy portraits by element (water, fire, nature, light, shadow), three ranks each; distinct transparent full-body flame reptilian guardian, thorn creature and twilight dragon; twilight mountain observatory arena with luminous crystal ruins. No existing game assets or characters.
+
+## V1.1 main tower
+- assets/visual/tower_home.jpg — original image generated with built-in image generation; portrait illustration of a slender obsidian and brass astronomical tower, celestial observatory, teal crystal accents and misty mountains at dawn. No third-party reference or game artwork.

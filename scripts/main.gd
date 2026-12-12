@@ -18,7 +18,7 @@ const INVENTORY_GROWTH=Rect2(360,848,140,27)
 const GROWTH_TRAIN=Rect2(64,538,412,57)
 const GROWTH_EVOLVE=Rect2(64,612,412,57)
 const GROWTH_CLOSE=Rect2(168,702,204,45)
-const INVENTORY_RECT=Rect2(276,915,240,34)
+const INVENTORY_RECT=Rect2(358,915,158,34)
 const INVENTORY_CLOSE=Rect2(24,898,240,48)
 const INVENTORY_EQUIP=Rect2(276,898,240,48)
 const CustomAssets = preload("res://scripts/custom_assets.gd")
@@ -26,10 +26,14 @@ const AssetPanel = preload("res://scripts/asset_panel.gd")
 var custom_assets=CustomAssets.new()
 var asset_panel=AssetPanel.new()
 const SFX = preload("res://scripts/sfx.gd")
-const SOUND_RECT=Rect2(330,12,64,37)
-const LEADER_RECT=Rect2(28,128,142,54)
-const LEADER_CLOSE=Rect2(168,715,204,52)
-var leader_open=false
+const SOUND_RECT=Rect2(24,902,150,38)
+const ASSETS_RECT=Rect2(366,902,150,38)
+const HOME_CHALLENGE=Rect2(112,650,316,79)
+const HOME_TOWER=Rect2(75,195,390,440)
+const HOME_BAG=Rect2(112,755,316,65)
+const HOME_RECT=Rect2(191,915,158,34)
+var home_open=true
+var challenge_started=false
 var floor_banner=""
 const SKILL_CAST=Rect2(283,622,192,54)
 const SKILL_CLOSE=Rect2(65,622,192,54)
@@ -52,7 +56,7 @@ var last_swap_sound: float = -1.0
 var battle = Battle.new()
 var battle_age = 10.0
 const ORIGIN = Vector2(24,470)
-const RESET_RECT=Rect2(24,915,240,34)
+const RESET_RECT=Rect2(24,915,158,34)
 const CELL = 82.0
 const LIMIT = 5.0
 const COLORS = [Color("#48a5da"),Color("#ed7956"),Color("#67b89a"),Color("#e3c46b"),Color("#987ad2"),Color("#e58db7")]
@@ -82,6 +86,7 @@ const HERO_ART = {
 	"D003":preload("res://assets/visual/D003.jpg")
 }
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
+const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
 const ENEMY_ARTS=[preload("res://assets/visual/enemy.webp"),preload("res://assets/visual/enemy_wood.webp"),preload("res://assets/visual/enemy_boss.webp")]
 const UI_FONT=preload("res://assets/visual/astral_ui.otf")
 const GOLD=Color("#d9b97c")
@@ -185,24 +190,33 @@ func _cell_at(pos: Vector2) -> int:
 	return floori(xy.y)*Board.W+floori(xy.x)
 
 func _press(pos: Vector2, id: int) -> void:
-	if sound_enabled and not SOUND_RECT.has_point(pos) and music_player!=null and not music_player.playing:
-		music_player.play()
 	if resolving or selected>=0 or asset_panel.opened:
 		return
 	if inventory_open:
 		_inventory_press(pos)
 		return
-	if leader_open:
-		if LEADER_CLOSE.has_point(pos):
-			leader_open=false
+	if home_open:
+		if SOUND_RECT.has_point(pos):
+			sound_enabled=not sound_enabled
+			if sound_enabled:
+				play_asset_sound("pick")
+			else:
+				stop_asset_sounds()
 			return
-		for i in range(battle.team.size()):
-			if _leader_option_rect(i).has_point(pos):
-				if battle.set_leader(i):
-					profile.leader_id=str(battle.team[i].id)
-					_save_profile()
-					_sync_display()
-				return
+		if ASSETS_RECT.has_point(pos):
+			asset_panel.show_panel()
+			return
+		if HOME_BAG.has_point(pos):
+			_open_inventory()
+			return
+		if HOME_CHALLENGE.has_point(pos) or HOME_TOWER.has_point(pos):
+			if not challenge_started or battle.outcome!="active":
+				_reset_run()
+			home_open=false
+			challenge_started=true
+			if sound_enabled and music_player!=null and not music_player.playing:
+				music_player.play()
+			play_asset_sound("pick")
 		return
 	if skill_index>=0:
 		if SKILL_CLOSE.has_point(pos):
@@ -210,46 +224,15 @@ func _press(pos: Vector2, id: int) -> void:
 		elif SKILL_CAST.has_point(pos):
 			_activate_skill()
 		return
-	if SOUND_RECT.has_point(pos):
-		sound_enabled=not sound_enabled
-		if sound_enabled:
-			if music_player!=null and not music_player.playing:
-				music_player.play()
-			play_asset_sound("pick")
-		else:
-			stop_asset_sounds()
-		return
-	if Rect2(398,12,118,37).has_point(pos):
-		asset_panel.show_panel()
+	if HOME_RECT.has_point(pos):
+		home_open=true
+		stop_asset_sounds()
 		return
 	if INVENTORY_RECT.has_point(pos):
-		inventory_open=true
-		inventory_slot=0
-		inventory_card=profile.team_ids[0]
+		_open_inventory()
 		return
 	if RESET_RECT.has_point(pos):
-		model.reset()
-		_load_team()
-		rewarded_run=false
-		floor_banner=""
-		skill_index=-1
-		skill_flash.clear()
-		_sync_display()
-		shown_damage=0
-		fx_mode=""
-		active_attacker=-1
-		battle_age=10.0
-		motions.clear()
-		drops.clear()
-		touch_trail.clear()
-		combo=0
-		counts=[0,0,0,0,0,0]
-		total_score=0
-		turns=0
-		status="開始新挑戰"
-		return
-	if LEADER_RECT.has_point(pos):
-		leader_open=true
+		_reset_run()
 		return
 	if battle.outcome!="active":
 		return
@@ -270,9 +253,37 @@ func _press(pos: Vector2, id: int) -> void:
 		moved=false
 		elapsed=0.0
 
+func _open_inventory() -> void:
+	inventory_open=true
+	inventory_slot=0
+	inventory_card=profile.team_ids[0]
+
+func _reset_run() -> void:
+	model.reset()
+	_load_team()
+	rewarded_run=false
+	floor_banner=""
+	skill_index=-1
+	skill_flash.clear()
+	_sync_display()
+	shown_damage=0
+	fx_mode=""
+	active_attacker=-1
+	battle_age=10.0
+	motions.clear()
+	drops.clear()
+	flash.clear()
+	touch_trail.clear()
+	combo=0
+	counts=[0,0,0,0,0,0]
+	total_score=0
+	turns=0
+	elapsed=0.0
+	status="開始新挑戰"
+
 func _load_team() -> void:
+	battle.leader_enabled=false
 	battle.setup(catalog_cards,profile.team_ids,Battle.ENCOUNTERS,profile.growth)
-	battle.set_leader(profile.team_ids.find(profile.leader_id))
 
 func _save_profile() -> void:
 	if save_enabled:
@@ -416,7 +427,7 @@ func _draw_inventory() -> void:
 		_panel(rect,Color("#23374e"),GOLD if i==inventory_slot else COLORS[element],5)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(3,3),Vector2(70,51)))
 		draw_rect(Rect2(rect.position+Vector2(0,54),Vector2(76,23)),Color("#18273c"))
-		_center_text("隊長" if card.id==profile.leader_id else str(i+1),rect.position+Vector2(38,71),14,GOLD)
+		_center_text(str(i+1),rect.position+Vector2(38,71),14,GOLD)
 	_center_text("卡片圖鑑",Vector2(270,207),18,GOLD)
 	for i in range(catalog_cards.size()):
 		var card: Dictionary=catalog_cards[i]
@@ -439,66 +450,15 @@ func _draw_inventory() -> void:
 		for effect in card.active_skill.effects:
 			_text(_skill_description(effect),40,y,15)
 			y+=23
-		_text("隊長："+str(card.leader_skill.name),40,789,16,GOLD)
-		y=814
-		for effect in card.leader_skill.effects:
-			_text(_leader_description(effect),40,y,14)
-			y+=21
 		var note="存檔失敗：瀏覽器儲存受限" if save_failed else ("未取得：完成關卡可解鎖新卡" if not card.id in profile.owned else "已取得")
 		_text(note,40,865,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
 		_panel(INVENTORY_GROWTH,Color("#285a65"),GOLD,5)
 		_center_text("成長／強化",INVENTORY_GROWTH.get_center()+Vector2(0,5),15,GOLD)
 	_panel(INVENTORY_CLOSE,Color("#294361"),GOLD,7)
-	_center_text("返回戰鬥",INVENTORY_CLOSE.get_center()+Vector2(0,6),18)
+	_center_text("返回主塔" if home_open else "返回戰鬥",INVENTORY_CLOSE.get_center()+Vector2(0,6),18)
 	_panel(INVENTORY_EQUIP,Color("#285a65") if _can_equip() else Color("#293143"),GOLD if _can_equip() else Color("#66728a"),7)
 	_center_text("編入隊伍" if battle.outcome=="active" else "下次挑戰生效",INVENTORY_EQUIP.get_center()+Vector2(0,6),18)
 	_draw_growth()
-
-func _leader_option_rect(i: int) -> Rect2:
-	return Rect2(55+(i%2)*220,404+(i/2)*96,210,87)
-
-func _leader_description(effect: Dictionary) -> String:
-	var target=effect.get("target","team")
-	var subject="全隊" if target is String and target=="team" else ELEMENT_NAMES[Battle.ELEMENTS.find(target.element)]+"屬"
-	var stat="攻擊"
-	match effect.type:
-		"hp_multiplier": stat="生命"
-		"recovery_multiplier": stat="回復"
-	var desc="%s%s ×%s" % [subject,stat,str(effect.multiplier)]
-	var condition: Dictionary=effect.get("condition",{})
-	if condition.has("min_combo"):
-		desc+=" · %d Combo" % int(condition.min_combo)
-	elif condition.has("min_matched_orbs"):
-		for element in condition.min_matched_orbs:
-			desc+=" · %s%d顆" % [ELEMENT_NAMES[Battle.ORBS.find(element)],int(condition.min_matched_orbs[element])]
-	elif condition.has("min_distinct_attack_elements"):
-		desc+=" · %d屬攻擊" % int(condition.min_distinct_attack_elements)
-	elif condition.has("max_hp_fraction"):
-		desc+=" · 半血以下"
-	return desc
-
-func _draw_leader() -> void:
-	if not leader_open or battle.team.is_empty():
-		return
-	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.82))
-	_panel(Rect2(42,240,456,545),Color("#15243d"),GOLD,12)
-	_center_text("隊長技能",Vector2(270,275),23,GOLD)
-	_center_text("戰鬥開始後不可更換" if battle.encounter_started else "選擇隊長，獲得常駐加成",Vector2(270,304),16,Color("#bdd6f2"))
-	var leader: Dictionary=battle.team[battle.leader_index]
-	_center_text(str(leader.leader.get("name","—")),Vector2(270,339),25,GOLD)
-	_center_text("生命 %d  /  回復 %d" % [battle.max_hp,battle.recovery],Vector2(270,378),18,Color("#9fefbd"))
-	for i in range(battle.team.size()):
-		var rect=_leader_option_rect(i)
-		var card: Dictionary=battle.team[i]
-		var chosen=i==battle.leader_index
-		_panel(rect,Color("#294b50") if chosen else Color("#24344d"),GOLD if chosen else COLORS[card.element],7)
-		_center_text(str(card.name),rect.position+Vector2(105,26),17,GOLD if chosen else Color.WHITE)
-		var effects: Array=card.leader.get("effects",[])
-		if not effects.is_empty():
-			_center_text(_leader_description(effects[0]),rect.position+Vector2(105,52),15,Color("#bad5ed"))
-		_center_text("現任隊長" if chosen else ("已鎖定" if battle.encounter_started else "設為隊長"),rect.position+Vector2(105,73),12,Color("#c9d6df"))
-	_panel(LEADER_CLOSE,Color("#294361"),GOLD,7)
-	_center_text("返回戰鬥",LEADER_CLOSE.get_center()+Vector2(0,7),20)
 
 func _activate_skill() -> void:
 	var i=skill_index
@@ -786,7 +746,7 @@ func _animate_combat() -> void:
 
 func _draw_combat_fx() -> void:
 	var age=maxf(0,time_clock-fx_start)
-	var target=Vector2(270,223)
+	var target=Vector2(270,210)
 	if active_attacker>=0 and active_attacker<battle.team.size():
 		var color: Color=COLORS[battle.team[active_attacker].element]
 		var source=Vector2(62+active_attacker*82,398)
@@ -867,12 +827,16 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false, squash: Vecto
 		draw_arc(center,r*0.98,0,TAU,48,Color(1,1,1,0.65),1.5,true)
 
 func _draw() -> void:
+	if home_open:
+		_draw_home()
+		_draw_inventory()
+		return
 	draw_rect(Rect2(0,0,540,960),BG)
 	_draw_battle()
 	_draw_combat_fx()
 	if not floor_banner.is_empty():
-		_panel(Rect2(116,179,308,66),Color("#17253e"),GOLD,7)
-		_center_text(floor_banner,Vector2(270,222),23,GOLD)
+		_center_text(floor_banner,Vector2(272,166),30,Color("#0b1520"))
+		_center_text(floor_banner,Vector2(270,164),30,GOLD)
 	# The original board geometry and state machine are unchanged.
 	_panel(Rect2(16,462,508,426),Color("#09141e"),Color("#bc9b64"),10)
 	for i in range(model.cells.size()):
@@ -918,10 +882,11 @@ func _draw() -> void:
 	_center_text(status,Vector2(270,906),15,Color("#dce7fa"))
 	_panel(RESET_RECT,Color("#203c49"),GOLD,7)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_panel(HOME_RECT,Color("#203c49"),GOLD,7)
+	_center_text("返回主塔",HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_panel(INVENTORY_RECT,Color("#203c49"),GOLD,7)
 	_center_text("背包 %d/15" % profile.owned.size(),INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
-	_draw_leader()
 	_draw_inventory()
 
 func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
@@ -932,34 +897,45 @@ func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 		draw_rect(inner,color)
 		draw_rect(Rect2(inner.position,Vector2(inner.size.x,2)),color.lightened(0.32))
 
+func _draw_home() -> void:
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960))
+	# Dark gradient at the edges leaves the tower unobscured.
+	for i in range(16):
+		draw_rect(Rect2(0,i*12,540,12),Color(0.015,0.026,0.06,0.7*(1.0-float(i)/16)))
+	for i in range(20):
+		draw_rect(Rect2(0,960-(i+1)*16,540,16),Color(0.015,0.026,0.06,0.88*(1.0-float(i)/20)))
+	_center_text("星痕祕境",Vector2(270,88),46,GOLD)
+	_center_text("A S T R A L   R E L I C S",Vector2(270,121),15,Color("#e1d6be"))
+	draw_line(Vector2(113,143),Vector2(427,143),Color(GOLD,0.55),1,true)
+	_center_text("金幣 %d   ·   通關 %d" % [profile.gold,profile.clears],Vector2(270,177),16,Color("#f0e4d1"))
+	# Beacon and tap target directly on the tower, with no fabricated locked game modes.
+	var pulse=0.55+0.18*sin(time_clock*2.0)
+	draw_arc(Vector2(270,575),32,0,TAU,48,Color(GOLD,pulse),1.5,true)
+	draw_arc(Vector2(270,575),24,0,TAU,48,Color("#d4f6ea"),1.2,true)
+	draw_colored_polygon(PackedVector2Array([Vector2(270,557),Vector2(284,575),Vector2(270,593),Vector2(256,575)]),Color("#a8e5db"))
+	_panel(HOME_CHALLENGE,Color(0.045,0.12,0.16,0.92),GOLD,12)
+	_center_text("繼續挑戰" if challenge_started and battle.outcome=="active" else "進入主塔",Vector2(270,683),26,GOLD)
+	_center_text("灰岩之境 · 3 層",Vector2(270,711),15,Color("#d6ebdf"))
+	_panel(HOME_BAG,Color(0.045,0.12,0.16,0.91),Color("#89b2b1"),10)
+	_center_text("卡片背包與隊伍",HOME_BAG.get_center()+Vector2(0,7),21,Color("#e6f0ee"))
+	_center_text("收藏 %d / %d" % [profile.owned.size(),catalog_cards.size()],Vector2(270,852),15,Color("#d8e4e1"))
+	_panel(SOUND_RECT,Color("#152a3b"),GOLD,6)
+	_center_text("音效開" if sound_enabled else "音效關",SOUND_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_panel(ASSETS_RECT,Color("#152a3b"),GOLD,6)
+	_center_text("素材："+("開" if custom_assets.enabled else "關"),ASSETS_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_center_text("V"+str(ProjectSettings.get_setting("application/config/version","1.1.0")),Vector2(270,929),12,Color("#bac6d4"))
+
 func _draw_battle() -> void:
-	# Distinct project-specific fantasy presentation over the original battle model.
-	draw_rect(Rect2(0,0,540,62),Color("#111e33"))
-	_text("星痕祕境",24,34,27,GOLD)
-	_text("ASTRAL RELICS",150,33,11,Color("#b7cee7"))
-	_text("V"+str(ProjectSettings.get_setting("application/config/version","1.0.0")),271,33,11,Color("#e6cc92"))
-	_panel(SOUND_RECT,Color("#223652"),GOLD,7)
-	_center_text("音效開" if sound_enabled else "音效關",SOUND_RECT.get_center()+Vector2(0,5),11,GOLD)
-	_panel(Rect2(398,12,118,37),Color("#223652"),GOLD,7)
-	_center_text("素材："+("開" if custom_assets.enabled else "關"),Vector2(457,36),14)
-	draw_line(Vector2(18,56),Vector2(522,56),Color("#736a5a"),2,true)
-	_crop_texture(ARENA_ART,Rect2(16,62,508,276))
-	draw_rect(Rect2(16,62,508,276),Color(0.025,0.055,0.12,0.12))
-	draw_rect(Rect2(16,62,508,276),Color("#67788a"),false,2)
-	# Stage labels float over the painted scene; the full-body enemy has room to breathe.
-	_panel(Rect2(28,73,142,48),Color(0.045,0.09,0.17,0.85),Color("#8690a8"),5)
-	_text("灰岩之境 %d/%d" % [battle.floor_index+1,battle.encounters.size()],39,92,14,GOLD)
-	_text("第 %d 回合" % (turns+1),39,112,13,Color("#c0d7ef"))
-	_panel(Rect2(370,73,134,51),Color(0.045,0.09,0.17,0.89),Color("#a78e71"),6)
-	_text("敵方攻擊倒數",382,93,12,Color("#e4c593"))
-	_center_text(str(battle.cooldown) if battle.outcome=="active" else "—",Vector2(436,116),24,Color("#ffcf9c"))
+	# Full-bleed arena, no top header or side panels.
+	_crop_texture(ARENA_ART,Rect2(0,0,540,365))
+	draw_rect(Rect2(0,0,540,365),Color(0.025,0.055,0.12,0.05))
 	var sprite: Texture2D=ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)]
 	var enemy_dim=sprite.get_size()
-	var available=Vector2(304,232) if not battle.enemy.boss else Vector2(330,243)
+	var available=Vector2(365,294) if not battle.enemy.boss else Vector2(410,300)
 	var enemy_scale=minf(available.x/enemy_dim.x,available.y/enemy_dim.y)
 	var enemy_size=enemy_dim*enemy_scale
 	var bounce=sin(time_clock*2.2)*1.5
-	var enemy_pos=Vector2(270-enemy_size.x/2,322-enemy_size.y+bounce)
+	var enemy_pos=Vector2(270-enemy_size.x/2,350-enemy_size.y+bounce)
 	var tint=Color("#ffc3ca") if battle.enraged else Color.WHITE
 	if fx_mode=="impact" and time_clock-fx_start<0.15:
 		var impact=1.0-clampf((time_clock-fx_start)/0.15,0,1)
@@ -967,30 +943,25 @@ func _draw_battle() -> void:
 		tint=Color(1.18+0.20*impact,1.13+0.15*impact,1.10)
 	if shown_enemy_hp==0:
 		tint.a=0.30
-	draw_set_transform(Vector2(270,320),0,Vector2(1,0.23))
+	draw_set_transform(Vector2(270,343),0,Vector2(1,0.23))
 	draw_circle(Vector2.ZERO,76,Color(0.02,0.025,0.06,0.48))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 	draw_texture_rect(sprite,Rect2(enemy_pos,enemy_size),false,tint)
-	# Combo label uses its own left-hand panel, independent of the gem board.
-	_panel(Rect2(28,226,90,80),Color(0.045,0.09,0.17,0.84),Color("#8493a8"),8)
-	_text("連擊",41,247,14,GOLD)
-	var pulse_size=38+roundi(9.0*maxf(0.0,1.0-combo_age*5.0))
-	_center_text(str(combo),Vector2(73,289),pulse_size,Color("#ffe7ae"))
-	_panel(Rect2(422,226,90,80),Color(0.045,0.09,0.17,0.84),Color("#8493a8"),8)
-	_center_text("傷害",Vector2(467,247),14,Color("#bcd7f5"))
-	_center_text(str(shown_damage),Vector2(467,284),23,Color("#ffe4a7"))
-	# Enemy bar + name, over a separate information strip.
-	_panel(Rect2(16,335,508,26),Color("#101e32"),Color("#7b8797"),4)
-	_text(str(battle.enemy.name),25,353,13,GOLD)
-	_health_bar(Rect2(128,341,236,13),shown_enemy_hp,int(battle.enemy.hp),COLORS[int(battle.enemy.element)])
-	_text("%d / %d" % [shown_enemy_hp,int(battle.enemy.hp)],376,353,13,Color("#e0e7fa"))
-	_panel(Rect2(370,129,134,60),Color("#253148"),COLORS[int(battle.enemy.element)],6)
-	_center_text(ELEMENT_NAMES[int(battle.enemy.element)]+"屬"+(" BOSS" if battle.enemy.boss else ""),Vector2(437,149),13,GOLD)
-	var special="普通攻擊"
-	match battle.enemy.skill:
-		"corrupt": special="反擊侵蝕心符石"
-		"enrage": special="狂暴：攻擊 ×1.5" if battle.enraged else "半血後狂暴"
-	_center_text(special,Vector2(437,175),13,Color("#f7c1b5") if battle.enraged else Color("#b9d7e8"))
+	# Compact enemy-anchored HUD, overhead only. No permanent combo/damage widgets.
+	var head=Vector2(enemy_pos.x+enemy_size.x*0.5,maxf(25.0,enemy_pos.y-5.0))
+	if shown_enemy_hp>0:
+		var hp_rect=Rect2(head.x-62,head.y+11,124,7)
+		_health_bar(hp_rect,shown_enemy_hp,int(battle.enemy.hp),COLORS[int(battle.enemy.element)])
+		_center_text("%d/%d" % [shown_enemy_hp,int(battle.enemy.hp)],head+Vector2(0,7),11,Color("#fff6df"))
+		var sword=head+Vector2(-49,-14)
+		draw_line(sword+Vector2(-4,5),sword+Vector2(5,-5),Color("#ffe0a5"),2.5,true)
+		draw_line(sword+Vector2(-6,0),sword+Vector2(1,6),Color("#d8ba83"),2,true)
+		_text(str(roundi(float(battle.enemy.attack)*(1.5 if battle.enraged else 1.0))),head.x-38,head.y-9,13,Color("#ffe0a5"))
+		var clock=head+Vector2(24,-14)
+		draw_arc(clock,5.5,0,TAU,16,Color("#f4dbb2"),1.4,true)
+		draw_line(clock,clock+Vector2(0,-3),Color("#f4dbb2"),1.4,true)
+		draw_line(clock,clock+Vector2(3,1),Color("#f4dbb2"),1.4,true)
+		_text(str(battle.cooldown),head.x+35,head.y-9,13,Color("#ffbc92"))
 	# Six original, face-focused portraits with element markers and independent damage values.
 	for i in range(battle.team.size()):
 		var card: Dictionary=battle.team[i]
@@ -1006,27 +977,14 @@ func _draw_battle() -> void:
 		var hit: int=hits[i] if i<hits.size() else 0
 		if active_attacker==i:
 			draw_rect(rect.grow(-1),GOLD,false,3)
-			var bonuses: Array=battle.last.get("leader_multipliers",[])
-			if i<bonuses.size() and bonuses[i]>1.0:
-				_center_text("×"+str(bonuses[i]),Vector2(x+48,416),13,GOLD)
 		_panel(Rect2(x+2,369,19,20),Color("#0d1829"),COLORS[typ],4)
 		_center_text(ELEMENT_NAMES[typ],Vector2(x+12,384),13)
-		if i==battle.leader_index:
-			_panel(Rect2(x+2,391,19,20),Color("#775d31"),GOLD,4)
-			_center_text("L",Vector2(x+12,406),12,GOLD)
 		var cd: int=battle.skill_cd[i]
 		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
 		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)
 		draw_rect(Rect2(x+3,421,70,15),Color(0.02,0.05,0.12,0.84))
 		_center_text(str(hit) if hit>0 and (not resolving or active_attacker==i) else str(card.name),Vector2(x+38,433),10,Color("#f6eacf"))
-	if not battle.team.is_empty():
-		_panel(LEADER_RECT,Color("#203a4b"),GOLD,7)
-		_center_text("隊長技能",Vector2(99,148),13,GOLD)
-		_center_text(str(battle.team[battle.leader_index].leader.get("name","—")),Vector2(99,169),14)
-	if battle.shield_turns>0:
-		_panel(Rect2(28,187,142,28),Color("#244e65"),Color("#82d0ee"),5)
-		_center_text("屏障 %d" % battle.shield_turns,Vector2(99,207),14)
-	_text("隊伍生命",24,457,12,Color("#d4e9fc"))
+	_text("屏障 %d" % battle.shield_turns if battle.shield_turns>0 else "隊伍生命",24,457,12,Color("#d4e9fc"))
 	_health_bar(Rect2(101,445,267,13),shown_team_hp,battle.max_hp,Color("#6ac9a9"))
 	_text("%d/%d" % [shown_team_hp,battle.max_hp],379,457,13)
 	draw_rect(Rect2(24,461,492,4),Color("#354256"))
