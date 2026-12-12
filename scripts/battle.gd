@@ -35,6 +35,8 @@ var shield_turns=0
 var shield_fraction=0.0
 var buffs: Array[Dictionary]=[]
 var leader_index=0
+# Consecutive completed turns that clear a given orb color; reset with each run.
+var match_streaks: Array[int]=[0,0,0,0,0,0]
 # The selected leader is set before combat; all other leader skills are inactive.
 var leader_enabled=true
 var encounter_started=false
@@ -120,6 +122,18 @@ func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pat
 				var typ=ORBS.find(element)
 				if typ<0 or typ>=counts.size() or int(counts[typ])<int(condition[key][element]):
 					return false
+	if condition.has("min_match_streak"):
+		for element in condition.min_match_streak:
+			var typ=ORBS.find(element)
+			if typ<0 or matched[typ]<=0 or match_streaks[typ]<int(condition.min_match_streak[element]):
+				return false
+	if condition.has("min_distinct_matched_elements"):
+		var distinct=0
+		for typ in range(5):
+			if matched[typ]>0:
+				distinct+=1
+		if distinct<int(condition.min_distinct_matched_elements):
+			return false
 	if condition.has("enemy_elements") and not ELEMENTS[int(enemy.element)] in condition.enemy_elements:
 		return false
 	if condition.has("min_combo") and combos<int(condition.min_combo):
@@ -139,6 +153,15 @@ func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pat
 	if condition.has("max_hp_fraction") and float(hp)/maxi(1,max_hp)>float(condition.max_hp_fraction):
 		return false
 	return true
+
+func leader_streak_progress() -> Dictionary:
+	for effect in leader_effects():
+		var requirements: Dictionary=effect.get("condition",{}).get("min_match_streak",{})
+		for element in requirements:
+			var typ=ORBS.find(element)
+			if typ>=0:
+				return {"type":typ,"current":mini(match_streaks[typ],int(requirements[element])),"needed":int(requirements[element])}
+	return {}
 
 func attack_multiplier(member: Dictionary, matched: Array[int], combos: int, pattern: Dictionary={}) -> float:
 	var value=_stat_multiplier("attack_multiplier",member)
@@ -280,6 +303,7 @@ func reset() -> void:
 	shield_turns=0
 	shield_fraction=0.0
 	buffs.clear()
+	match_streaks.fill(0)
 
 func move_limit() -> float:
 	var limit=5.0
@@ -475,6 +499,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			group_counts[typ]+=1
 			enhanced_counts[typ]+=clampi(int(g.get("enhanced",0)),0,size)
 			valid_combos+=1
+	# Count only actual clears once per completed turn, not each cascade or cast.
+	for typ in range(6):
+		match_streaks[typ]=mini(99,match_streaks[typ]+1) if matched[typ]>0 else 0
 	var pattern={"natural_combo":valid_combos,"min_groups":group_counts,"min_enhanced":enhanced_counts}
 	var effective_combo=valid_combos
 	if valid_combos>0:
