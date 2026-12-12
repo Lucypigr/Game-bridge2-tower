@@ -39,6 +39,8 @@ var leader_index=0
 var match_streaks: Array[int]=[0,0,0,0,0,0]
 # The selected leader is set before combat; all other leader skills are inactive.
 var leader_enabled=true
+var leader_charge=0
+var charge_burst=false
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
@@ -170,6 +172,8 @@ func _rune_power_bonus(typ: int) -> float:
 
 func leader_streak_progress() -> Dictionary:
 	for effect in leader_effects():
+		if effect.type=="leader_charge":
+			return {"type":ORBS.find(effect.element),"current":int(effect.needed) if charge_burst else leader_charge,"needed":int(effect.needed)}
 		var requirements: Dictionary=effect.get("condition",{}).get("min_match_streak",{})
 		for element in requirements:
 			var typ=ORBS.find(element)
@@ -181,6 +185,8 @@ func attack_multiplier(member: Dictionary, matched: Array[int], combos: int, pat
 	var value=_stat_multiplier("attack_multiplier",member)
 	for effect in leader_effects():
 		if effect.type=="conditional_attack_multiplier" and _matches_target(effect,member) and _condition_met(effect.get("condition",{}),matched,combos,pattern):
+			value*=float(effect.multiplier)
+		if effect.type=="leader_charge" and charge_burst and member.element==ELEMENTS.find(effect.element):
 			value*=float(effect.multiplier)
 	return value
 
@@ -318,6 +324,8 @@ func reset() -> void:
 	shield_fraction=0.0
 	buffs.clear()
 	match_streaks.fill(0)
+	leader_charge=0
+	charge_burst=false
 
 func move_limit() -> float:
 	var limit=5.0
@@ -410,6 +418,12 @@ func skill_reason(index: int, board) -> String:
 					useful=true
 				else:
 					reason="無可強化符石"
+			"pattern_board":
+				if effect.layout.size()==board.cells.size() and range(board.cells.size()).any(func(i): return board.can_convert(i) and board.cells[i]!=ORBS.find(effect.layout[i])):
+					useful=true
+			"blood_pact":
+				if hp>maxi(1,roundi(max_hp*float(effect.fraction))):
+					useful=true
 			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce":
 				useful=true
 			_:
@@ -420,7 +434,7 @@ func cast_skill(index: int, board) -> Dictionary:
 	if not skill_reason(index,board).is_empty():
 		return {}
 	var skill: Dictionary=team[index].skill
-	var result={"changed":[],"heal":0,"shield":0,"damage":0,"target":target_index}
+	var result={"changed":[],"heal":0,"shield":0,"damage":0,"target":target_index,"sacrifice":0}
 	for effect in skill.effects:
 		match effect.type:
 			"convert_orbs":
@@ -454,6 +468,17 @@ func cast_skill(index: int, board) -> Dictionary:
 					board.set_mark(cell,Board.Mark.NORMAL if effect.type=="cleanse_marks" else Board.Mark.ENHANCED)
 					if not cell in result.changed:
 						result.changed.append(cell)
+			"pattern_board":
+				if effect.layout.size()==board.cells.size():
+					for cell in range(board.cells.size()):
+						var typ=ORBS.find(effect.layout[cell])
+						if typ>=0 and board.can_convert(cell) and board.cells[cell]!=typ:
+							board.cells[cell]=typ
+							result.changed.append(cell)
+			"blood_pact":
+				var new_hp=mini(hp,maxi(1,int(floor(max_hp*float(effect.fraction)))))
+				result.sacrifice+=hp-new_hp
+				hp=new_hp
 			"heal":
 				var gain=mini(max_hp-hp,roundi(max_hp*float(effect.fraction)))
 				hp+=gain
@@ -519,6 +544,20 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		match_streaks[typ]=mini(99,match_streaks[typ]+1) if matched[typ]>0 else 0
 	var pattern={"natural_combo":valid_combos,"min_groups":group_counts,"min_enhanced":enhanced_counts}
 	var effective_combo=valid_combos
+	charge_burst=false
+	for effect in leader_effects():
+		match effect.type:
+			"leader_orb_echo":
+				powers[ELEMENTS.find(effect.element)]+=powers[ORBS.find(effect.source_orb)]*float(effect.fraction)
+			"leader_charge":
+				if matched[ORBS.find(effect.element)]>0:
+					leader_charge+=1
+					if leader_charge>=int(effect.needed):
+						charge_burst=true
+						leader_charge=0
+			"leader_combo_bonus":
+				if _condition_met(effect.condition,matched,valid_combos,pattern):
+					effective_combo+=int(effect.amount)
 	if valid_combos>0:
 		for buff in buffs:
 			if buff.type=="extra_combo":
@@ -567,7 +606,13 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for buff in buffs:
 		if buff.type=="recovery_buff":
 			recovery_bonus*=float(buff.multiplier)
-	var heal=mini(max_hp-hp,roundi(recovery*powers[5]*multiplier*recovery_bonus))
+	var raw_heal=roundi(recovery*powers[5]*multiplier*recovery_bonus)
+	var heal=mini(max_hp-hp,raw_heal)
+	var overguard=0
+	for effect in leader_effects():
+		if effect.type=="leader_overheal_guard":
+			overguard=mini(maxi(0,raw_heal-heal),roundi(max_hp*float(effect.fraction)))
+	var absorbed=0
 	hp+=heal
 	if not multi:
 		enemy_hp=maxi(0,enemy_hp-damage)
@@ -602,7 +647,11 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 					for effect in member.passive.get("effects",[]):
 						if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 							guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
-				var hurt=mini(hp,roundi(strength*(1.0-shield_fraction)*guard_multiplier))
+				var incoming=roundi(strength*(1.0-shield_fraction)*guard_multiplier)
+				var blocked=mini(overguard,incoming)
+				overguard-=blocked
+				absorbed+=blocked
+				var hurt=mini(hp,incoming-blocked)
 				hp-=hurt
 				received+=hurt
 				counter_hits.append({"target":index,"damage":hurt})
@@ -630,5 +679,5 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for buff in buffs:
 		buff.turns=int(buff.turns)-1
 	buffs=buffs.filter(func(buff): return int(buff.turns)>0)
-	last={"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
+	last={"overheal_absorbed":absorbed,"charge_burst":charge_burst,"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
 	return last

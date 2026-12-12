@@ -105,7 +105,7 @@ func _run() -> void:
 		assert(not scene._detail_effect_lines(card.active_skill.effects,"").has("效果資訊尚未提供"))
 		assert(not card.leader_skill.effects.is_empty())
 		assert(not scene._detail_effect_lines(card.leader_skill.effects,"").has("效果資訊尚未提供"))
-		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") or str(card.id).begins_with("CN") or card.get("series","")=="北歐" else scene._detail_effect_lines(card.leader_skill.effects,""):
+		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") or str(card.id).begins_with("CN") or card.get("series","")=="北歐" or str(card.id).begins_with("BG") else scene._detail_effect_lines(card.leader_skill.effects,""):
 			for ch in line:
 				assert(scene.UI_FONT.has_char(ch.unicode_at(0)))
 		assert(scene._detail_effect_lines(card.active_skill.effects,"").size()+scene._detail_effect_lines(card.leader_skill.effects,"").size()+scene._detail_effect_lines(card.get("passive_skill",{}).get("effects",[]),"無被動技能").size()<=10)
