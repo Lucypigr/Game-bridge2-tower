@@ -189,7 +189,7 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
 	for i in range(raw.cards.size()-8):
 		profile.award_clear()
-	assert(profile.owned.size()==raw.cards.size() and profile.award_clear()=="" and profile.gold==2500)
+	assert(profile.owned.size()==raw.cards.size() and profile.award_clear()=="" and profile.gold==4500)
 	# Version-one saves retain ownership, formation and gold; new progress defaults to level one.
 	var legacy=profile.snapshot()
 	legacy.version=1
@@ -276,8 +276,44 @@ func _initialize() -> void:
 	myth.setup(raw.cards,["MY02"])
 	b.cells.fill(1)
 	assert(myth.cast_skill(0,b).changed.size()==8 and b.cells.count(0)==8)
-	print("PASS: 15 mythology actives, four passive families, cooldown, generated orbs and leader opt-out")
+	print("PASS: 35 mythology and faction actives, four passive families, cooldown, generated orbs and leader opt-out")
 
+
+	# Free summon offers all saves one new card; paid draws are uniform and unique.
+	var summoner=Profile.new()
+	summoner.setup(raw.cards)
+	var old_save=summoner.snapshot()
+	old_save.erase("free_summon_used")
+	assert(summoner.restore(old_save) and summoner.summon_price()==0)
+	assert(summoner.summon_candidates("中國").size()==5)
+	summoner.summon_rng.seed=123
+	var first=summoner.summon("中國")
+	assert(first.begins_with("CN") and summoner.gold==0 and summoner.owned.size()==7)
+	assert(summoner.state_for(first)==Profile.default_growth())
+	assert(summoner.free_summon_used and summoner.summon_price()==100)
+	assert(summoner.summon("中國")=="" and summoner.owned.size()==7)
+	var saved_draw=summoner.snapshot()
+	var loaded_draw=Profile.new()
+	loaded_draw.setup(raw.cards)
+	assert(loaded_draw.restore(saved_draw) and loaded_draw.free_summon_used and first in loaded_draw.owned)
+	loaded_draw.gold=400
+	for i in range(4):
+		var pulled=loaded_draw.summon("中國")
+		assert(pulled.begins_with("CN") and pulled!=first)
+	assert(loaded_draw.summon_candidates("中國").is_empty() and loaded_draw.gold==0)
+	loaded_draw.gold=100
+	assert(loaded_draw.summon("中國")=="" and loaded_draw.gold==100)
+	assert(loaded_draw.summon("非法卡池")=="" and loaded_draw.gold==100)
+	assert(loaded_draw.equip(0,first))
+	myth.setup(raw.cards,["CN03","W001"])
+	myth.skill_cd[1]=3
+	assert(not myth.cast_skill(0,b).is_empty() and myth.skill_cd[1]==2 and myth.skill_cd[0]==7)
+	myth.setup(raw.cards,["JP01"])
+	myth.hp=50
+	b.cells.fill(1)
+	assert(not myth.cast_skill(0,b).is_empty())
+	assert(myth.resolve([{"type":5,"size":3}]).heal==150)
+	print("PASS: summon pool, free entitlement migration, duplicate prevention, price, empty pool, equip, cooldown recharge and recovery buff")
 	var assets=Assets.new()
 	var img=Image.create(12,16,false,Image.FORMAT_RGBA8)
 	img.fill(Color.RED)

@@ -10,6 +10,10 @@ var team_ids: Array[String]=[]
 var leader_id="W001"
 var gold=0
 var clears=0
+var free_summon_used=false
+const SUMMON_COST=100
+const SUMMON_POOLS=["全部","中國","日本","魔族","龍族"]
+var summon_rng=RandomNumberGenerator.new()
 var growth: Dictionary={}
 const TRAIN_COST=25
 const TRAIN_XP=120
@@ -26,6 +30,8 @@ func setup(cards: Array) -> void:
 	leader_id=team_ids[0]
 	gold=0
 	clears=0
+	free_summon_used=false
+	summon_rng.randomize()
 	growth.clear()
 	for id in owned:
 		growth[id]=default_growth()
@@ -112,7 +118,7 @@ func evolve(id: String) -> bool:
 	return true
 
 func snapshot() -> Dictionary:
-	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true)}
+	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2):
@@ -134,6 +140,9 @@ func restore(raw) -> bool:
 		new_team.append(id)
 	var new_leader=raw.get("leader","")
 	if new_team.size()!=6 or not new_leader is String or not new_leader in new_team:
+		return false
+	var free_used=raw.get("free_summon_used",false)
+	if not free_used is bool:
 		return false
 	var money=raw.get("gold",0)
 	var wins=raw.get("clears",0)
@@ -168,6 +177,7 @@ func restore(raw) -> bool:
 	leader_id=new_leader
 	gold=int(money)
 	clears=int(wins)
+	free_summon_used=free_used
 	return true
 
 func equip(slot: int, id: String) -> bool:
@@ -184,6 +194,37 @@ func equip(slot: int, id: String) -> bool:
 			leader_id=id
 	team_ids[slot]=id
 	return true
+
+func summon_candidates(pool: String) -> Array[String]:
+	var result: Array[String]=[]
+	if not pool in SUMMON_POOLS:
+		return result
+	for id in catalog:
+		if not id in owned and (pool=="全部" or catalog[id].get("series","")==pool):
+			result.append(id)
+	return result
+
+func summon_price() -> int:
+	return SUMMON_COST if free_summon_used else 0
+
+func summon_reason(pool: String) -> String:
+	if summon_candidates(pool).is_empty():
+		return "卡池已收集完成"
+	if gold<summon_price():
+		return "金幣不足"
+	return ""
+
+# Uniform selection among unowned cards, never removes gold on a rejected request.
+func summon(pool: String) -> String:
+	if not summon_reason(pool).is_empty():
+		return ""
+	var choices=summon_candidates(pool)
+	var id=choices[summon_rng.randi_range(0,choices.size()-1)]
+	gold-=summon_price()
+	free_summon_used=true
+	owned.append(id)
+	growth[id]=default_growth()
+	return id
 
 func award_clear() -> String:
 	clears+=1

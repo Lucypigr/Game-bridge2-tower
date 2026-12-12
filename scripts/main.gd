@@ -32,13 +32,22 @@ var asset_panel=AssetPanel.new()
 const SFX = preload("res://scripts/sfx.gd")
 const SOUND_RECT=Rect2(68,401,404,62)
 const ASSETS_RECT=Rect2(68,479,404,62)
-const HOME_SETTINGS=Rect2(372,839,144,90)
+const HOME_SETTINGS=Rect2(396,839,120,90)
+const HOME_SUMMON=Rect2(272,839,120,90)
+const SUMMON_DRAW=Rect2(65,745,410,68)
+const SUMMON_CLOSE=Rect2(65,835,195,65)
+const SUMMON_BAG=Rect2(280,835,195,65)
+var summon_open=false
+var summon_pool=0
+var summon_card=""
+var summon_reveal_until=0.0
+var summon_notice=""
 const SETTINGS_CLOSE=Rect2(140,581,260,62)
-const HOME_NAV_TOWER=Rect2(24,839,144,90)
+const HOME_NAV_TOWER=Rect2(24,839,120,90)
 var settings_open=false
 const HOME_CHALLENGE=Rect2(64,666,412,89)
 const HOME_TOWER=Rect2(100,190,340,461)
-const HOME_BAG=Rect2(198,839,144,90)
+const HOME_BAG=Rect2(148,839,120,90)
 const HOME_RECT=Rect2(191,915,158,34)
 var home_open=true
 var challenge_started=false
@@ -106,7 +115,27 @@ const HERO_ART = {
 	"MY12":preload("res://assets/visual/MY12.jpg"),
 	"MY13":preload("res://assets/visual/MY13.jpg"),
 	"MY14":preload("res://assets/visual/MY14.jpg"),
-	"MY15":preload("res://assets/visual/MY15.jpg")
+	"MY15":preload("res://assets/visual/MY15.jpg"),
+	"CN01":preload("res://assets/visual/CN01.jpg"),
+	"CN02":preload("res://assets/visual/CN02.jpg"),
+	"CN03":preload("res://assets/visual/CN03.jpg"),
+	"CN04":preload("res://assets/visual/CN04.jpg"),
+	"CN05":preload("res://assets/visual/CN05.jpg"),
+	"JP01":preload("res://assets/visual/JP01.jpg"),
+	"JP02":preload("res://assets/visual/JP02.jpg"),
+	"JP03":preload("res://assets/visual/JP03.jpg"),
+	"JP04":preload("res://assets/visual/JP04.jpg"),
+	"JP05":preload("res://assets/visual/JP05.jpg"),
+	"DM01":preload("res://assets/visual/DM01.jpg"),
+	"DM02":preload("res://assets/visual/DM02.jpg"),
+	"DM03":preload("res://assets/visual/DM03.jpg"),
+	"DM04":preload("res://assets/visual/DM04.jpg"),
+	"DM05":preload("res://assets/visual/DM05.jpg"),
+	"DR01":preload("res://assets/visual/DR01.jpg"),
+	"DR02":preload("res://assets/visual/DR02.jpg"),
+	"DR03":preload("res://assets/visual/DR03.jpg"),
+	"DR04":preload("res://assets/visual/DR04.jpg"),
+	"DR05":preload("res://assets/visual/DR05.jpg")
 }
 const FULL_HERO_ART = {
 	"D001":preload("res://assets/visual/portraits/D001.webp"),
@@ -138,7 +167,27 @@ const FULL_HERO_ART = {
 	"MY12":preload("res://assets/visual/portraits/MY12.webp"),
 	"MY13":preload("res://assets/visual/portraits/MY13.webp"),
 	"MY14":preload("res://assets/visual/portraits/MY14.webp"),
-	"MY15":preload("res://assets/visual/portraits/MY15.webp")
+	"MY15":preload("res://assets/visual/portraits/MY15.webp"),
+	"CN01":preload("res://assets/visual/portraits/CN01.webp"),
+	"CN02":preload("res://assets/visual/portraits/CN02.webp"),
+	"CN03":preload("res://assets/visual/portraits/CN03.webp"),
+	"CN04":preload("res://assets/visual/portraits/CN04.webp"),
+	"CN05":preload("res://assets/visual/portraits/CN05.webp"),
+	"JP01":preload("res://assets/visual/portraits/JP01.webp"),
+	"JP02":preload("res://assets/visual/portraits/JP02.webp"),
+	"JP03":preload("res://assets/visual/portraits/JP03.webp"),
+	"JP04":preload("res://assets/visual/portraits/JP04.webp"),
+	"JP05":preload("res://assets/visual/portraits/JP05.webp"),
+	"DM01":preload("res://assets/visual/portraits/DM01.webp"),
+	"DM02":preload("res://assets/visual/portraits/DM02.webp"),
+	"DM03":preload("res://assets/visual/portraits/DM03.webp"),
+	"DM04":preload("res://assets/visual/portraits/DM04.webp"),
+	"DM05":preload("res://assets/visual/portraits/DM05.webp"),
+	"DR01":preload("res://assets/visual/portraits/DR01.webp"),
+	"DR02":preload("res://assets/visual/portraits/DR02.webp"),
+	"DR03":preload("res://assets/visual/portraits/DR03.webp"),
+	"DR04":preload("res://assets/visual/portraits/DR04.webp"),
+	"DR05":preload("res://assets/visual/portraits/DR05.webp")
 }
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
 const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
@@ -251,6 +300,9 @@ func _press(pos: Vector2, id: int) -> void:
 		_inventory_press(pos)
 		return
 	if home_open:
+		if summon_open:
+			_summon_press(pos)
+			return
 		if settings_open:
 			if SETTINGS_CLOSE.has_point(pos):
 				settings_open=false
@@ -265,6 +317,13 @@ func _press(pos: Vector2, id: int) -> void:
 			return
 		if HOME_SETTINGS.has_point(pos):
 			settings_open=true
+			play_asset_sound("pick")
+			return
+		if HOME_SUMMON.has_point(pos):
+			summon_open=true
+			summon_card=""
+			summon_notice=""
+			summon_reveal_until=0.0
 			play_asset_sound("pick")
 			return
 		if HOME_NAV_TOWER.has_point(pos):
@@ -316,11 +375,55 @@ func _press(pos: Vector2, id: int) -> void:
 		moved=false
 		elapsed=0.0
 
+func _summon_pool_rect(index: int) -> Rect2:
+	return Rect2(26+index*98,170,94,52)
+
+func _summon_press(pos: Vector2) -> void:
+	if time_clock<summon_reveal_until:
+		return
+	if SUMMON_CLOSE.has_point(pos):
+		summon_open=false
+		return
+	if SUMMON_BAG.has_point(pos):
+		summon_open=false
+		_open_inventory()
+		if not summon_card.is_empty():
+			inventory_card=summon_card
+			for i in range(catalog_cards.size()):
+				if catalog_cards[i].id==inventory_card:
+					inventory_page=i/PAGE_SIZE
+					break
+		return
+	for i in range(Profile.SUMMON_POOLS.size()):
+		if _summon_pool_rect(i).has_point(pos):
+			summon_pool=i
+			summon_card=""
+			summon_notice=""
+			return
+	if SUMMON_DRAW.has_point(pos):
+		var pool: String=Profile.SUMMON_POOLS[summon_pool]
+		var reason=profile.summon_reason(pool)
+		if not reason.is_empty():
+			summon_notice=reason
+			return
+		var result=profile.summon(pool)
+		if result.is_empty():
+			return
+		summon_card=result
+		summon_notice="召喚成功"
+		summon_reveal_until=time_clock+0.65
+		_save_profile()
+		play_asset_sound("victory")
+
 func _open_inventory() -> void:
 	inventory_open=true
 	inventory_slot=0
 	inventory_card=profile.team_ids[0]
 	inventory_page=0
+	for i in range(catalog_cards.size()):
+		if catalog_cards[i].id==inventory_card:
+			inventory_page=i/PAGE_SIZE
+			break
 
 func _reset_run() -> void:
 	model.reset()
@@ -605,6 +708,8 @@ func _skill_description(effect: Dictionary) -> String:
 	match effect.type:
 		"convert_orbs":
 			return "%s符石 → %s符石（最多 %d 顆）" % [ELEMENT_NAMES[Battle.ORBS.find(effect.from)],ELEMENT_NAMES[Battle.ORBS.find(effect.to)],int(effect.count)]
+		"recharge_allies": return "其他隊員技能冷卻減少 %d 回合" % int(effect.amount)
+		"recovery_buff": return "%d 回合隊伍回復 ×%s" % [int(effect.turns),str(effect.multiplier)]
 		"create_orbs": return "隨機將最多 %d 顆轉為%s符石" % [int(effect.count),ELEMENT_NAMES[Battle.ORBS.find(effect.element)]]
 		"passive_attack":
 			var c: Dictionary=effect.get("condition",{})
@@ -972,6 +1077,10 @@ func _glyph(kind: String, center: Vector2, color: Color) -> void:
 			draw_line(p+Vector2(-14,16),p+Vector2(15,-18),color,5,true)
 			draw_line(p+Vector2(-17,2),p+Vector2(0,16),color,3,true)
 			draw_circle(p+Vector2(-16,18),3,color)
+		"summon":
+			draw_arc(p,21,0,TAU,40,color,2,true)
+			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-17),p+Vector2(10,0),p+Vector2(0,17),p+Vector2(-10,0)]),color)
+			draw_circle(p,4,Color("#142333"))
 		"coin":
 			draw_circle(p,12,color)
 			draw_arc(p,8,0,TAU,24,Color("#785629"),1.8,true)
@@ -981,6 +1090,61 @@ func _nav_tile(r: Rect2, kind: String, title: String, active: bool=false) -> voi
 	_plate(r,Color("#24464d") if active else Color("#172b40"),GOLD,active)
 	_glyph(kind,r.get_center()+Vector2(0,-12),Color("#f3db9a") if active else Color("#b6bdcc"))
 	_center_text(title,r.get_center()+Vector2(0,34),20,Color("#f7e6bf") if active else Color("#e8e9df"))
+
+func _draw_summon() -> void:
+	if not summon_open:
+		return
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.27,0.33,0.48))
+	draw_rect(Rect2(0,0,540,960),Color(0.035,0.055,0.1,0.68))
+	_plate(Rect2(18,14,504,130),Color("#152c42"),GOLD,true)
+	_glyph("summon",Vector2(55,59),GOLD)
+	_text("星界召喚",96,50,31,GOLD)
+	_text("選擇卡池，隨機取得新角色",96,87,17,Color("#d6e3ee"))
+	_glyph("coin",Vector2(392,115),GOLD)
+	_text(str(profile.gold),416,123,21,Color("#ffdda0"))
+	for i in range(Profile.SUMMON_POOLS.size()):
+		var r=_summon_pool_rect(i)
+		_plate(r,Color("#345c66") if i==summon_pool else Color("#182c42"),GOLD,i==summon_pool)
+		_center_text(Profile.SUMMON_POOLS[i],r.get_center()+Vector2(0,6),17,GOLD if i==summon_pool else Color("#c5d3e4"))
+	var pool: String=Profile.SUMMON_POOLS[summon_pool]
+	var count=profile.summon_candidates(pool).size()
+	_center_text("尚有 %d 張未取得 · 不會重複" % count,Vector2(270,254),17,Color("#d5ddeb"))
+	var pulse=0.6+0.22*sin(time_clock*2.5)
+	var center=Vector2(270,445)
+	draw_circle(center,153,Color(0.12,0.32,0.42,0.30))
+	for r in [108.0,138.0,158.0]:
+		draw_arc(center,r,0,TAU,72,Color(GOLD,pulse*0.65),2,true)
+	for i in range(12):
+		var a=i*TAU/12+time_clock*0.09
+		var p=center+Vector2.from_angle(a)*153
+		draw_circle(p,3.5,Color(GOLD,pulse))
+	var revealing=time_clock<summon_reveal_until
+	if summon_card.is_empty() or revealing:
+		_glyph("summon",center,Color("#ffedaa"))
+		_center_text("召喚中..." if revealing else "星界之門",Vector2(270,640),26,GOLD)
+	else:
+		var card: Dictionary=profile.catalog[summon_card]
+		var element=Battle.ELEMENTS.find(card.element)
+		var card_rect=Rect2(154,310,232,269)
+		_plate(card_rect,Color("#1d3148"),COLORS[element],true)
+		_crop_texture(_card_texture(summon_card,element),Rect2(164,320,212,212))
+		_center_text(str(int(card.rarity))+" ★",Vector2(270,555),20,GOLD)
+		_center_text(str(card.name),Vector2(270,630),31,GOLD)
+		_center_text(ELEMENT_NAMES[element]+"屬 · "+str(card.get("series","旅者")),Vector2(270,660),17,Color("#d4ddea"))
+	var reason=profile.summon_reason(pool)
+	var price=profile.summon_price()
+	var text="首次免費" if price==0 else "%d 金幣 / 次" % price
+	if not reason.is_empty():
+		text=reason
+	_center_text("成功取得角色" if not summon_card.is_empty() and not revealing else "每張未取得卡片的機率相同",Vector2(270,712),16,Color("#c8d8e6"))
+	_plate(SUMMON_DRAW,Color("#27605c") if reason.is_empty() and not revealing else Color("#293343"),GOLD,reason.is_empty() and not revealing)
+	_center_text("召喚  ·  "+text,SUMMON_DRAW.get_center()+Vector2(0,8),21,GOLD)
+	_plate(SUMMON_CLOSE,Color("#253c50"),GOLD)
+	_center_text("返回主塔",SUMMON_CLOSE.get_center()+Vector2(0,7),19)
+	_plate(SUMMON_BAG,Color("#254b50"),GOLD,true)
+	_center_text("前往背包",SUMMON_BAG.get_center()+Vector2(0,7),19,GOLD)
+	if save_failed:
+		_center_text("存檔失敗：瀏覽器儲存受限",Vector2(270,931),14,Color("#ffb3a0"))
 
 func _draw_settings() -> void:
 	if not settings_open:
@@ -1022,6 +1186,7 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false, squash: Vecto
 func _draw() -> void:
 	if home_open:
 		_draw_home()
+		_draw_summon()
 		_draw_inventory()
 		return
 	draw_rect(Rect2(0,0,540,960),BG)
@@ -1078,7 +1243,7 @@ func _draw() -> void:
 	_plate(HOME_RECT,Color("#203c49"),GOLD)
 	_center_text("返回主塔",HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(INVENTORY_RECT,Color("#203c49"),GOLD)
-	_center_text("背包 %d/15" % profile.owned.size(),INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_center_text("背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
 	_draw_inventory()
 
@@ -1139,6 +1304,7 @@ func _draw_home() -> void:
 	_text("%d / 6" % profile.team_ids.size(),443,799,16,GOLD)
 	_nav_tile(HOME_NAV_TOWER,"tower","主塔",true)
 	_nav_tile(HOME_BAG,"cards","背包")
+	_nav_tile(HOME_SUMMON,"summon","召喚")
 	_nav_tile(HOME_SETTINGS,"settings","設定")
 	_center_text("JewelSaviorFREE | http://www.jewel-s.jp/   ·   V"+str(ProjectSettings.get_setting("application/config/version","1.4.0")),Vector2(270,949),10,Color("#b5c1cf"))
 	_draw_settings()

@@ -6,15 +6,24 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if OS.get_environment("RELIC_VIEW")!="home":
+	if not OS.get_environment("RELIC_VIEW") in ["home","summon"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW")=="summon":
+		scene._press(scene.HOME_SUMMON.get_center(),0)
+		scene._press(scene._summon_pool_rect(1).get_center(),0)
+		scene.profile.summon_rng.seed=2
+		scene._press(scene.SUMMON_DRAW.get_center(),0)
+		scene.summon_reveal_until=0.0
 	if OS.get_environment("RELIC_VIEW") in ["inventory","growth"]:
 		scene._press(scene.INVENTORY_RECT.get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="inventory":
 			# Representative collection preview: two mythology unlocks, selected first card.
 			for i in range(4):
 				scene.profile.award_clear()
+			scene.profile.summon("中國")
+			scene.profile.summon("日本")
+			scene._press(scene.INVENTORY_NEXT.get_center(),0)
 			scene._press(scene.INVENTORY_NEXT.get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="growth":
 			scene.profile.gold=100
