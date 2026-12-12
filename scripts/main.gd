@@ -22,7 +22,8 @@ var growth_notice=""
 const INVENTORY_GROWTH=Rect2(360,848,140,27)
 const GROWTH_TRAIN=Rect2(64,538,412,57)
 const GROWTH_EVOLVE=Rect2(64,612,412,57)
-const GROWTH_CLOSE=Rect2(168,702,204,45)
+const GROWTH_SKILL=Rect2(64,674,412,48)
+const GROWTH_CLOSE=Rect2(168,756,204,45)
 const INVENTORY_RECT=Rect2(358,915,158,34)
 const INVENTORY_CLOSE=Rect2(24,898,240,48)
 const INVENTORY_EQUIP=Rect2(276,898,240,48)
@@ -74,6 +75,10 @@ var music_player: AudioStreamPlayer
 var render_elapsed=0.0
 var sound_enabled=true
 var shown_enemy_hp=0
+var shown_enemies: Array=[]
+var fx_target_index=0
+var black_fx_until=0.0
+var black_fx_color=Color.WHITE
 var shown_team_hp=0
 var shown_damage=0
 var active_attacker=-1
@@ -392,7 +397,16 @@ func _press(pos: Vector2, id: int) -> void:
 		if Rect2(24+i*82,367,76,72).has_point(pos):
 			skill_index=i
 			return
+	if pos.y<365 and battle.enemies.size()>1:
+		for i in range(battle.enemies.size()):
+			if _enemy_area(i).has_point(pos) and battle.select_target(i):
+				_sync_display()
+				status="指定目標： "+str(battle.enemy.name)
+				return
 	var index = _cell_at(pos)
+	if index>=0 and model.mark_at(index)==Board.Mark.FROZEN:
+		status="冰珠本回合不可移動"
+		return
 	if index>=0:
 		selected=index
 		play_asset_sound("pick")
@@ -458,6 +472,8 @@ func _open_inventory() -> void:
 func _reset_run() -> void:
 	model.reset()
 	_load_team()
+	battle.entry_marks(model)
+	black_fx_until=0.0
 	rewarded_run=false
 	floor_banner=""
 	skill_index=-1
@@ -476,11 +492,11 @@ func _reset_run() -> void:
 	total_score=0
 	turns=0
 	elapsed=0.0
-	status="開始新挑戰"
+	status=["冰珠一回合不可移動","燃珠經過會扣血","鎖珠不可轉換","強化珠提高攻擊與回復","鎖珠不可轉換"][stage_region] if stage_region>=0 else "開始新挑戰"
 
 func _load_team() -> void:
 	battle.leader_enabled=false
-	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth)
+	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth,profile.skill_levels)
 
 func _save_profile() -> void:
 	if save_enabled:
@@ -567,6 +583,15 @@ func _growth_press(pos: Vector2) -> void:
 			growth_notice="強化成功！經驗 +%d" % Profile.TRAIN_XP
 			_after_growth()
 		return
+	if GROWTH_SKILL.has_point(pos):
+		growth_confirm=false
+		var reason="戰鬥中不可強化" if _growth_locked() else profile.skill_upgrade_reason(inventory_card)
+		if not reason.is_empty():
+			growth_notice=reason
+		elif profile.upgrade_skill(inventory_card):
+			growth_notice="技能升級！冷卻減少 1 回合"
+			_after_growth()
+		return
 	if GROWTH_EVOLVE.has_point(pos):
 		var reason=_growth_reason(true)
 		if not reason.is_empty():
@@ -589,7 +614,7 @@ func _draw_growth() -> void:
 	var cap=profile.level_cap(inventory_card)
 	var element=Battle.ELEMENTS.find(card.element)
 	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.84))
-	_plate(Rect2(32,190,476,591),Color("#182c42"),GOLD,true)
+	_plate(Rect2(32,190,476,635),Color("#182c42"),GOLD,true)
 	_center_text("卡片成長",Vector2(270,233),28,GOLD)
 	var full_art: Texture2D=FULL_HERO_ART.get(inventory_card) if custom_assets.texture_for(inventory_card)==null else null
 	if full_art!=null:
@@ -614,6 +639,11 @@ func _draw_growth() -> void:
 	_center_text("強化  +%d EXP / %d 金幣" % [Profile.TRAIN_XP,Profile.TRAIN_COST],GROWTH_TRAIN.get_center()+Vector2(0,6),18)
 	_plate(GROWTH_EVOLVE,Color("#654d32") if evolve_available else Color("#293143"),GOLD,evolve_available)
 	_center_text("確認進化（%d 金幣）" % Profile.EVOLVE_COST if growth_confirm else "進化  +1★ / %d 金幣" % Profile.EVOLVE_COST,GROWTH_EVOLVE.get_center()+Vector2(0,6),18)
+	var skill_available=not _growth_locked() and profile.skill_upgrade_reason(inventory_card).is_empty()
+	_plate(GROWTH_SKILL,Color("#285a56") if skill_available else Color("#293143"),GOLD,skill_available)
+	var skill_lv=profile.skill_level(inventory_card)
+	var cd=Profile.skill_cooldown(int(card.active_skill.cooldown_turns),skill_lv)
+	_center_text("技能 Lv.%d  CD %d  /  %d 金幣" % [skill_lv,cd,Profile.SKILL_COST],GROWTH_SKILL.get_center()+Vector2(0,6),17)
 	var note=growth_notice
 	if note.is_empty():
 		note="滿級進化：三圍提升 20%" if not state.evolved else "已完成進化"
@@ -621,7 +651,7 @@ func _draw_growth() -> void:
 		note="戰鬥中不可強化"
 	if save_failed:
 		note="存檔失敗：瀏覽器儲存受限"
-	_center_text(note,Vector2(270,690),15,Color("#b8dceb"))
+	_center_text(note,Vector2(270,744),15,Color("#b8dceb"))
 	_plate(GROWTH_CLOSE,Color("#294361"),GOLD)
 	_center_text("返回背包",GROWTH_CLOSE.get_center()+Vector2(0,6),18)
 
@@ -687,7 +717,7 @@ func _draw_inventory() -> void:
 		_text("生命 %d  攻擊 %d  回復 %d" % [stats.hp,stats.attack,stats.recovery],140,681,15)
 		draw_line(Vector2(30,711),Vector2(510,711),Color(GOLD,0.40),1,true)
 		_text("主動技能",32,737,15,Color("#afc4d0"))
-		_text(str(card.active_skill.name)+"  CD "+str(int(card.active_skill.cooldown_turns)),132,737,18,GOLD)
+		_text(str(card.active_skill.name)+"  CD "+str(Profile.skill_cooldown(int(card.active_skill.cooldown_turns),profile.skill_level(inventory_card))),132,737,18,GOLD)
 		var y=758 if card.active_skill.effects.size()>2 else 765
 		for effect in card.active_skill.effects:
 			_text(_skill_description(effect),32,y,15)
@@ -708,6 +738,7 @@ func _draw_inventory() -> void:
 func _activate_skill() -> void:
 	var i=skill_index
 	var previous_enemy=battle.enemy_hp
+	var previous_states=battle.enemy_states()
 	var result=battle.cast_skill(i,model)
 	if result.is_empty():
 		return
@@ -716,17 +747,24 @@ func _activate_skill() -> void:
 	skill_flash_until=time_clock+0.6
 	_sync_display()
 	status=str(battle.team[i].skill.name)+"！"
+	if profile.catalog[battle.team[i].id].get("black_gold",false):
+		black_fx_until=time_clock+1.2
+		black_fx_color=COLORS[battle.team[i].element]
+		play_asset_sound("victory",0.85)
 	if result.heal>0:
 		_start_fx("heal",result.heal)
 		play_asset_sound("heal")
 	if result.damage>0:
 		resolving=true
 		shown_enemy_hp=previous_enemy
+		shown_enemies=previous_states
+		fx_target_index=int(result.target)
 		shown_damage=0
 		active_attacker=i
 		_start_fx("travel",int(result.damage))
 		await get_tree().create_timer(0.14).timeout
 		shown_enemy_hp=battle.enemy_hp
+		shown_enemies=battle.enemy_states()
 		shown_damage=int(result.damage)
 		_start_fx("impact",int(result.damage))
 		play_asset_sound("attack",1.0,battle.team[i].element)
@@ -787,7 +825,7 @@ func _draw_skill() -> void:
 	for effect in skill.get("effects",[]):
 		_center_text(_skill_description(effect),Vector2(270,y),18)
 		y+=22 if skill.get("effects",[]).size()>2 else 33
-	_center_text("冷卻：%d 回合" % int(skill.get("cooldown_turns",0)),Vector2(270,528),17,Color("#a0b9d8"))
+	_center_text("技能 Lv.%d · 冷卻 %d 回合" % [card.skill_level,int(skill.get("cooldown_turns",0))],Vector2(270,528),17,Color("#a0b9d8"))
 	var reason=battle.skill_reason(skill_index,model)
 	var cd=battle.skill_cd[skill_index]
 	var label="可以施放" if reason.is_empty() else reason
@@ -900,7 +938,11 @@ func _resolve() -> void:
 			break
 		cascades+=1
 		for group in groups:
-			turn_groups.append({"type":model.cells[group[0]],"size":group.size()})
+			var enhanced=0
+			for i in group:
+				if model.mark_at(i)==Board.Mark.ENHANCED:
+					enhanced+=1
+			turn_groups.append({"type":model.cells[group[0]],"size":group.size(),"enhanced":enhanced})
 			combo+=1
 			play_asset_sound("match",minf(1.5,1.0+0.06*(combo-1)))
 			combo_age=0.0
@@ -921,7 +963,10 @@ func _resolve() -> void:
 		drops.clear()
 	if not model.matches().is_empty():
 		model.reset()
-	battle.resolve(turn_groups)
+	var burn_damage=roundi(battle.max_hp*0.025*mini(model.burn_touches,8))
+	model.burn_touches=0
+	model.thaw()
+	battle.resolve(turn_groups,burn_damage)
 	combo=int(battle.last.get("effective_combo",combo))
 	await _animate_combat()
 	await _finish_encounter()
@@ -934,6 +979,7 @@ func _finish_encounter() -> void:
 		status=floor_banner
 		await get_tree().create_timer(0.70).timeout
 		battle.advance_floor()
+		battle.entry_marks(model)
 		_sync_display()
 		floor_banner="首領出現！" if battle.enemy.boss else "第 %d 層" % (battle.floor_index+1)
 		await get_tree().create_timer(0.65).timeout
@@ -962,10 +1008,12 @@ func _finish_encounter() -> void:
 	elif battle.outcome=="lost":
 		status="戰敗！再次挑戰"
 	else:
-		status="準備下一回合" if combo>0 else "未消除符石，敵方回合推進"
+		status="燃珠扣血 %d" % int(battle.last.get("burn_damage",0)) if battle.last.get("burn_damage",0)>0 else ("準備下一回合" if combo>0 else "未消除符石，敵方回合推進")
 
 func _sync_display() -> void:
 	shown_enemy_hp=battle.enemy_hp
+	shown_enemies=battle.enemy_states()
+	fx_target_index=battle.target_index
 	shown_team_hp=battle.hp
 
 func _start_fx(mode: String, value: int=0) -> void:
@@ -980,10 +1028,13 @@ func _animate_combat() -> void:
 		if hit<=0:
 			continue
 		active_attacker=i
+		fx_target_index=int(battle.last.get("hit_targets",[])[i]) if i<battle.last.get("hit_targets",[]).size() else battle.target_index
 		_start_fx("travel",hit)
 		await get_tree().create_timer(0.14).timeout
 		shown_damage+=hit
 		shown_enemy_hp=maxi(0,shown_enemy_hp-hit)
+		if fx_target_index<shown_enemies.size():
+			shown_enemies[fx_target_index].hp=maxi(0,int(shown_enemies[fx_target_index].hp)-hit)
 		_start_fx("impact",hit)
 		play_asset_sound("attack",1.0,battle.team[i].element)
 		await get_tree().create_timer(0.24).timeout
@@ -994,20 +1045,29 @@ func _animate_combat() -> void:
 		_start_fx("heal",healed)
 		play_asset_sound("heal")
 		await get_tree().create_timer(0.32).timeout
-	var hurt: int=battle.last.get("received",0)
-	if hurt>0:
+	var burned=int(battle.last.get("burn_damage",0))
+	if burned>0:
+		shown_team_hp=maxi(0,shown_team_hp-burned)
+		_start_fx("hurt",burned)
+		play_asset_sound("hurt")
+		await get_tree().create_timer(0.28).timeout
+	for counter in battle.last.get("counter_hits",[]):
+		var hurt=int(counter.damage)
+		if hurt<=0:
+			continue
+		fx_target_index=int(counter.target)
 		_start_fx("counter",hurt)
 		await get_tree().create_timer(0.15).timeout
 		shown_team_hp=maxi(0,shown_team_hp-hurt)
 		_start_fx("hurt",hurt)
 		play_asset_sound("hurt")
-		await get_tree().create_timer(0.32).timeout
+		await get_tree().create_timer(0.25).timeout
 	if battle.last.get("enemy_skill",false):
 		var corrupted: Array[int]=battle.apply_enemy_skill(model)
 		if not corrupted.is_empty():
 			skill_flash=corrupted
 			skill_flash_until=time_clock+0.60
-			floor_banner="浪潮：心符石轉水" if battle.enemy.skill=="shift" else "侵蝕：心符石轉木"
+			floor_banner="敵人施放符石異常"
 			await get_tree().create_timer(0.60).timeout
 			floor_banner=""
 	if battle.last.get("enemy_heal",0)>0:
@@ -1016,7 +1076,7 @@ func _animate_combat() -> void:
 		await get_tree().create_timer(0.45).timeout
 		floor_banner=""
 	if battle.last.get("newly_enraged",false):
-		floor_banner="首領狂暴！"
+		floor_banner="首領變身！" if battle.enemy.get("phase_two",false) else "首領狂暴！"
 		await get_tree().create_timer(0.55).timeout
 		floor_banner=""
 	fx_mode=""
@@ -1024,7 +1084,7 @@ func _animate_combat() -> void:
 
 func _draw_combat_fx() -> void:
 	var age=maxf(0,time_clock-fx_start)
-	var target=Vector2(270,210)
+	var target=Vector2(_enemy_area(fx_target_index).get_center().x,210)
 	if active_attacker>=0 and active_attacker<battle.team.size():
 		var color: Color=COLORS[battle.team[active_attacker].element]
 		var source=Vector2(62+active_attacker*82,398)
@@ -1057,6 +1117,16 @@ func _draw_combat_fx() -> void:
 		var t=clampf(age/0.32,0,1)
 		draw_rect(Rect2(24,367,492,72),Color(color,0.12*(1-t)))
 		_center_text(("+" if fx_mode=="heal" else "-")+str(fx_value),Vector2(270,365-20*t),25,color)
+	if time_clock<black_fx_until:
+		var t=clampf(1.0-(black_fx_until-time_clock)/1.2,0,1)
+		var center=Vector2(270,190)
+		for ring in range(3):
+			draw_arc(center,45+155*t+ring*12,t*TAU+ring, t*TAU+ring+PI*1.7,64,Color(GOLD,(1-t)*0.85),3,true)
+		for j in range(12):
+			var a=j*TAU/12+time_clock*1.3
+			var point=center+Vector2.from_angle(a)*(80+100*t)
+			draw_circle(point,4.0*(1-t)+1,Color(black_fx_color.lightened(0.5),1-t))
+		draw_rect(Rect2(0,0,540,365),Color(black_fx_color,0.10*(1-t)))
 	if resolving and combo>1 and combo_age<0.35 and fx_mode=="":
 		var color=Color("#ffe8a6")
 		var pos=Vector2(270,164-20*combo_age)
@@ -1274,6 +1344,7 @@ func _draw() -> void:
 					draw_circle(pos+v*(18+26*p),3.6*(1-p),Color(1,0.95,0.78,1-p))
 		if radius>4.0:
 			_orb(pos,model.cells[i],radius,flash.has(i),squash)
+			_draw_mark(pos,model.mark_at(i),radius)
 			if i in skill_flash and time_clock<skill_flash_until:
 				draw_arc(pos,39,0,TAU,40,Color(GOLD,clampf((skill_flash_until-time_clock)/0.6,0,1)),3,true)
 	if selected>=0:
@@ -1282,6 +1353,7 @@ func _draw() -> void:
 		for j in range(1,touch_trail.size()):
 			draw_line(touch_trail[j-1],touch_trail[j],Color(1,0.88,0.6,float(j)/touch_trail.size()*0.24),4,true)
 		_orb(visual_pos,model.cells[selected],39,true)
+		_draw_mark(visual_pos,model.mark_at(selected),39)
 	_center_text(status,Vector2(270,906),15,Color("#dce7fa"))
 	_plate(RESET_RECT,Color("#203c49"),GOLD)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
@@ -1360,41 +1432,11 @@ func _draw_battle() -> void:
 	# Full-bleed arena, no top header or side panels.
 	_crop_texture(STAGE_ART[stage_region] if stage_region>=0 else ARENA_ART,Rect2(0,0,540,365))
 	draw_rect(Rect2(0,0,540,365),Color(0.025,0.055,0.12,0.05))
-	var sprite: Texture2D=ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)]
-	if stage_region>=0:
-		sprite=FULL_HERO_ART.get(str(battle.enemy.get("art","")),sprite)
-	var enemy_dim=sprite.get_size()
-	var available=Vector2(365,294) if not battle.enemy.boss else Vector2(410,300)
-	var enemy_scale=minf(available.x/enemy_dim.x,available.y/enemy_dim.y)
-	var enemy_size=enemy_dim*enemy_scale
-	var bounce=sin(time_clock*2.2)*1.5
-	var enemy_pos=Vector2(270-enemy_size.x/2,350-enemy_size.y+bounce)
-	var tint=Color("#ffc3ca") if battle.enraged else Color.WHITE
-	if fx_mode=="impact" and time_clock-fx_start<0.15:
-		var impact=1.0-clampf((time_clock-fx_start)/0.15,0,1)
-		enemy_pos.x+=sin(impact*36.0)*7.0*impact
-		tint=Color(1.18+0.20*impact,1.13+0.15*impact,1.10)
-	if shown_enemy_hp==0:
-		tint.a=0.30
-	draw_set_transform(Vector2(270,343),0,Vector2(1,0.23))
-	draw_circle(Vector2.ZERO,76,Color(0.02,0.025,0.06,0.48))
-	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
-	draw_texture_rect(sprite,Rect2(enemy_pos,enemy_size),false,tint)
-	# Compact enemy-anchored HUD, overhead only. No permanent combo/damage widgets.
-	var head=Vector2(enemy_pos.x+enemy_size.x*0.5,maxf(25.0,enemy_pos.y-5.0))
-	if shown_enemy_hp>0:
-		var hp_rect=Rect2(head.x-62,head.y+11,124,7)
-		_health_bar(hp_rect,shown_enemy_hp,int(battle.enemy.hp),COLORS[int(battle.enemy.element)])
-		_center_text("%d/%d" % [shown_enemy_hp,int(battle.enemy.hp)],head+Vector2(0,7),11,Color("#fff6df"))
-		var sword=head+Vector2(-49,-14)
-		draw_line(sword+Vector2(-4,5),sword+Vector2(5,-5),Color("#ffe0a5"),2.5,true)
-		draw_line(sword+Vector2(-6,0),sword+Vector2(1,6),Color("#d8ba83"),2,true)
-		_text(str(roundi(float(battle.enemy.attack)*(1.5 if battle.enraged else 1.0))),head.x-38,head.y-9,13,Color("#ffe0a5"))
-		var clock=head+Vector2(24,-14)
-		draw_arc(clock,5.5,0,TAU,16,Color("#f4dbb2"),1.4,true)
-		draw_line(clock,clock+Vector2(0,-3),Color("#f4dbb2"),1.4,true)
-		draw_line(clock,clock+Vector2(3,1),Color("#f4dbb2"),1.4,true)
-		_text(str(battle.cooldown),head.x+35,head.y-9,13,Color("#ffbc92"))
+	var states=shown_enemies if resolving else battle.enemy_states()
+	if states.is_empty():
+		states=battle.enemy_states()
+	for i in range(states.size()):
+		_draw_enemy(i,states[i])
 	# Six original, face-focused portraits with element markers and independent damage values.
 	for i in range(battle.team.size()):
 		var card: Dictionary=battle.team[i]
@@ -1526,7 +1568,7 @@ func _draw_trials() -> void:
 	var bonus:int=0 if profile.stage_completed(trial_region,trial_difficulty) else Stages.FIRST_BONUS[trial_difficulty]
 	_text("首領： "+Stages.SKILL_NAMES[trial_region],34,669,16,GOLD)
 	_text("通關金幣 %d  ·  首通卡：%s" % [Stages.BASE_GOLD[trial_difficulty]+bonus,reward.name],34,696,17)
-	_text("先通過上一個難度" if not profile.stage_unlocked(trial_region,trial_difficulty) else ("再次確認將重置未完成戰鬥" if trial_confirm else "3 層戰鬥 · 首次通關卡片不會重複"),34,722,14,Color("#c2d5df"))
+	_text("先通過上一個難度" if not profile.stage_unlocked(trial_region,trial_difficulty) else ("再次確認將重置未完成戰鬥" if trial_confirm else "前兩層雙敵 · 地獄級首領會變身"),34,722,14,Color("#c2d5df"))
 	var unlocked=profile.stage_unlocked(trial_region,trial_difficulty)
 	_plate(TRIAL_START,Color("#285a56") if unlocked else Color("#293143"),GOLD,unlocked)
 	_center_text("再次確認切換" if trial_confirm else ("進入試煉" if unlocked else "尚未解鎖"),TRIAL_START.get_center()+Vector2(0,7),22,GOLD)
@@ -1534,3 +1576,69 @@ func _draw_trials() -> void:
 	_center_text("灰岩之境",TRIAL_TUTORIAL.get_center()+Vector2(0,6),19)
 	_plate(TRIAL_CLOSE,Color("#263647"),GOLD)
 	_center_text("返回主塔",TRIAL_CLOSE.get_center()+Vector2(0,6),19)
+
+func _enemy_area(index: int) -> Rect2:
+	var n=maxi(1,battle.enemies.size())
+	var width=540.0/n
+	return Rect2(index*width,0,width,365)
+
+func _draw_enemy(index: int,state: Dictionary) -> void:
+	var data: Dictionary=state.data
+	var area=_enemy_area(index)
+	var x=area.get_center().x
+	var multi=battle.enemies.size()>1
+	var sprite: Texture2D=ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)]
+	sprite=FULL_HERO_ART.get(str(data.get("art","")),sprite)
+	var dimensions=sprite.get_size()
+	var max_width=area.size.x-22 if multi else 410.0
+	var size=dimensions*minf(max_width/dimensions.x,278.0/dimensions.y)
+	var pos=Vector2(x-size.x/2,350-size.y+sin(time_clock*2.2+index)*1.5)
+	var tint=Color("#ffc3ca") if state.enraged else Color.WHITE
+	if fx_mode=="impact" and fx_target_index==index and time_clock-fx_start<0.15:
+		tint=Color(1.3,1.18,1.12)
+	if state.hp<=0:
+		tint.a=0.16
+	draw_set_transform(Vector2(x,343),0,Vector2(1,0.23))
+	draw_circle(Vector2.ZERO,62 if multi else 76,Color(0.02,0.025,0.06,0.48))
+	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
+	draw_texture_rect(sprite,Rect2(pos,size),false,tint)
+	if state.hp<=0:
+		return
+	var head=Vector2(x,maxf(39,pos.y-7))
+	var hud=Rect2(head-Vector2(73,33),Vector2(146,56))
+	_panel(hud,Color(0.025,0.04,0.075,0.82),GOLD if battle.target_index==index and multi else COLORS[int(data.element)],6)
+	_center_text(str(data.name),head+Vector2(0,-19),14,GOLD if battle.target_index==index else Color.WHITE)
+	_center_text("攻 %d   CD %d" % [roundi(float(data.attack)*(1.5 if state.enraged else 1.0)),int(state.cd)],head+Vector2(0,0),13)
+	_health_bar(Rect2(head.x-64,head.y+6,128,8),int(state.hp),int(data.hp),COLORS[int(data.element)])
+	_center_text("%d/%d" % [state.hp,data.hp],head+Vector2(0,23),11,Color.WHITE)
+	if data.has("element_guard"):
+		_panel(Rect2(head.x-65,head.y+29,130,22),Color("#172031"),COLORS[int(data.element_guard)],4)
+		_center_text(ELEMENT_NAMES[int(data.element_guard)]+"屬盾",head+Vector2(0,45),13)
+	elif data.skill=="combo_guard":
+		_panel(Rect2(head.x-65,head.y+29,130,22),Color("#172031"),GOLD,4)
+		_center_text("4 Combo 盾",head+Vector2(0,45),13)
+	if multi and battle.target_index==index:
+		draw_arc(Vector2(x,344),34,0,TAU,36,Color(GOLD,0.9),2,true)
+
+func _draw_mark(pos: Vector2,kind: int,r: float) -> void:
+	if kind==Board.Mark.NORMAL:
+		return
+	var color=Color("#ffdf77")
+	var label="+"
+	match kind:
+		Board.Mark.LOCKED:
+			color=Color("#c4d2de")
+			label="鎖"
+		Board.Mark.FROZEN:
+			color=Color("#a4eaff")
+			label="冰"
+			draw_circle(pos,r*0.88,Color(0.55,0.85,1,0.22))
+		Board.Mark.BURNING:
+			color=Color("#ff8052")
+			label="燃"
+			draw_circle(pos,r*0.90,Color(1,0.3,0.05,0.15))
+	draw_arc(pos,r*0.91,0,TAU,32,color,2.5,true)
+	var badge=pos+Vector2(r*0.55,-r*0.55)
+	draw_circle(badge,11,Color("#101725"))
+	draw_arc(badge,11,0,TAU,24,color,1.5,true)
+	_center_text(label,badge+Vector2(0,5),14,color)

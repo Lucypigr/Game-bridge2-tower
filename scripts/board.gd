@@ -4,6 +4,37 @@ const W = 6
 const H = 5
 const TYPES = 6
 var cells: Array[int] = []
+enum Mark { NORMAL, ENHANCED, LOCKED, FROZEN, BURNING }
+var marks: Array[int]=[]
+var burn_touches=0
+
+func mark_at(i: int) -> int:
+	return marks[i] if i>=0 and i<marks.size() else Mark.NORMAL
+
+func set_mark(i: int, kind: int) -> void:
+	if i>=0 and i<marks.size():
+		marks[i]=kind
+
+func can_convert(i: int) -> bool:
+	return mark_at(i)!=Mark.LOCKED and mark_at(i)!=Mark.FROZEN
+
+func add_marks(kind: int, count: int) -> Array[int]:
+	var changed: Array[int]=[]
+	var choices: Array[int]=[]
+	for i in range(cells.size()):
+		if mark_at(i)==Mark.NORMAL:
+			choices.append(i)
+	for j in range(mini(count,choices.size())):
+		var i: int=choices.pop_at(rng.randi_range(0,choices.size()-1))
+		set_mark(i,kind)
+		changed.append(i)
+	return changed
+
+func thaw() -> void:
+	for i in range(marks.size()):
+		if marks[i]==Mark.FROZEN:
+			marks[i]=Mark.NORMAL
+
 var rng = RandomNumberGenerator.new()
 
 func reset(seed_value: int = -1) -> void:
@@ -12,6 +43,9 @@ func reset(seed_value: int = -1) -> void:
 	else:
 		rng.seed = seed_value
 	cells.clear()
+	marks.resize(W*H)
+	marks.fill(Mark.NORMAL)
+	burn_touches=0
 	for y in range(H):
 		for x in range(W):
 			var choices: Array[int] = [0,1,2,3,4,5]
@@ -26,6 +60,13 @@ func swap(a: int, b: int) -> bool:
 		return false
 	if absi(a%W-b%W)>1 or absi(a/W-b/W)>1:
 		return false
+	if mark_at(a)==Mark.FROZEN or mark_at(b)==Mark.FROZEN:
+		return false
+	if mark_at(b)==Mark.BURNING:
+		burn_touches+=1
+	var old_mark=marks[a]
+	marks[a]=marks[b]
+	marks[b]=old_mark
 	var temp = cells[a]
 	cells[a] = cells[b]
 	cells[b] = temp
@@ -68,6 +109,7 @@ func clear_groups(groups: Array) -> void:
 	for group in groups:
 		for i in group:
 			cells[i]=-1
+			marks[i]=Mark.NORMAL
 
 # Destination -> original row, including virtual rows above the board.
 # The mapping is presentation data; cells still settle atomically.
@@ -79,11 +121,13 @@ func refill() -> Dictionary:
 			var v = cells[y*W+x]
 			if v >= 0:
 				cells[write*W+x]=v
+				marks[write*W+x]=mark_at(y*W+x)
 				origins[write*W+x]=y
 				write-=1
 		var spawn_row = -1
 		while write>=0:
 			cells[write*W+x]=rng.randi_range(0,TYPES-1)
+			marks[write*W+x]=Mark.NORMAL
 			origins[write*W+x]=spawn_row
 			spawn_row-=1
 			write-=1

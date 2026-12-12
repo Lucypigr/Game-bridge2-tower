@@ -1,4 +1,5 @@
 extends RefCounted
+const Board=preload("res://scripts/board.gd")
 # Original independent elemental trials. Tutorial remains the original three-floor run.
 const IDS=["water","fire","wood","light","dark"]
 const NAMES=["滄海神殿","熔岩王城","森羅遺跡","星光聖域","幽冥深淵"]
@@ -29,4 +30,18 @@ static func encounters(region: int,difficulty: int) -> Array:
 		var atk: int=[200,250,310][floor_index]
 		var period=2 if difficulty<2 else (2 if floor_index<2 else 1)
 		out.append({"id":IDS[region]+"_"+str(floor_index),"name":ENEMY_NAMES[region][floor_index],"hp":roundi(hp*factor),"attack":roundi(atk*factor),"period":period,"element":region,"skill":SKILLS[region] if floor_index==2 else (SKILLS[region] if floor_index==1 and difficulty>=1 and SKILLS[region] in ["shift","corrupt"] else ""),"boss":floor_index==2,"art":ART_IDS[region][floor_index]})
+		var unit: Dictionary=out[-1]
+		if floor_index<2:
+			var ally_element=(region+1)%5
+			unit.hp=roundi(unit.hp*0.62)
+			unit.attack=roundi(unit.attack*0.65)
+			unit.allies=[{"id":unit.id+"_ally","name":"元素護衛","hp":roundi(hp*factor*0.48),"attack":roundi(atk*factor*0.52),"period":3,"element":ally_element,"skill":"","boss":false,"art":ART_IDS[ally_element][floor_index]}]
+			unit.entry_mark=[Board.Mark.FROZEN,Board.Mark.BURNING,Board.Mark.LOCKED,Board.Mark.ENHANCED,Board.Mark.LOCKED][region]
+			unit.entry_enhanced=true
+			if difficulty>=1:
+				unit.hazard=unit.entry_mark
+		elif difficulty==2:
+			unit.phase_art=ART_IDS[region][1]
+			unit.phase_element=region
+			unit.hazard=[Board.Mark.FROZEN,Board.Mark.BURNING,Board.Mark.LOCKED,Board.Mark.ENHANCED,Board.Mark.LOCKED][region]
 	return out

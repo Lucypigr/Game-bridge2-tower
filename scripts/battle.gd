@@ -13,6 +13,10 @@ const ENCOUNTERS = [
 	{"id":"thorn_sentinel","name":"荊棘魔衛","hp":1100,"attack":230,"period":2,"element":2,"skill":"corrupt","boss":false},
 	{"id":"eclipse_drake","name":"蝕月巨龍","hp":1800,"attack":300,"period":2,"element":4,"skill":"enrage","boss":true}
 ]
+const Board=preload("res://scripts/board.gd")
+var enemies: Array[Dictionary]=[]
+var target_index=0
+var pending_skills: Array[Dictionary]=[]
 var encounters: Array = ENCOUNTERS.duplicate(true)
 var floor_index=0
 var enemy: Dictionary=ENCOUNTERS[0].duplicate(true)
@@ -36,7 +40,7 @@ var leader_enabled=true
 var encounter_started=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
-func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}) -> void:
+func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}, skill_levels: Dictionary={}) -> void:
 	encounters=stages.duplicate(true) if not stages.is_empty() else ENCOUNTERS.duplicate(true)
 	team.clear()
 	leader_index=0
@@ -44,8 +48,10 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 		for card in cards:
 			if card.id==id:
 				var stats: Dictionary=CardProfile.card_stats(card,growth.get(id,{}))
-				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{}),"passive":card.get("passive_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
+				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}).duplicate(true),"skill_level":int(skill_levels.get(id,1)),"leader":card.get("leader_skill",{}),"passive":card.get("passive_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
 				break
+	for member in team:
+		member.skill.cooldown_turns=CardProfile.skill_cooldown(int(member.skill.cooldown_turns),int(member.skill_level))
 	# Gentle scaling only after enhancement; level-one and custom tests keep the original curve.
 	var level_total=0
 	for member in team:
@@ -54,6 +60,9 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 	for encounter in encounters:
 		encounter.hp=roundi(int(encounter.hp)*minf(2.5,1.0+levels*0.025))
 		encounter.attack=roundi(int(encounter.attack)*minf(1.8,1.0+levels*0.012))
+		for ally in encounter.get("allies",[]):
+			ally.hp=roundi(int(ally.hp)*minf(2.5,1.0+levels*0.025))
+			ally.attack=roundi(int(ally.attack)*minf(1.8,1.0+levels*0.012))
 	reset()
 
 func leader_effects() -> Array:
@@ -122,14 +131,82 @@ func attack_multiplier(member: Dictionary, matched: Array[int], combos: int) -> 
 			value*=float(effect.multiplier)
 	return value
 
+func _save_target() -> void:
+	if not enemies.is_empty():
+		enemies[target_index]={"data":enemy,"hp":enemy_hp,"cd":cooldown,"enraged":enraged}
+
+func _use_target(index: int) -> void:
+	target_index=index
+	var state: Dictionary=enemies[index]
+	enemy=state.data
+	enemy_hp=int(state.hp)
+	cooldown=int(state.cd)
+	enraged=bool(state.enraged)
+
+func select_target(index: int) -> bool:
+	if outcome!="active" or index<0 or index>=enemies.size():
+		return false
+	_save_target()
+	if enemies[index].hp<=0:
+		return false
+	_use_target(index)
+	return true
+
+func enemy_states() -> Array:
+	_save_target()
+	return enemies.duplicate(true)
+
+func _next_live() -> bool:
+	_save_target()
+	if enemy_hp>0:
+		return true
+	for i in range(enemies.size()):
+		if enemies[i].hp>0:
+			_use_target(i)
+			return true
+	return false
+
 func _load_floor(index: int) -> void:
 	floor_index=index
-	enemy=encounters[index].duplicate(true)
-	enemy_hp=int(enemy.hp)
-	cooldown=int(enemy.period)
-	enraged=false
+	enemies.clear()
+	var units=[encounters[index]]
+	units.append_array(encounters[index].get("allies",[]))
+	for unit in units:
+		var data: Dictionary=unit.duplicate(true)
+		data.erase("allies")
+		enemies.append({"data":data,"hp":int(data.hp),"cd":int(data.period),"enraged":false})
+	_use_target(0)
+	pending_skills.clear()
 	enemy_skill_pending=false
 	buffs=buffs.filter(func(buff): return buff.type!="enemy_defense_reduction")
+
+func _phase_check() -> bool:
+	if enemy_hp<=0 or enemy_hp*2>int(enemy.hp):
+		return false
+	if enemy.has("phase_art") and not enemy.get("phase_two",false):
+		enemy.phase_two=true
+		enemy.art=enemy.phase_art
+		enemy.element_guard=int(enemy.get("phase_element",enemy.element))
+		enemy.attack=roundi(enemy.attack*1.25)
+		return true
+	if enemy.skill=="enrage" and not enraged:
+		enraged=true
+		return true
+	return false
+
+func _shield_multiplier(typ: int, combos: int, direct: bool=false) -> float:
+	if enemy.has("element_guard") and typ!=int(enemy.element_guard):
+		return 0.25
+	if not direct and enemy.skill=="combo_guard" and combos<4:
+		return 0.25
+	return 1.0
+
+func entry_marks(board) -> void:
+	var mark=int(encounters[floor_index].get("entry_mark",0))
+	if mark>0:
+		board.add_marks(mark,3)
+	if encounters[floor_index].get("entry_enhanced",false):
+		board.add_marks(Board.Mark.ENHANCED,4)
 
 func advance_floor() -> bool:
 	if outcome!="floor_clear" or floor_index+1>=encounters.size():
@@ -144,16 +221,22 @@ func apply_enemy_skill(board) -> Array[int]:
 	if not enemy_skill_pending:
 		return changed
 	enemy_skill_pending=false
-	if outcome!="active" or not enemy.skill in ["corrupt","shift"]:
+	if outcome!="active":
+		pending_skills.clear()
 		return changed
-	var candidates: Array[int]=[]
-	for i in range(board.cells.size()):
-		if board.cells[i]==5:
-			candidates.append(i)
-	for j in range(mini(5 if enemy.skill=="shift" else 3,candidates.size())):
-		var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
-		board.cells[cell]=int(enemy.element)
-		changed.append(cell)
+	for spec in pending_skills:
+		var candidates: Array[int]=[]
+		if spec.skill in ["corrupt","shift"]:
+			for i in range(board.cells.size()):
+				if board.cells[i]==5 and board.can_convert(i):
+					candidates.append(i)
+			for j in range(mini(5 if spec.skill=="shift" else 3,candidates.size())):
+				var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
+				board.cells[cell]=int(spec.element)
+				changed.append(cell)
+		if spec.get("hazard",0)>0:
+			changed.append_array(board.add_marks(int(spec.hazard),2))
+	pending_skills.clear()
 	return changed
 
 func reset() -> void:
@@ -202,13 +285,13 @@ func skill_reason(index: int, board) -> String:
 			"convert_orbs":
 				var from=ORBS.find(effect.from)
 				var to=ORBS.find(effect.to)
-				if from<0 or to<0 or from==to or not board.cells.has(from):
+				if from<0 or to<0 or from==to or not range(board.cells.size()).any(func(i): return board.cells[i]==from and board.can_convert(i)):
 					reason="無對應符石"
 				else:
 					useful=true
 			"create_orbs":
 				var typ=ORBS.find(effect.element)
-				if typ>=0 and board.cells.any(func(cell): return cell!=typ):
+				if typ>=0 and range(board.cells.size()).any(func(i): return board.cells[i]!=typ and board.can_convert(i)):
 					useful=true
 				else:
 					reason="無對應符石"
@@ -236,13 +319,13 @@ func cast_skill(index: int, board) -> Dictionary:
 	if not skill_reason(index,board).is_empty():
 		return {}
 	var skill: Dictionary=team[index].skill
-	var result={"changed":[],"heal":0,"shield":0,"damage":0}
+	var result={"changed":[],"heal":0,"shield":0,"damage":0,"target":target_index}
 	for effect in skill.effects:
 		match effect.type:
 			"convert_orbs":
 				var candidates: Array[int]=[]
 				for i in range(board.cells.size()):
-					if board.cells[i]==ORBS.find(effect.from):
+					if board.cells[i]==ORBS.find(effect.from) and board.can_convert(i):
 						candidates.append(i)
 				for j in range(mini(int(effect.count),candidates.size())):
 					var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
@@ -252,7 +335,7 @@ func cast_skill(index: int, board) -> Dictionary:
 				var typ=ORBS.find(effect.element)
 				var choices: Array[int]=[]
 				for i in range(board.cells.size()):
-					if board.cells[i]!=typ:
+					if board.cells[i]!=typ and board.can_convert(i):
 						choices.append(i)
 				for j in range(mini(int(effect.count),choices.size())):
 					var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
@@ -270,7 +353,7 @@ func cast_skill(index: int, board) -> Dictionary:
 			"enemy_delay":
 				cooldown+=int(effect.turns)
 			"direct_damage":
-				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(ELEMENTS.find(effect.element),int(enemy.element))*_vulnerability())
+				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(ELEMENTS.find(effect.element),int(enemy.element))*_vulnerability()*_shield_multiplier(ELEMENTS.find(effect.element),0,true))
 				enemy_hp=maxi(0,enemy_hp-hit)
 				result.damage+=hit
 			"recharge_allies":
@@ -283,10 +366,11 @@ func cast_skill(index: int, board) -> Dictionary:
 				buffs.append(buff)
 	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
-	if enemy_hp==0:
+	if not _next_live():
 		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
-	elif enemy.skill=="enrage" and enemy_hp*2<=int(enemy.hp):
-		enraged=true
+	else:
+		_phase_check()
+	_save_target()
 	return result
 
 static func affinity(attacker: int, defender: int) -> float:
@@ -296,7 +380,7 @@ static func affinity(attacker: int, defender: int) -> float:
 		return 0.75
 	return 1.0
 
-func resolve(groups: Array) -> Dictionary:
+func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	if outcome!="active":
 		return {}
 	encounter_started=true
@@ -307,7 +391,7 @@ func resolve(groups: Array) -> Dictionary:
 		var typ: int=g.type
 		var size: int=g.size
 		if typ>=0 and typ<6 and size>=3:
-			powers[typ]+=1.0+0.25*(size-3)
+			powers[typ]+=1.0+0.25*(size-3)+0.15*int(g.get("enhanced",0))
 			matched[typ]+=size
 			valid_combos+=1
 	var effective_combo=valid_combos
@@ -317,6 +401,10 @@ func resolve(groups: Array) -> Dictionary:
 				effective_combo+=int(buff.amount)
 	var multiplier=1.0+0.2*maxi(0,effective_combo-1)
 	var damage=0
+	var hit_targets: Array[int]=[]
+	var newly_enraged=false
+	var multi=enemies.size()>1
+	var preferred_target=target_index
 	var attacks: Array[int]=[0,0,0,0,0]
 	var member_hits: Array[int]=[]
 	var leader_multipliers: Array[float]=[]
@@ -324,6 +412,8 @@ func resolve(groups: Array) -> Dictionary:
 		var card: Dictionary=team[member_index]
 		var typ: int=card.element
 		if typ>=0 and typ<5:
+			var target_exists=_next_live() if multi else true
+			hit_targets.append(target_index)
 			var bonus=attack_multiplier(card,matched,effective_combo)
 			leader_multipliers.append(bonus)
 			var active_bonus=1.0
@@ -338,13 +428,16 @@ func resolve(groups: Array) -> Dictionary:
 			for buff in buffs:
 				if buff.type=="extra_attack" and buff.source==member_index:
 					hit+=roundi(base_hit*float(buff.multiplier))*int(buff.hits)
-			if enemy.skill=="combo_guard" and effective_combo<4:
-				hit=roundi(hit*0.25)
+			hit=roundi(hit*_shield_multiplier(typ,effective_combo)) if target_exists else 0
+			if multi:
+				enemy_hp=maxi(0,enemy_hp-hit)
+				newly_enraged=_phase_check() or newly_enraged
 			attacks[typ]+=hit
 			damage+=hit
 			member_hits.append(hit)
 		else:
 			member_hits.append(0)
+			hit_targets.append(target_index)
 			leader_multipliers.append(1.0)
 	var recovery_bonus=1.0
 	for buff in buffs:
@@ -352,35 +445,56 @@ func resolve(groups: Array) -> Dictionary:
 			recovery_bonus*=float(buff.multiplier)
 	var heal=mini(max_hp-hp,roundi(recovery*powers[5]*multiplier*recovery_bonus))
 	hp+=heal
-	enemy_hp=maxi(0,enemy_hp-damage)
-	var received=0
-	var newly_enraged=false
+	if not multi:
+		enemy_hp=maxi(0,enemy_hp-damage)
+		newly_enraged=_phase_check()
+	_save_target()
+	var burn_received=mini(hp,maxi(0,burn_damage))
+	var received=burn_received
+	hp-=received
 	var enemy_heal=0
+	pending_skills.clear()
 	enemy_skill_pending=false
-	if enemy_hp==0:
+	var counter_targets: Array[int]=[]
+	var counter_hits: Array[Dictionary]=[]
+	if hp<=0:
+		outcome="lost"
+	elif not _next_live():
 		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
 	else:
-		if enemy.skill=="enrage" and not enraged and enemy_hp*2<=int(enemy.hp):
-			enraged=true
-			newly_enraged=true
-		cooldown-=1
-		if cooldown==0:
-			var strength=float(enemy.attack)*(1.5 if enraged else 1.0)
-			var guard_multiplier=1.0
-			for member in team:
-				for effect in member.passive.get("effects",[]):
-					if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):
-						guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
-			received=mini(hp,roundi(strength*(1.0-shield_fraction)*guard_multiplier))
-			hp-=received
-			cooldown=int(enemy.period)
-			if hp==0:
-				outcome="lost"
-			elif enemy.skill in ["corrupt","shift"]:
-				enemy_skill_pending=true
-			elif enemy.skill=="drain":
-				enemy_heal=mini(int(enemy.hp)-enemy_hp,roundi(float(enemy.hp)*0.08))
-				enemy_hp+=enemy_heal
+		for index in range(enemies.size()):
+			_use_target(index)
+			if enemy_hp<=0:
+				continue
+			cooldown-=1
+			if cooldown<=0:
+				counter_targets.append(index)
+				var strength=float(enemy.attack)*(1.5 if enraged else 1.0)
+				var guard_multiplier=1.0
+				for member in team:
+					for effect in member.passive.get("effects",[]):
+						if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+							guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
+				var hurt=mini(hp,roundi(strength*(1.0-shield_fraction)*guard_multiplier))
+				hp-=hurt
+				received+=hurt
+				counter_hits.append({"target":index,"damage":hurt})
+				cooldown=int(enemy.period)
+				if hp==0:
+					outcome="lost"
+				else:
+					if enemy.skill in ["corrupt","shift"] or enemy.get("hazard",0)>0:
+						pending_skills.append(enemy.duplicate(true))
+						enemy_skill_pending=true
+					if enemy.skill=="drain":
+						var restored=mini(int(enemy.hp)-enemy_hp,roundi(float(enemy.hp)*0.08))
+						enemy_hp+=restored
+						enemy_heal+=restored
+			_save_target()
+			if outcome=="lost":
+				break
+		_use_target(preferred_target)
+		_next_live()
 	for i in range(skill_cd.size()):
 		skill_cd[i]=maxi(0,skill_cd[i]-1)
 	shield_turns=maxi(0,shield_turns-1)
@@ -389,5 +503,5 @@ func resolve(groups: Array) -> Dictionary:
 	for buff in buffs:
 		buff.turns=int(buff.turns)-1
 	buffs=buffs.filter(func(buff): return int(buff.turns)>0)
-	last={"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal}
+	last={"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
 	return last
