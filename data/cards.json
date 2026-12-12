@@ -2542,13 +2542,18 @@
       },
       "active_skill": {
         "id": "JP01_A",
-        "name": "天日之耀",
+        "name": "曙光祝禱",
         "cooldown_turns": 7,
         "effects": [
           {
             "type": "create_orbs",
             "element": "light",
             "count": 6
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 5
           },
           {
             "type": "recovery_buff",
@@ -2568,19 +2573,30 @@
       },
       "leader_skill": {
         "id": "JP01_L",
-        "name": "日曜之庭",
+        "name": "日輪共鳴",
         "effects": [
           {
             "type": "attack_multiplier",
             "target": {
               "element": "light"
             },
-            "multiplier": 1.45
+            "multiplier": 1.5
           },
           {
             "type": "recovery_multiplier",
             "target": "team",
             "multiplier": 1.4
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "light": 3,
+                "heal": 3
+              }
+            },
+            "multiplier": 1.5
           }
         ]
       }
@@ -2612,26 +2628,31 @@
       },
       "active_skill": {
         "id": "JP02_A",
-        "name": "風暴斬",
+        "name": "海潮雙刃",
         "cooldown_turns": 7,
         "effects": [
           {
-            "type": "direct_damage",
-            "multiplier": 3.5,
-            "element": "water"
+            "type": "create_orbs",
+            "element": "water",
+            "count": 7
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "water",
+            "count": 7
           },
           {
             "type": "attack_buff",
             "target": {
               "element": "water"
             },
-            "multiplier": 1.45,
-            "turns": 1
-          },
-          {
-            "type": "enhance_orbs",
-            "element": "water",
-            "count": 5
+            "multiplier": 1.5,
+            "turns": 1,
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            }
           }
         ]
       },
@@ -2649,22 +2670,24 @@
       },
       "leader_skill": {
         "id": "JP02_L",
-        "name": "海原風刃",
+        "name": "雙潮之陣",
         "effects": [
           {
             "type": "attack_multiplier",
             "target": {
               "element": "water"
             },
-            "multiplier": 1.45
+            "multiplier": 1.5
           },
           {
             "type": "conditional_attack_multiplier",
             "target": "team",
             "condition": {
-              "min_distinct_attack_elements": 3
+              "min_groups": {
+                "water": 2
+              }
             },
-            "multiplier": 1.5
+            "multiplier": 1.65
           }
         ]
       }
@@ -2696,7 +2719,7 @@
       },
       "active_skill": {
         "id": "JP03_A",
-        "name": "月夜靜止",
+        "name": "月影流轉",
         "cooldown_turns": 7,
         "effects": [
           {
@@ -2705,12 +2728,13 @@
             "turns": 1
           },
           {
-            "type": "recharge_allies",
-            "amount": 1
+            "type": "extra_combo",
+            "amount": 2,
+            "turns": 1
           },
           {
-            "type": "cleanse_marks",
-            "count": 4
+            "type": "recharge_allies",
+            "amount": 1
           }
         ]
       },
@@ -2725,8 +2749,13 @@
       },
       "leader_skill": {
         "id": "JP03_L",
-        "name": "月相輪轉",
+        "name": "靜月試煉",
         "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.3
+          },
           {
             "type": "leader_time",
             "seconds": 2.0
@@ -2735,9 +2764,9 @@
             "type": "conditional_attack_multiplier",
             "target": "team",
             "condition": {
-              "min_combo": 6
+              "min_natural_combo": 6
             },
-            "multiplier": 1.55
+            "multiplier": 1.75
           }
         ]
       }
@@ -2769,13 +2798,17 @@
       },
       "active_skill": {
         "id": "JP04_A",
-        "name": "稻穗豐收",
+        "name": "豐收之息",
         "cooldown_turns": 6,
         "effects": [
           {
             "type": "create_orbs",
             "element": "heal",
             "count": 8
+          },
+          {
+            "type": "heal",
+            "fraction": 0.25
           },
           {
             "type": "recovery_buff",
@@ -2795,8 +2828,15 @@
       },
       "leader_skill": {
         "id": "JP04_L",
-        "name": "稻田祝祭",
+        "name": "五穀共生",
         "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.45
+          },
           {
             "type": "recovery_multiplier",
             "target": "team",
@@ -2807,6 +2847,7 @@
             "target": "team",
             "condition": {
               "min_matched_orbs": {
+                "wood": 3,
                 "heal": 6
               }
             },
@@ -2842,7 +2883,7 @@
       },
       "active_skill": {
         "id": "JP05_A",
-        "name": "炎神爆裂",
+        "name": "灼焰追擊",
         "cooldown_turns": 7,
         "effects": [
           {
@@ -2852,10 +2893,15 @@
             "count": 7
           },
           {
+            "type": "enhance_orbs",
+            "element": "fire",
+            "count": 8
+          },
+          {
             "type": "extra_attack",
             "hits": 1,
             "multiplier": 0.8,
-            "turns": 2
+            "turns": 1
           }
         ]
       },
@@ -2873,14 +2919,14 @@
       },
       "leader_skill": {
         "id": "JP05_L",
-        "name": "熾焰祭壇",
+        "name": "熾火淬鍊",
         "effects": [
           {
             "type": "attack_multiplier",
             "target": {
               "element": "fire"
             },
-            "multiplier": 1.6
+            "multiplier": 1.55
           },
           {
             "type": "conditional_attack_multiplier",
@@ -2888,9 +2934,11 @@
               "element": "fire"
             },
             "condition": {
-              "max_hp_fraction": 0.6
+              "min_enhanced": {
+                "fire": 3
+              }
             },
-            "multiplier": 1.45
+            "multiplier": 1.9
           }
         ]
       }

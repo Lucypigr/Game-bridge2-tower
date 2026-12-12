@@ -108,7 +108,18 @@ func set_leader(index: int) -> bool:
 	hp=max_hp
 	return true
 
-func _condition_met(condition: Dictionary, matched: Array[int], combos: int) -> bool:
+func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pattern: Dictionary={}) -> bool:
+	# Natural groups are measured from actual cleared orbs (including cascades),
+	# never from virtual extra-combo buffs.
+	if condition.has("min_natural_combo") and int(pattern.get("natural_combo",0))<int(condition.min_natural_combo):
+		return false
+	for key in ["min_groups","min_enhanced"]:
+		if condition.has(key):
+			var counts: Array=pattern.get(key,[])
+			for element in condition[key]:
+				var typ=ORBS.find(element)
+				if typ<0 or typ>=counts.size() or int(counts[typ])<int(condition[key][element]):
+					return false
 	if condition.has("enemy_elements") and not ELEMENTS[int(enemy.element)] in condition.enemy_elements:
 		return false
 	if condition.has("min_combo") and combos<int(condition.min_combo):
@@ -129,10 +140,10 @@ func _condition_met(condition: Dictionary, matched: Array[int], combos: int) -> 
 		return false
 	return true
 
-func attack_multiplier(member: Dictionary, matched: Array[int], combos: int) -> float:
+func attack_multiplier(member: Dictionary, matched: Array[int], combos: int, pattern: Dictionary={}) -> float:
 	var value=_stat_multiplier("attack_multiplier",member)
 	for effect in leader_effects():
-		if effect.type=="conditional_attack_multiplier" and _matches_target(effect,member) and _condition_met(effect.get("condition",{}),matched,combos):
+		if effect.type=="conditional_attack_multiplier" and _matches_target(effect,member) and _condition_met(effect.get("condition",{}),matched,combos,pattern):
 			value*=float(effect.multiplier)
 	return value
 
@@ -452,6 +463,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	encounter_started=true
 	var matched: Array[int]=[0,0,0,0,0,0]
 	var valid_combos=0
+	var group_counts: Array[int]=[0,0,0,0,0,0]
+	var enhanced_counts: Array[int]=[0,0,0,0,0,0]
 	var powers: Array[float]=[0.0,0.0,0.0,0.0,0.0,0.0]
 	for g in groups:
 		var typ: int=g.type
@@ -459,7 +472,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		if typ>=0 and typ<6 and size>=3:
 			powers[typ]+=1.0+0.25*(size-3)+0.15*int(g.get("enhanced",0))
 			matched[typ]+=size
+			group_counts[typ]+=1
+			enhanced_counts[typ]+=clampi(int(g.get("enhanced",0)),0,size)
 			valid_combos+=1
+	var pattern={"natural_combo":valid_combos,"min_groups":group_counts,"min_enhanced":enhanced_counts}
 	var effective_combo=valid_combos
 	if valid_combos>0:
 		for buff in buffs:
@@ -480,14 +496,14 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		if typ>=0 and typ<5:
 			var target_exists=_next_live() if multi else true
 			hit_targets.append(target_index)
-			var bonus=attack_multiplier(card,matched,effective_combo)
+			var bonus=attack_multiplier(card,matched,effective_combo,pattern)
 			leader_multipliers.append(bonus)
 			var active_bonus=1.0
 			for effect in card.passive.get("effects",[]):
-				if effect.type=="passive_attack" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+				if effect.type=="passive_attack" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 					active_bonus*=float(effect.multiplier)
 			for buff in buffs:
-				if buff.type=="attack_buff" and _matches_target(buff,card):
+				if buff.type=="attack_buff" and _matches_target(buff,card) and _condition_met(buff.get("condition",{}),matched,effective_combo,pattern):
 					active_bonus*=float(buff.multiplier)
 			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus*active_bonus*_vulnerability())
 			var base_hit=hit
@@ -538,11 +554,11 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				var strength=float(enemy.attack)*(1.5 if enraged else 1.0)
 				var guard_multiplier=1.0
 				for effect in leader_effects():
-					if effect.type=="leader_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+					if effect.type=="leader_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 						guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
 				for member in team:
 					for effect in member.passive.get("effects",[]):
-						if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo):
+						if effect.type=="passive_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 							guard_multiplier*=1.0-clampf(float(effect.fraction),0,0.9)
 				var hurt=mini(hp,roundi(strength*(1.0-shield_fraction)*guard_multiplier))
 				hp-=hurt

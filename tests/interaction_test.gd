@@ -105,7 +105,7 @@ func _run() -> void:
 		assert(not scene._detail_effect_lines(card.active_skill.effects,"").has("效果資訊尚未提供"))
 		assert(not card.leader_skill.effects.is_empty())
 		assert(not scene._detail_effect_lines(card.leader_skill.effects,"").has("效果資訊尚未提供"))
-		for line in scene._detail_effect_lines(card.leader_skill.effects,""):
+		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") else scene._detail_effect_lines(card.leader_skill.effects,""):
 			for ch in line:
 				assert(scene.UI_FONT.has_char(ch.unicode_at(0)))
 		assert(scene._detail_effect_lines(card.active_skill.effects,"").size()+scene._detail_effect_lines(card.leader_skill.effects,"").size()+scene._detail_effect_lines(card.get("passive_skill",{}).get("effects",[]),"無被動技能").size()<=10)
@@ -337,6 +337,30 @@ func _run() -> void:
 	assert(scene.battle.skill_cd[0]>0)
 	assert(scene.battle.buffs.any(func(buff): return buff.type=="guard_pierce"))
 	print("PASS: Egyptian leader and piercing skill in the real scene")
+	# Real board settlement measures two separate water groups, not merely six orbs.
+	if not "JP02" in scene.profile.owned:
+		scene.profile.owned.append("JP02")
+		scene.profile.growth["JP02"]=scene.Profile.default_growth()
+	assert(scene.profile.equip(0,"JP02"))
+	assert(scene.profile.leader_id=="JP02" or scene.profile.choose_leader("JP02"))
+	scene._reset_run()
+	scene.model.reset(42)
+	scene._press(Vector2(62,398),0)
+	scene._press(scene.SKILL_CAST.get_center(),0)
+	assert(scene.battle.buffs.any(func(buff): return buff.type=="attack_buff" and buff.has("condition")))
+	scene.model.cells.assign([0,0,0,1,2,3,1,2,3,4,5,1,2,3,4,0,0,0,3,4,5,1,2,3,4,5,1,2,3,4])
+	assert(scene.model.matches().size()==2)
+	var shrine_turn=scene.turns
+	scene._resolve()
+	var shrine_wait=0
+	while scene.resolving and shrine_wait<400:
+		await create_timer(0.05).timeout
+		shrine_wait+=1
+	assert(not scene.resolving and scene.turns==shrine_turn+1)
+	assert(is_equal_approx(scene.battle.last.leader_multipliers[0],1.5*1.65))
+	assert(scene.battle.buffs.is_empty())
+	print("PASS: Japanese shrine separate water groups and conditional active skill in the real scene")
+
 	scene.stop_asset_sounds()
 	scene.queue_free()
 	await process_frame
