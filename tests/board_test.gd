@@ -326,6 +326,40 @@ func _initialize() -> void:
 	assert(mark_battle.cast_skill(0,b).is_empty())
 	print("PASS: race targeting, conditional leader bonuses, role lock, abnormal marks and enhanced orbs")
 
+	# Greek oracle: bounded weighted refill and nonleader activation, no guarantee of matches.
+	var oracle=Battle.new()
+	oracle.setup(raw.cards,["MY02","MY04"])
+	var water_match=[{"type":0,"size":3}]
+	var fire_match=[{"type":1,"size":3}]
+	assert(oracle.skyfall_weights(1,fire_match).is_empty())
+	assert(is_equal_approx(oracle.skyfall_weights(1,water_match)[0],2.8))
+	assert(oracle.skyfall_weights(3,water_match).is_empty())
+	assert(oracle.set_leader(1))
+	assert(is_equal_approx(oracle.skyfall_weights(1,fire_match)[1],2.6))
+	assert(oracle.skyfall_weights(1,water_match).is_empty())
+	b.reset(44)
+	assert(not oracle.cast_skill(0,b).is_empty())
+	assert(is_equal_approx(oracle.skyfall_weights(1,fire_match)[0],2.0))
+	assert(is_equal_approx(oracle.skyfall_weights(1,fire_match)[1],2.6))
+	assert(oracle.skyfall_weights(4,water_match).is_empty())
+	oracle.resolve([])
+	assert(is_equal_approx(oracle.skyfall_weights(3,water_match)[0],2.0))
+	oracle.resolve([])
+	assert(oracle.skyfall_weights(3,water_match).is_empty())
+	oracle.setup(raw.cards,["MY02"])
+	b.reset(44)
+	assert(not oracle.cast_skill(0,b).is_empty())
+	assert(is_equal_approx(oracle.skyfall_weights(1,water_match)[0],4.0))
+	var weighted_board=Board.new()
+	weighted_board.reset(172)
+	var drops_water=0
+	for iteration in range(100):
+		weighted_board.cells.fill(-1)
+		weighted_board.refill([2.8,1.0,1.0,1.0,1.0,1.0])
+		drops_water+=weighted_board.cells.count(0)
+	assert(drops_water>900 and drops_water<1250)
+	print("PASS: Greek oracle cascade budgets, independent active buff, expiry, cap and weighted drops")
+
 
 	# Free summon offers all saves one new card; paid draws are uniform and unique.
 	var summoner=Profile.new()

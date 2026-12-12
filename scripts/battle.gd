@@ -270,6 +270,27 @@ func move_limit() -> float:
 			limit+=float(buff.seconds)
 	return limit
 
+# Greek oracle: only new drops are weighted; existing cells, hazards and
+# starting boards are untouched. A hard two/three-wave budget limits cascades.
+func skyfall_weights(wave: int, groups: Array) -> Array[float]:
+	var weights: Array[float]=[1.0,1.0,1.0,1.0,1.0,1.0]
+	var changed=false
+	for effect in leader_effects():
+		if effect.type!="leader_skyfall" or wave<1 or wave>int(effect.waves):
+			continue
+		var typ=ORBS.find(effect.element)
+		if typ>=0 and groups.any(func(g): return int(g.type)==typ and int(g.size)>=3):
+			weights[typ]=minf(4.0,weights[typ]*float(effect.weight))
+			changed=true
+	for buff in buffs:
+		if buff.type!="skyfall_buff" or wave<1 or wave>int(buff.waves):
+			continue
+		var typ=ORBS.find(buff.element)
+		if typ>=0:
+			weights[typ]=minf(4.0,weights[typ]*float(buff.weight))
+			changed=true
+	return weights if changed else []
+
 func _vulnerability() -> float:
 	var value=1.0
 	for buff in buffs:
@@ -326,7 +347,7 @@ func skill_reason(index: int, board) -> String:
 					useful=true
 				else:
 					reason="無可強化符石"
-			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
+			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff":
 				useful=true
 			_:
 				return "尚未開放"
@@ -389,7 +410,7 @@ func cast_skill(index: int, board) -> Dictionary:
 				for i in range(skill_cd.size()):
 					if i!=index:
 						skill_cd[i]=maxi(0,skill_cd[i]-int(effect.amount))
-			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction":
+			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff":
 				var buff: Dictionary=effect.duplicate(true)
 				buff.source=index
 				buffs.append(buff)

@@ -886,14 +886,16 @@
             "element": "light"
           },
           {
-            "type": "create_orbs",
+            "type": "enhance_orbs",
             "element": "light",
             "count": 5
           },
           {
-            "type": "enhance_orbs",
+            "type": "skyfall_buff",
             "element": "light",
-            "count": 5
+            "weight": 2.0,
+            "turns": 2,
+            "waves": 3
           }
         ]
       },
@@ -918,7 +920,7 @@
             "target": {
               "race": "god"
             },
-            "multiplier": 1.45
+            "multiplier": 1.55
           },
           {
             "type": "conditional_attack_multiplier",
@@ -926,7 +928,13 @@
             "condition": {
               "min_combo": 5
             },
-            "multiplier": 1.4
+            "multiplier": 1.35
+          },
+          {
+            "type": "leader_skyfall",
+            "element": "light",
+            "weight": 2.5,
+            "waves": 2
           }
         ]
       }
@@ -973,6 +981,13 @@
             },
             "multiplier": 1.5,
             "turns": 1
+          },
+          {
+            "type": "skyfall_buff",
+            "element": "water",
+            "weight": 2.0,
+            "turns": 2,
+            "waves": 3
           }
         ]
       },
@@ -999,7 +1014,7 @@
             "target": {
               "element": "water"
             },
-            "multiplier": 1.65
+            "multiplier": 1.75
           },
           {
             "type": "conditional_attack_multiplier",
@@ -1011,7 +1026,13 @@
                 "water": 7
               }
             },
-            "multiplier": 1.35
+            "multiplier": 1.3
+          },
+          {
+            "type": "leader_skyfall",
+            "element": "water",
+            "weight": 2.8,
+            "waves": 2
           }
         ]
       }
@@ -1052,13 +1073,15 @@
             "turns": 2
           },
           {
-            "type": "create_orbs",
-            "element": "wood",
-            "count": 5
-          },
-          {
             "type": "cleanse_marks",
             "count": 3
+          },
+          {
+            "type": "skyfall_buff",
+            "element": "wood",
+            "weight": 2.0,
+            "turns": 2,
+            "waves": 3
           }
         ]
       },
@@ -1091,6 +1114,19 @@
             "condition": {
               "min_combo": 4
             }
+          },
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.35
+          },
+          {
+            "type": "leader_skyfall",
+            "element": "wood",
+            "weight": 2.2,
+            "waves": 2
           }
         ]
       }
@@ -1136,6 +1172,13 @@
             "from": "dark",
             "to": "fire",
             "count": 7
+          },
+          {
+            "type": "skyfall_buff",
+            "element": "fire",
+            "weight": 2.0,
+            "turns": 2,
+            "waves": 3
           }
         ]
       },
@@ -1160,7 +1203,7 @@
             "target": {
               "element": "fire"
             },
-            "multiplier": 1.55
+            "multiplier": 1.65
           },
           {
             "type": "conditional_attack_multiplier",
@@ -1172,7 +1215,13 @@
                 "fire": 6
               }
             },
-            "multiplier": 1.5
+            "multiplier": 1.45
+          },
+          {
+            "type": "leader_skyfall",
+            "element": "fire",
+            "weight": 2.6,
+            "waves": 2
           }
         ]
       }
@@ -1216,6 +1265,13 @@
             "type": "create_orbs",
             "element": "dark",
             "count": 6
+          },
+          {
+            "type": "skyfall_buff",
+            "element": "dark",
+            "weight": 2.0,
+            "turns": 2,
+            "waves": 3
           }
         ]
       },
@@ -1240,7 +1296,7 @@
             "target": {
               "element": "dark"
             },
-            "multiplier": 1.45
+            "multiplier": 1.65
           },
           {
             "type": "conditional_attack_multiplier",
@@ -1248,7 +1304,13 @@
             "condition": {
               "max_hp_fraction": 0.5
             },
-            "multiplier": 1.65
+            "multiplier": 1.55
+          },
+          {
+            "type": "leader_skyfall",
+            "element": "dark",
+            "weight": 2.4,
+            "waves": 2
           }
         ]
       }

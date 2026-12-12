@@ -113,7 +113,22 @@ func clear_groups(groups: Array) -> void:
 
 # Destination -> original row, including virtual rows above the board.
 # The mapping is presentation data; cells still settle atomically.
-func refill() -> Dictionary:
+func _spawn_type(weights: Array) -> int:
+	if weights.size()!=TYPES:
+		return rng.randi_range(0,TYPES-1)
+	var total=0.0
+	for weight in weights:
+		total+=maxf(0.0,float(weight))
+	if total<=0.0:
+		return rng.randi_range(0,TYPES-1)
+	var roll=rng.randf()*total
+	for i in range(TYPES):
+		roll-=maxf(0.0,float(weights[i]))
+		if roll<0.0:
+			return i
+	return TYPES-1
+
+func refill(weights: Array=[]) -> Dictionary:
 	var origins = {}
 	for x in range(W):
 		var write = H-1
@@ -126,7 +141,7 @@ func refill() -> Dictionary:
 				write-=1
 		var spawn_row = -1
 		while write>=0:
-			cells[write*W+x]=rng.randi_range(0,TYPES-1)
+			cells[write*W+x]=_spawn_type(weights)
 			marks[write*W+x]=Mark.NORMAL
 			origins[write*W+x]=spawn_row
 			spawn_row-=1

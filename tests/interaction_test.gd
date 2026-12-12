@@ -295,6 +295,29 @@ func _run() -> void:
 	print("PASS: resolved combat, victory input lock, encounter reset")
 	print("PASS: forced match, moving fall coordinates, input lock, stable board")
 	print("PASS: card data load, rapid drag across five swaps, release, settlement, tap")
+	# Real scene path: select an owned Greek card, cast skyfall and resolve a seeded board.
+	scene._reset_run()
+	if not "MY02" in scene.profile.owned:
+		scene.profile.owned.append("MY02")
+		scene.profile.growth["MY02"]=scene.Profile.default_growth()
+	assert(scene.profile.equip(0,"MY02"))
+	assert(scene.profile.leader_id=="MY02" or scene.profile.choose_leader("MY02"))
+	scene._reset_run()
+	scene.model.reset(42)
+	scene._press(Vector2(62,398),0)
+	scene._press(scene.SKILL_CAST.get_center(),0)
+	assert(scene.battle.buffs.any(func(buff): return buff.type=="skyfall_buff"))
+	scene.model.cells.assign([0,0,0,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
+	var greek_before=scene.turns
+	scene._resolve()
+	var greek_wait=0
+	while scene.resolving and greek_wait<400:
+		await create_timer(0.05).timeout
+		greek_wait+=1
+	assert(not scene.resolving and scene.turns==greek_before+1)
+	assert(scene.model.cells.size()==30 and scene.model.matches().is_empty())
+	assert(scene.battle.buffs.any(func(buff): return buff.type=="skyfall_buff" and buff.turns==1))
+	print("PASS: Greek leader and skyfall cast in the real scene")
 	scene.stop_asset_sounds()
 	scene.queue_free()
 	await process_frame
