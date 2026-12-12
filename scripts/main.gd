@@ -933,6 +933,9 @@ func _condition_label(condition: Dictionary) -> String:
 		for enemy_element in condition.enemy_elements:
 			enemy_names.append(ELEMENT_NAMES[Battle.ELEMENTS.find(enemy_element)])
 		parts.append("敵人為"+"／".join(enemy_names)+"屬")
+	if condition.has("min_team_elements"):
+		for element in condition.min_team_elements:
+			parts.append("隊伍至少 %d 名%s屬角色" % [int(condition.min_team_elements[element]),ELEMENT_NAMES[Battle.ELEMENTS.find(element)]])
 	if condition.has("min_match_streak"):
 		for element in condition.min_match_streak:
 			parts.append("連續 %d 回合消除%s符石" % [int(condition.min_match_streak[element]),ELEMENT_NAMES[Battle.ORBS.find(element)]])
@@ -965,6 +968,7 @@ func _skill_description(effect: Dictionary) -> String:
 			return (condition+"，" if not condition.is_empty() else "")+_target_label(effect.get("target","team"))+stat+" ×"+str(effect.multiplier)
 		"leader_skyfall": return "消除%s珠後，前%d次落珠：%s珠權重 ×%s" % [ELEMENT_NAMES[Battle.ORBS.find(effect.element)],int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"skyfall_buff": return "%d回合前%d次落珠：%s珠權重 ×%s" % [int(effect.turns),int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
+		"leader_rune_power": return "每顆強化%s珠額外增加 %d%% 基礎攻擊力" % [ELEMENT_NAMES[Battle.ELEMENTS.find(effect.element)],roundi(float(effect.bonus)*100)]
 		"leader_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"leader_guard":
 			var condition=_condition_label(effect.get("condition",{}))

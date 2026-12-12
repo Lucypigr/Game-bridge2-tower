@@ -122,6 +122,12 @@ func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pat
 				var typ=ORBS.find(element)
 				if typ<0 or typ>=counts.size() or int(counts[typ])<int(condition[key][element]):
 					return false
+	if condition.has("min_team_elements"):
+		for element in condition.min_team_elements:
+			var typ=ELEMENTS.find(element)
+			var count=team.filter(func(member): return member.element==typ).size()
+			if typ<0 or count<int(condition.min_team_elements[element]):
+				return false
 	if condition.has("min_match_streak"):
 		for element in condition.min_match_streak:
 			var typ=ORBS.find(element)
@@ -153,6 +159,14 @@ func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pat
 	if condition.has("max_hp_fraction") and float(hp)/maxi(1,max_hp)>float(condition.max_hp_fraction):
 		return false
 	return true
+
+# Norse rune blessing adds power only for truly cleared enhanced orbs.
+func _rune_power_bonus(typ: int) -> float:
+	var bonus=0.0
+	for effect in leader_effects():
+		if effect.type=="leader_rune_power" and ELEMENTS.find(effect.element)==typ:
+			bonus=maxf(bonus,clampf(float(effect.bonus),0.0,0.3))
+	return bonus
 
 func leader_streak_progress() -> Dictionary:
 	for effect in leader_effects():
@@ -494,10 +508,11 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		var typ: int=g.type
 		var size: int=g.size
 		if typ>=0 and typ<6 and size>=3:
-			powers[typ]+=1.0+0.25*(size-3)+0.15*int(g.get("enhanced",0))
+			var enhanced=clampi(int(g.get("enhanced",0)),0,size)
+			powers[typ]+=1.0+0.25*(size-3)+(0.15+_rune_power_bonus(typ))*enhanced
 			matched[typ]+=size
 			group_counts[typ]+=1
-			enhanced_counts[typ]+=clampi(int(g.get("enhanced",0)),0,size)
+			enhanced_counts[typ]+=enhanced
 			valid_combos+=1
 	# Count only actual clears once per completed turn, not each cascade or cast.
 	for typ in range(6):
