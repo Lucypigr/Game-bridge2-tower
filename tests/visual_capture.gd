@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss"]:
+	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
 	if OS.get_environment("RELIC_VIEW")=="summon":
@@ -40,6 +40,25 @@ func _run() -> void:
 		scene.battle.outcome="floor_clear"
 		scene.battle.advance_floor()
 		scene._sync_display()
+	if OS.get_environment("RELIC_VIEW") in ["advanced","phase"]:
+		scene._press(scene.HOME_TRIALS.get_center(),0)
+		scene._press(scene._trial_region_rect(1).get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="phase":
+			scene.profile.award_stage(1,0)
+			scene.profile.award_stage(1,1)
+			scene._press(scene._trial_difficulty_rect(2).get_center(),0)
+		scene._press(scene.TRIAL_START.get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="phase":
+			for i in range(2):
+				scene.battle.outcome="floor_clear"
+				scene.battle.advance_floor()
+			scene.battle.enemy_hp=int(scene.battle.enemy.hp)/2
+			scene.battle._phase_check()
+			scene._sync_display()
+		else:
+			scene._press(scene._enemy_area(1).get_center(),0)
+			scene.model.set_mark(7,scene.Board.Mark.FROZEN)
+			scene.model.set_mark(13,scene.Board.Mark.LOCKED)
 	for i in range(3):
 		await process_frame
 	await RenderingServer.frame_post_draw

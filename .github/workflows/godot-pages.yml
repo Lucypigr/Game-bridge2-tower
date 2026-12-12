@@ -44,6 +44,7 @@ jobs:
           godot --headless --editor --import --quit
           godot --headless --script res://tests/board_test.gd
           godot --headless --script res://tests/interaction_test.gd
+          timeout 60s godot --headless --script res://tests/advanced_test.gd
       - name: Render actual game screenshot
         shell: bash
         run: |
@@ -79,6 +80,12 @@ jobs:
           export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-trial_boss.png"
           xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
           test -s "$RELIC_SCREENSHOT_PATH"
+          for view in advanced phase; do
+            export RELIC_VIEW="$view"
+            export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-$view.png"
+            xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
+            test -s "$RELIC_SCREENSHOT_PATH"
+          done
       - name: Export Web
         run: |
           release_id="${GITHUB_SHA:0:12}"
@@ -105,6 +112,8 @@ jobs:
           cp "$RUNNER_TEMP/relic-summon.png" "$release_dir/summon-preview.png"
           cp "$RUNNER_TEMP/relic-trial.png" "$release_dir/trial-preview.png"
           cp "$RUNNER_TEMP/relic-trial_boss.png" "$release_dir/trial-boss-preview.png"
+          cp "$RUNNER_TEMP/relic-advanced.png" "$release_dir/advanced-preview.png"
+          cp "$RUNNER_TEMP/relic-phase.png" "$release_dir/phase-preview.png"
           cp "$RUNNER_TEMP/relic-battle.png" build/web/preview.png
           app_version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
           printf '{"commit":"%s","path":"releases/%s/","version":"%s"}\n' "$GITHUB_SHA" "$release_id" "$app_version" > build/web/version.json

@@ -13,6 +13,9 @@ var gold=0
 var clears=0
 var free_summon_used=false
 var stage_clears: Dictionary={}
+var skill_levels: Dictionary={}
+const SKILL_MAX=5
+const SKILL_COST=80
 const SUMMON_COST=100
 const BLACK_SUMMON_COST=500
 const SUMMON_POOLS=["全部","中國","日本","魔族","龍族","黑金"]
@@ -35,6 +38,7 @@ func setup(cards: Array) -> void:
 	clears=0
 	free_summon_used=false
 	stage_clears.clear()
+	skill_levels.clear()
 	summon_rng.randomize()
 	growth.clear()
 	for id in owned:
@@ -121,8 +125,31 @@ func evolve(id: String) -> bool:
 	growth[id].evolved=true
 	return true
 
+static func skill_cooldown(base: int,level: int) -> int:
+	return maxi(1,base-mini(maxi(0,base-1),level-1))
+
+func skill_level(id: String) -> int:
+	return int(skill_levels.get(id,1))
+
+func skill_upgrade_reason(id: String) -> String:
+	if not id in owned:
+		return "尚未取得"
+	var base=int(catalog[id].active_skill.cooldown_turns)
+	if skill_level(id)>=mini(SKILL_MAX,base):
+		return "技能已滿級"
+	if gold<SKILL_COST:
+		return "金幣不足"
+	return ""
+
+func upgrade_skill(id: String) -> bool:
+	if not skill_upgrade_reason(id).is_empty():
+		return false
+	gold-=SKILL_COST
+	skill_levels[id]=skill_level(id)+1
+	return true
+
 func snapshot() -> Dictionary:
-	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"stage_clears":stage_clears.duplicate(true)}
+	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2):
@@ -190,6 +217,16 @@ func restore(raw) -> bool:
 				return false
 			state={"level":int(level),"xp":int(xp),"evolved":evolved}
 		new_growth[id]=state
+	var saved_skills=raw.get("skill_levels",{})
+	if not saved_skills is Dictionary:
+		return false
+	var new_skills={}
+	for id in saved_skills:
+		var level=saved_skills[id]
+		if not id in new_owned or not (level is int or level is float) or int(level)!=level or level<1 or level>mini(SKILL_MAX,int(catalog[id].active_skill.cooldown_turns)):
+			return false
+		new_skills[id]=int(level)
+	skill_levels=new_skills
 	owned.assign(new_owned)
 	growth=new_growth
 	team_ids.assign(new_team)
