@@ -44,6 +44,14 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 				var stats: Dictionary=CardProfile.card_stats(card,growth.get(id,{}))
 				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"name":str(card.name),"skill":card.get("active_skill",{}),"leader":card.get("leader_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
 				break
+	# Gentle scaling only after enhancement; level-one and custom tests keep the original curve.
+	var level_total=0
+	for member in team:
+		level_total+=maxi(0,int(member.level)-1)
+	var levels=float(level_total)/maxi(1,team.size())
+	for encounter in encounters:
+		encounter.hp=roundi(int(encounter.hp)*minf(2.5,1.0+levels*0.025))
+		encounter.attack=roundi(int(encounter.attack)*minf(1.8,1.0+levels*0.012))
 	reset()
 
 func leader_effects() -> Array:

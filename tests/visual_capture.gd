@@ -12,6 +12,12 @@ func _run() -> void:
 		if OS.get_environment("RELIC_VIEW")=="growth":
 			scene.profile.gold=100
 			scene._press(scene.INVENTORY_GROWTH.get_center(),0)
+	if OS.get_environment("RELIC_VIEW")=="boss":
+		scene.battle.outcome="floor_clear"
+		scene.battle.advance_floor()
+		scene.battle.outcome="floor_clear"
+		scene.battle.advance_floor()
+		scene._sync_display()
 	for i in range(3):
 		await process_frame
 	await RenderingServer.frame_post_draw

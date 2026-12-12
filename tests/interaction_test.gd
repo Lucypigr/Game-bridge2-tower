@@ -15,11 +15,16 @@ func _run() -> void:
 	scene._press(scene.SOUND_RECT.get_center(),0)
 	assert(scene.sound_enabled)
 	assert(scene.battle.team.size()==6)
-	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==6)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==15)
 	for tex in scene.GEM_ART:
 		assert(tex.get_width()>64)
-	for card in scene.battle.team:
+	for card in scene.catalog_cards:
 		assert(scene.HERO_ART.has(card.id))
+		assert(scene.HERO_ART[card.id].get_width()>=300)
+	assert(scene.ENEMY_ARTS.size()==3 and scene.ENEMY_ARTS[0]!=scene.ENEMY_ARTS[1])
+	assert(scene.music_player.stream is AudioStreamOggVorbis and scene.music_player.stream.loop)
+	for stream in scene.default_sounds.values():
+		assert(stream is AudioStreamWAV and stream.data.size()>100)
 	assert(scene.ARENA_ART.get_width()>500)
 	assert(scene.UI_FONT.has_char(0x661f))
 	assert(scene.battle.leader_index==0)
@@ -187,4 +192,7 @@ func _run() -> void:
 	print("PASS: resolved combat, victory input lock, encounter reset")
 	print("PASS: forced match, moving fall coordinates, input lock, stable board")
 	print("PASS: card data load, rapid drag across five swaps, release, settlement, tap")
+	scene.stop_asset_sounds()
+	scene.queue_free()
+	await process_frame
 	quit()
