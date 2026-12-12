@@ -11,6 +11,11 @@ func _run() -> void:
 	scene.model.reset(42)
 	if OS.get_environment("RELIC_VIEW") in ["inventory","growth"]:
 		scene._press(scene.INVENTORY_RECT.get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="inventory":
+			# Representative collection preview: two mythology unlocks, selected first card.
+			for i in range(4):
+				scene.profile.award_clear()
+			scene._press(scene.INVENTORY_NEXT.get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="growth":
 			scene.profile.gold=100
 			scene._press(scene.INVENTORY_GROWTH.get_center(),0)

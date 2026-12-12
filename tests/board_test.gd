@@ -181,15 +181,15 @@ func _initialize() -> void:
 	var reload=Profile.new()
 	reload.setup(raw.cards)
 	assert(reload.load_progress(save_path) and reload.snapshot()==profile.snapshot())
-	profile.award_clear()
+	assert(profile.award_clear()=="MY01")
 	assert(profile.save_progress(save_path) and reload.load_progress(save_path) and reload.clears==2)
 	var invalid=reload.snapshot()
 	invalid.team[0]="unknown"
 	assert(not reload.restore(invalid) and reload.clears==2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	for i in range(7):
+	for i in range(raw.cards.size()-8):
 		profile.award_clear()
-	assert(profile.owned.size()==15 and profile.award_clear()=="" and profile.gold==1000)
+	assert(profile.owned.size()==raw.cards.size() and profile.award_clear()=="" and profile.gold==2500)
 	# Version-one saves retain ownership, formation and gold; new progress defaults to level one.
 	var legacy=profile.snapshot()
 	legacy.version=1
@@ -245,6 +245,39 @@ func _initialize() -> void:
 	b.cells.fill(3)
 	assert(mixed.cast_skill(2,b).changed.size()==5 and mixed.skill_cd[2]==6)
 	print("PASS: collection, slots, leader identity, rewards, persistence and all active skill families")
+	# Mythology cards: all 15 cast a real skill, spend cooldown, and preserve board dimensions.
+	var myth=Battle.new()
+	myth.leader_enabled=false
+	for card in raw.cards.slice(15):
+		myth.setup(raw.cards,[card.id])
+		myth.hp=myth.max_hp/2
+		b.cells.assign([0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5])
+		assert(myth.skill_reason(0,b)=="")
+		var cast=myth.cast_skill(0,b)
+		assert(not cast.is_empty() and myth.skill_cd[0]==int(card.active_skill.cooldown_turns))
+		assert(myth.cast_skill(0,b).is_empty() and b.cells.size()==30)
+		assert(myth.leader_effects().is_empty())
+	myth.setup(raw.cards,["MY01"])
+	var five=myth.resolve([{"type":3,"size":3},{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3},{"type":4,"size":3}])
+	assert(five.member_hits[0]==roundi(170*1.8*1.35))
+	myth.reset()
+	assert(myth.resolve([{"type":3,"size":3}]).member_hits[0]==170)
+	myth.setup(raw.cards,["MY07"])
+	assert(myth.recovery==117)
+	myth.setup(raw.cards,["MY11","MY13"])
+	assert(is_equal_approx(myth.move_limit(),6.75))
+	myth.setup(raw.cards,["MY03","MY15","W001","F001","L001","D001"])
+	myth.hp=myth.max_hp/2
+	myth.cooldown=1
+	assert(myth.resolve([]).received==roundi(260*0.88*0.85))
+	myth.reset()
+	myth.cooldown=1
+	assert(myth.resolve([]).received==260)
+	myth.setup(raw.cards,["MY02"])
+	b.cells.fill(1)
+	assert(myth.cast_skill(0,b).changed.size()==8 and b.cells.count(0)==8)
+	print("PASS: 15 mythology actives, four passive families, cooldown, generated orbs and leader opt-out")
+
 	var assets=Assets.new()
 	var img=Image.create(12,16,false,Image.FORMAT_RGBA8)
 	img.fill(Color.RED)

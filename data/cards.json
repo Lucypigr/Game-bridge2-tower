@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "content_type": "original_rpg_starter_card_database",
+  "content_type": "original_rpg_card_database",
   "language": "zh-TW",
   "balance_status": "initial_release_automated_tests_only",
   "asset_settings": {
@@ -27,7 +27,8 @@
     "human",
     "beast",
     "spirit",
-    "construct"
+    "construct",
+    "god"
   ],
   "rules": {
     "stat_growth": "linear_round_down",
@@ -35,7 +36,8 @@
     "effect_turns_include_current_player_turn": true,
     "convert_orbs_selection": "random_unique_matching_cells_up_to_count",
     "leader_effects": "apply_if_equipped_as_leader",
-    "conditional_values_evaluate": "during_turn_damage_resolution"
+    "conditional_values_evaluate": "during_turn_damage_resolution",
+    "passive_effects": "active for any equipped card without leader requirements"
   },
   "cards": [
     {
@@ -842,6 +844,827 @@
               "element": "dark"
             },
             "multiplier": 1.15
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY01",
+      "name": "宙斯",
+      "series": "希臘",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 295,
+          "attack": 170,
+          "recovery": 40
+        },
+        "max_level": {
+          "hp": 2360,
+          "attack": 1530,
+          "recovery": 240
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY01.jpg",
+        "icon": "res://assets/visual/MY01.jpg",
+        "custom_asset_key": "MY01"
+      },
+      "active_skill": {
+        "id": "MY01_A",
+        "name": "天雷裁決",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "multiplier": 3.5,
+            "element": "light"
+          },
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "雷霆共鳴",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY02",
+      "name": "波賽頓",
+      "series": "希臘",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 340,
+          "attack": 145,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 2720,
+          "attack": 1305,
+          "recovery": 288
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY02.jpg",
+        "icon": "res://assets/visual/MY02.jpg",
+        "custom_asset_key": "MY02"
+      },
+      "active_skill": {
+        "id": "MY02_A",
+        "name": "潮汐王權",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 8
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.5,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "海潮之力",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.25,
+            "condition": {
+              "min_matched_orbs": {
+                "water": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY03",
+      "name": "雅典娜",
+      "series": "希臘",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 355,
+          "attack": 135,
+          "recovery": 65
+        },
+        "max_level": {
+          "hp": 2840,
+          "attack": 1215,
+          "recovery": 390
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY03.jpg",
+        "icon": "res://assets/visual/MY03.jpg",
+        "custom_asset_key": "MY03"
+      },
+      "active_skill": {
+        "id": "MY03_A",
+        "name": "智慧之盾",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "damage_reduction",
+            "fraction": 0.5,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "wood",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "勇氣護佑",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.12,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY04",
+      "name": "阿波羅",
+      "series": "希臘",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 290,
+          "attack": 175,
+          "recovery": 42
+        },
+        "max_level": {
+          "hp": 2320,
+          "attack": 1575,
+          "recovery": 252
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY04.jpg",
+        "icon": "res://assets/visual/MY04.jpg",
+        "custom_asset_key": "MY04"
+      },
+      "active_skill": {
+        "id": "MY04_A",
+        "name": "赤日神弓",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "extra_attack",
+            "hits": 2,
+            "multiplier": 0.5,
+            "turns": 1
+          },
+          {
+            "type": "convert_orbs",
+            "from": "dark",
+            "to": "fire",
+            "count": 7
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "神射",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_combo": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY05",
+      "name": "黑帝斯",
+      "series": "希臘",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 320,
+          "attack": 165,
+          "recovery": 40
+        },
+        "max_level": {
+          "hp": 2560,
+          "attack": 1485,
+          "recovery": 240
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY05.jpg",
+        "icon": "res://assets/visual/MY05.jpg",
+        "custom_asset_key": "MY05"
+      },
+      "active_skill": {
+        "id": "MY05_A",
+        "name": "冥界誓約",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.35,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "dark",
+            "count": 6
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "冥府逆勢",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.45,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY06",
+      "name": "拉",
+      "series": "埃及",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 300,
+          "attack": 178,
+          "recovery": 45
+        },
+        "max_level": {
+          "hp": 2400,
+          "attack": 1602,
+          "recovery": 270
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY06.jpg",
+        "icon": "res://assets/visual/MY06.jpg",
+        "custom_asset_key": "MY06"
+      },
+      "active_skill": {
+        "id": "MY06_A",
+        "name": "烈陽昇天",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 7
+          },
+          {
+            "type": "extra_combo",
+            "amount": 2,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "太陽祝禱",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_matched_orbs": {
+                "light": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY07",
+      "name": "伊西斯",
+      "series": "埃及",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 285,
+          "attack": 130,
+          "recovery": 90
+        },
+        "max_level": {
+          "hp": 2280,
+          "attack": 1170,
+          "recovery": 540
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY07.jpg",
+        "icon": "res://assets/visual/MY07.jpg",
+        "custom_asset_key": "MY07"
+      },
+      "active_skill": {
+        "id": "MY07_A",
+        "name": "尼羅奇蹟",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.35
+          },
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 6
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "生命之泉",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY08",
+      "name": "阿努比斯",
+      "series": "埃及",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 340,
+          "attack": 160,
+          "recovery": 46
+        },
+        "max_level": {
+          "hp": 2720,
+          "attack": 1440,
+          "recovery": 276
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY08.jpg",
+        "icon": "res://assets/visual/MY08.jpg",
+        "custom_asset_key": "MY08"
+      },
+      "active_skill": {
+        "id": "MY08_A",
+        "name": "亡魂審判",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "turns": 1
+          },
+          {
+            "type": "direct_damage",
+            "multiplier": 3,
+            "element": "dark"
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "冥途行者",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.25,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY09",
+      "name": "賽特",
+      "series": "埃及",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 365,
+          "attack": 160,
+          "recovery": 32
+        },
+        "max_level": {
+          "hp": 2920,
+          "attack": 1440,
+          "recovery": 192
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY09.jpg",
+        "icon": "res://assets/visual/MY09.jpg",
+        "custom_asset_key": "MY09"
+      },
+      "active_skill": {
+        "id": "MY09_A",
+        "name": "沙暴之怒",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 6
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.65,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "荒漠狂戰",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.4,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY10",
+      "name": "歐西里斯",
+      "series": "埃及",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 330,
+          "attack": 135,
+          "recovery": 80
+        },
+        "max_level": {
+          "hp": 2640,
+          "attack": 1215,
+          "recovery": 480
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY10.jpg",
+        "icon": "res://assets/visual/MY10.jpg",
+        "custom_asset_key": "MY10"
+      },
+      "active_skill": {
+        "id": "MY10_A",
+        "name": "重生之樹",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.4
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.35,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "復甦之息",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.35
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY11",
+      "name": "奧丁",
+      "series": "北歐",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 365,
+          "attack": 160,
+          "recovery": 45
+        },
+        "max_level": {
+          "hp": 2920,
+          "attack": 1440,
+          "recovery": 270
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY11.jpg",
+        "icon": "res://assets/visual/MY11.jpg",
+        "custom_asset_key": "MY11"
+      },
+      "active_skill": {
+        "id": "MY11_A",
+        "name": "符文預言",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "extend_move_time",
+            "seconds": 3,
+            "turns": 1
+          },
+          {
+            "type": "extra_combo",
+            "amount": 2,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "睿智之眼",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 0.75
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY12",
+      "name": "索爾",
+      "series": "北歐",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 340,
+          "attack": 188,
+          "recovery": 30
+        },
+        "max_level": {
+          "hp": 2720,
+          "attack": 1692,
+          "recovery": 180
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY12.jpg",
+        "icon": "res://assets/visual/MY12.jpg",
+        "custom_asset_key": "MY12"
+      },
+      "active_skill": {
+        "id": "MY12_A",
+        "name": "雷錘震擊",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "multiplier": 4,
+            "element": "light"
+          },
+          {
+            "type": "convert_orbs",
+            "from": "wood",
+            "to": "light",
+            "count": 6
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "風暴之錘",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY13",
+      "name": "洛基",
+      "series": "北歐",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 280,
+          "attack": 172,
+          "recovery": 55
+        },
+        "max_level": {
+          "hp": 2240,
+          "attack": 1548,
+          "recovery": 330
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY13.jpg",
+        "icon": "res://assets/visual/MY13.jpg",
+        "custom_asset_key": "MY13"
+      },
+      "active_skill": {
+        "id": "MY13_A",
+        "name": "詭計變幻",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "water",
+            "to": "fire",
+            "count": 6
+          },
+          {
+            "type": "convert_orbs",
+            "from": "wood",
+            "to": "heal",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "幻術",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY14",
+      "name": "芙蕾雅",
+      "series": "北歐",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 300,
+          "attack": 138,
+          "recovery": 86
+        },
+        "max_level": {
+          "hp": 2400,
+          "attack": 1242,
+          "recovery": 516
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY14.jpg",
+        "icon": "res://assets/visual/MY14.jpg",
+        "custom_asset_key": "MY14"
+      },
+      "active_skill": {
+        "id": "MY14_A",
+        "name": "花舞祝福",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "wood",
+            "count": 6
+          },
+          {
+            "type": "heal",
+            "fraction": 0.25
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "豐饒之心",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "id": "MY15",
+      "name": "尼約德",
+      "series": "北歐",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 370,
+          "attack": 142,
+          "recovery": 55
+        },
+        "max_level": {
+          "hp": 2960,
+          "attack": 1278,
+          "recovery": 330
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MY15.jpg",
+        "icon": "res://assets/visual/MY15.jpg",
+        "custom_asset_key": "MY15"
+      },
+      "active_skill": {
+        "id": "MY15_A",
+        "name": "海風庇護",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "damage_reduction",
+            "fraction": 0.45,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 6
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "風浪護航",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.15,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
           }
         ]
       }
