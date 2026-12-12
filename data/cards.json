@@ -1346,13 +1346,22 @@
         "cooldown_turns": 7,
         "effects": [
           {
-            "type": "create_orbs",
+            "type": "direct_damage",
             "element": "light",
-            "count": 7
+            "multiplier": 4.4,
+            "pierce_fraction": 0.6
           },
           {
-            "type": "extra_combo",
-            "amount": 2,
+            "type": "create_orbs",
+            "element": "light",
+            "count": 6
+          },
+          {
+            "type": "guard_pierce",
+            "target": {
+              "element": "light"
+            },
+            "fraction": 0.5,
             "turns": 1
           }
         ]
@@ -1373,22 +1382,26 @@
       },
       "leader_skill": {
         "id": "MY06_L",
-        "name": "日輪升起",
+        "name": "烈日裁判",
         "effects": [
           {
             "type": "attack_multiplier",
             "target": {
               "element": "light"
             },
-            "multiplier": 1.5
+            "multiplier": 1.55
           },
           {
             "type": "conditional_attack_multiplier",
             "target": "team",
             "condition": {
-              "min_combo": 6
+              "enemy_elements": [
+                "dark",
+                "fire"
+              ],
+              "min_combo": 4
             },
-            "multiplier": 1.45
+            "multiplier": 1.5
           }
         ]
       }
@@ -1424,13 +1437,14 @@
         "cooldown_turns": 6,
         "effects": [
           {
-            "type": "heal",
-            "fraction": 0.35
+            "type": "direct_damage",
+            "element": "water",
+            "multiplier": 2.4,
+            "pierce_fraction": 0.3
           },
           {
-            "type": "create_orbs",
-            "element": "heal",
-            "count": 6
+            "type": "heal",
+            "fraction": 0.35
           },
           {
             "type": "cleanse_marks",
@@ -1449,22 +1463,32 @@
       },
       "leader_skill": {
         "id": "MY07_L",
-        "name": "河畔聖泉",
+        "name": "河流祝福",
         "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.25
+          },
           {
             "type": "recovery_multiplier",
             "target": "team",
-            "multiplier": 1.55
+            "multiplier": 1.35
           },
           {
             "type": "conditional_attack_multiplier",
-            "target": "team",
-            "condition": {
-              "min_matched_orbs": {
-                "heal": 5
-              }
+            "target": {
+              "element": "water"
             },
-            "multiplier": 1.5
+            "condition": {
+              "enemy_elements": [
+                "fire",
+                "light"
+              ]
+            },
+            "multiplier": 1.8
           }
         ]
       }
@@ -1500,13 +1524,19 @@
         "cooldown_turns": 7,
         "effects": [
           {
+            "type": "direct_damage",
+            "element": "dark",
+            "multiplier": 3.5,
+            "pierce_fraction": 0.65
+          },
+          {
             "type": "enemy_delay",
             "turns": 1
           },
           {
-            "type": "direct_damage",
-            "multiplier": 3,
-            "element": "dark"
+            "type": "enemy_defense_reduction",
+            "fraction": 0.2,
+            "turns": 1
           }
         ]
       },
@@ -1524,22 +1554,35 @@
       },
       "leader_skill": {
         "id": "MY08_L",
-        "name": "天秤之契",
+        "name": "亡靈天秤",
         "effects": [
           {
             "type": "attack_multiplier",
             "target": {
               "race": "god"
             },
-            "multiplier": 1.5
+            "multiplier": 1.45
           },
           {
             "type": "conditional_attack_multiplier",
-            "target": "team",
-            "condition": {
-              "min_distinct_attack_elements": 3
+            "target": {
+              "element": "dark"
             },
-            "multiplier": 1.4
+            "condition": {
+              "enemy_elements": [
+                "light"
+              ]
+            },
+            "multiplier": 1.8
+          },
+          {
+            "type": "leader_guard",
+            "fraction": 0.15,
+            "condition": {
+              "enemy_elements": [
+                "light"
+              ]
+            }
           }
         ]
       }
@@ -1575,22 +1618,23 @@
         "cooldown_turns": 7,
         "effects": [
           {
+            "type": "direct_damage",
+            "element": "fire",
+            "multiplier": 4.0,
+            "pierce_fraction": 0.45
+          },
+          {
             "type": "create_orbs",
             "element": "fire",
             "count": 6
           },
           {
-            "type": "attack_buff",
+            "type": "guard_pierce",
             "target": {
               "element": "fire"
             },
-            "multiplier": 1.65,
-            "turns": 1
-          },
-          {
-            "type": "enhance_orbs",
-            "element": "fire",
-            "count": 4
+            "fraction": 0.45,
+            "turns": 2
           }
         ]
       },
@@ -1608,14 +1652,25 @@
       },
       "leader_skill": {
         "id": "MY09_L",
-        "name": "砂海征途",
+        "name": "赤砂擴境",
         "effects": [
           {
             "type": "attack_multiplier",
             "target": {
               "element": "fire"
             },
-            "multiplier": 1.6
+            "multiplier": 1.55
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "enemy_elements": [
+                "wood",
+                "dark"
+              ]
+            },
+            "multiplier": 1.5
           },
           {
             "type": "leader_time",
@@ -1655,6 +1710,12 @@
         "cooldown_turns": 7,
         "effects": [
           {
+            "type": "direct_damage",
+            "element": "wood",
+            "multiplier": 2.8,
+            "pierce_fraction": 0.35
+          },
+          {
             "type": "heal",
             "fraction": 0.4
           },
@@ -1676,7 +1737,7 @@
       },
       "leader_skill": {
         "id": "MY10_L",
-        "name": "復甦循環",
+        "name": "翠穀復生",
         "effects": [
           {
             "type": "hp_multiplier",
@@ -1684,9 +1745,21 @@
             "multiplier": 1.25
           },
           {
-            "type": "recovery_multiplier",
+            "type": "attack_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.4
+          },
+          {
+            "type": "conditional_attack_multiplier",
             "target": "team",
-            "multiplier": 1.35
+            "condition": {
+              "enemy_elements": [
+                "water"
+              ]
+            },
+            "multiplier": 1.6
           }
         ]
       }

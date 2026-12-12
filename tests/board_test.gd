@@ -360,6 +360,40 @@ func _initialize() -> void:
 	assert(drops_water>900 and drops_water<1250)
 	print("PASS: Greek oracle cascade budgets, independent active buff, expiry, cap and weighted drops")
 
+	# Egyptian series: current enemy element matters, penetration removes only
+	# the stated fraction of blocked damage, and normal-hit buffs expire.
+	var egypt=Battle.new()
+	var target_spec: Dictionary=Battle.ENCOUNTERS[0].duplicate(true)
+	target_spec.hp=10000
+	target_spec.period=9
+	target_spec.element=4
+	target_spec.element_guard=2
+	egypt.setup(raw.cards,["MY06","W001"],[target_spec])
+	var egypt_matched: Array[int]=[3,3,3,3,0,0]
+	assert(is_equal_approx(egypt.attack_multiplier(egypt.team[0],egypt_matched,4),1.55*1.5))
+	assert(is_equal_approx(egypt.attack_multiplier(egypt.team[1],egypt_matched,4),1.5))
+	assert(is_equal_approx(egypt.attack_multiplier(egypt.team[0],egypt_matched,3),1.55))
+	egypt.enemy.element=0
+	assert(is_equal_approx(egypt.attack_multiplier(egypt.team[1],egypt_matched,4),1.0))
+	egypt.enemy.element=4
+	b.reset(44)
+	var expected_egypt=roundi(egypt.team[0].attack*4.4*1.5*(0.25+0.75*0.6))
+	var egypt_cast=egypt.cast_skill(0,b)
+	assert(egypt_cast.damage==expected_egypt)
+	assert(is_equal_approx(egypt._normal_shield_multiplier(3,4,egypt.team[0]),0.625))
+	assert(is_equal_approx(egypt._normal_shield_multiplier(0,4,egypt.team[1]),0.25))
+	assert(is_equal_approx(egypt._normal_shield_multiplier(2,4,egypt.team[0]),1.0))
+	egypt.resolve([])
+	assert(is_equal_approx(egypt._normal_shield_multiplier(3,4,egypt.team[0]),0.25))
+	egypt.setup(raw.cards,["MY06","MY07"],[target_spec])
+	b.reset(7)
+	b.set_mark(0,Board.Mark.FROZEN)
+	b.set_mark(1,Board.Mark.LOCKED)
+	egypt.hp=egypt.max_hp/2
+	var isis_result=egypt.cast_skill(1,b)
+	assert(isis_result.heal>0 and isis_result.damage>0 and b.mark_at(0)==Board.Mark.NORMAL and b.mark_at(1)==Board.Mark.NORMAL)
+	print("PASS: Egyptian opponent-element targeting, direct and normal shield penetration, expiry and healing cleanse")
+
 
 	# Free summon offers all saves one new card; paid draws are uniform and unique.
 	var summoner=Profile.new()

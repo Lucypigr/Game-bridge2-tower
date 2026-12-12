@@ -928,6 +928,11 @@ func _target_label(target) -> String:
 
 func _condition_label(condition: Dictionary) -> String:
 	var parts: Array[String]=[]
+	if condition.has("enemy_elements"):
+		var enemy_names: Array[String]=[]
+		for enemy_element in condition.enemy_elements:
+			enemy_names.append(ELEMENT_NAMES[Battle.ELEMENTS.find(enemy_element)])
+		parts.append("敵人為"+"／".join(enemy_names)+"屬")
 	if condition.has("min_combo"):
 		parts.append("%d Combo 以上" % int(condition.min_combo))
 	if condition.has("min_distinct_attack_elements"):
@@ -977,7 +982,12 @@ func _skill_description(effect: Dictionary) -> String:
 		"damage_reduction":
 			return "%d 回合內受到傷害降低 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
 		"enemy_delay": return "敵方攻擊延遲 %d 回合" % int(effect.turns)
-		"direct_damage": return "立即造成攻擊力 ×%s 傷害" % str(effect.multiplier)
+		"direct_damage":
+			var desc="立即造成攻擊力 ×%s 傷害" % str(effect.multiplier)
+			if effect.has("pierce_fraction"):
+				desc+="，穿透屬性盾 %d%%" % roundi(float(effect.pierce_fraction)*100)
+			return desc
+		"guard_pierce": return "%d回合%s普攻穿透敵盾 %d%%" % [int(effect.turns),_target_label(effect.target),roundi(float(effect.fraction)*100)]
 		"attack_buff": return "%d 回合%s屬攻擊 ×%s" % [int(effect.turns),ELEMENT_NAMES[Battle.ELEMENTS.find(effect.target.element)],str(effect.multiplier)]
 		"extend_move_time": return "%d 回合轉珠時間 +%s 秒" % [int(effect.turns),str(effect.seconds)]
 		"extra_combo": return "%d 回合額外 %d Combo" % [int(effect.turns),int(effect.amount)]
