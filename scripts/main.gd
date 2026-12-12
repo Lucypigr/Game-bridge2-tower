@@ -948,7 +948,8 @@ func _draw_home() -> void:
 	_center_text("音效開" if sound_enabled else "音效關",SOUND_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_panel(ASSETS_RECT,Color("#152a3b"),GOLD,6)
 	_center_text("素材："+("開" if custom_assets.enabled else "關"),ASSETS_RECT.get_center()+Vector2(0,6),16,GOLD)
-	_center_text("V"+str(ProjectSettings.get_setting("application/config/version","1.2.0")),Vector2(270,929),12,Color("#bac6d4"))
+	_center_text("JewelSaviorFREE | http://www.jewel-s.jp/",Vector2(270,948),11,Color("#bac6d4"))
+	_center_text("V"+str(ProjectSettings.get_setting("application/config/version","1.3.0")),Vector2(270,929),12,Color("#bac6d4"))
 
 func _draw_battle() -> void:
 	# Full-bleed arena, no top header or side panels.
