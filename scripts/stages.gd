@@ -1,0 +1,32 @@
+extends RefCounted
+# Original independent elemental trials. Tutorial remains the original three-floor run.
+const IDS=["water","fire","wood","light","dark"]
+const NAMES=["滄海神殿","熔岩王城","森羅遺跡","星光聖域","幽冥深淵"]
+const DIFFICULTIES=["普通","困難","地獄級"]
+const SKILLS=["shift","enrage","corrupt","combo_guard","drain"]
+const SKILL_NAMES=["轉化心符石","半血狂暴","腐蝕心符石","少於4 Combo普攻減傷","攻擊後回復"]
+const REWARDS=["W003","F003","G003","L003","D003"]
+const BLACK_REWARDS=["BG01","BG02","BG03","BG04","BG05"]
+const ART_IDS=[
+	["MY02","DR01","BG01"],["DM01","DR02","BG02"],["DM04","DR03","BG03"],["DM05","DR04","BG04"],["DM02","DR05","BG05"]
+]
+const ENEMY_NAMES=[
+	["潮衛","蒼海巨龍","滄海皇龍"],["焰魔","熔岩翼龍","赤墟炎帝"],["荊棘魔后","森靈古龍","森羅神主"],["墮光騎士","金曜天龍","星耀天君"],["永夜魔君","深淵冥龍","幽冥魔帝"]
+]
+const BASE_GOLD=[120,200,320]
+const FIRST_BONUS=[100,180,300]
+static func key(region: int,difficulty: int) -> String:
+	return IDS[region]+":"+str(difficulty)
+static func valid(region: int,difficulty: int) -> bool:
+	return region>=0 and region<IDS.size() and difficulty>=0 and difficulty<DIFFICULTIES.size()
+static func encounters(region: int,difficulty: int) -> Array:
+	if not valid(region,difficulty):
+		return []
+	var factor: float=[1.0,1.65,2.6][difficulty]
+	var out=[]
+	for floor_index in range(3):
+		var hp: int=[1200,1550,2100][floor_index]
+		var atk: int=[200,250,310][floor_index]
+		var period=2 if difficulty<2 else (2 if floor_index<2 else 1)
+		out.append({"id":IDS[region]+"_"+str(floor_index),"name":ENEMY_NAMES[region][floor_index],"hp":roundi(hp*factor),"attack":roundi(atk*factor),"period":period,"element":region,"skill":SKILLS[region] if floor_index==2 else (SKILLS[region] if floor_index==1 and difficulty>=1 and SKILLS[region] in ["shift","corrupt"] else ""),"boss":floor_index==2,"art":ART_IDS[region][floor_index]})
+	return out

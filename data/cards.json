@@ -2755,6 +2755,308 @@
           }
         ]
       }
+    },
+    {
+      "id": "BG01",
+      "name": "滄海皇龍",
+      "series": "黑金",
+      "black_gold": true,
+      "element": "water",
+      "race": "dragon",
+      "rarity": 7,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 470,
+          "attack": 210,
+          "recovery": 65
+        },
+        "max_level": {
+          "hp": 3760,
+          "attack": 1890,
+          "recovery": 390
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/BG01.jpg",
+        "icon": "res://assets/visual/BG01.jpg",
+        "custom_asset_key": "BG01"
+      },
+      "active_skill": {
+        "id": "BG01_A",
+        "name": "萬潮歸海",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 10
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.8,
+            "turns": 2
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.45,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "深海皇權",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.6,
+            "condition": {
+              "min_matched_orbs": {
+                "water": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "BG02",
+      "name": "赤墟炎帝",
+      "series": "黑金",
+      "black_gold": true,
+      "element": "fire",
+      "race": "god",
+      "rarity": 7,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 410,
+          "attack": 250,
+          "recovery": 40
+        },
+        "max_level": {
+          "hp": 3280,
+          "attack": 2250,
+          "recovery": 240
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/BG02.jpg",
+        "icon": "res://assets/visual/BG02.jpg",
+        "custom_asset_key": "BG02"
+      },
+      "active_skill": {
+        "id": "BG02_A",
+        "name": "焚天赤獄",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "multiplier": 5,
+            "element": "fire"
+          },
+          {
+            "type": "extra_attack",
+            "hits": 2,
+            "multiplier": 0.7,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 7
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "焚世戰意",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.6,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "BG03",
+      "name": "森羅神主",
+      "series": "黑金",
+      "black_gold": true,
+      "element": "wood",
+      "race": "god",
+      "rarity": 7,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 480,
+          "attack": 185,
+          "recovery": 110
+        },
+        "max_level": {
+          "hp": 3840,
+          "attack": 1665,
+          "recovery": 660
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/BG03.jpg",
+        "icon": "res://assets/visual/BG03.jpg",
+        "custom_asset_key": "BG03"
+      },
+      "active_skill": {
+        "id": "BG03_A",
+        "name": "萬象復甦",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.5
+          },
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 8
+          },
+          {
+            "type": "recharge_allies",
+            "amount": 2
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "聖木恩澤",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "BG04",
+      "name": "星耀天君",
+      "series": "黑金",
+      "black_gold": true,
+      "element": "light",
+      "race": "god",
+      "rarity": 7,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 430,
+          "attack": 225,
+          "recovery": 72
+        },
+        "max_level": {
+          "hp": 3440,
+          "attack": 2025,
+          "recovery": 432
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/BG04.jpg",
+        "icon": "res://assets/visual/BG04.jpg",
+        "custom_asset_key": "BG04"
+      },
+      "active_skill": {
+        "id": "BG04_A",
+        "name": "星辰降臨",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 8
+          },
+          {
+            "type": "extra_combo",
+            "amount": 3,
+            "turns": 1
+          },
+          {
+            "type": "extend_move_time",
+            "seconds": 3,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "星光洞察",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "BG05",
+      "name": "幽冥魔帝",
+      "series": "黑金",
+      "black_gold": true,
+      "element": "dark",
+      "race": "demon",
+      "rarity": 7,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 460,
+          "attack": 240,
+          "recovery": 42
+        },
+        "max_level": {
+          "hp": 3680,
+          "attack": 2160,
+          "recovery": 252
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/BG05.jpg",
+        "icon": "res://assets/visual/BG05.jpg",
+        "custom_asset_key": "BG05"
+      },
+      "active_skill": {
+        "id": "BG05_A",
+        "name": "永劫深淵",
+        "cooldown_turns": 9,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.5,
+            "turns": 2
+          },
+          {
+            "type": "enemy_delay",
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "dark",
+            "count": 8
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "冥王之怒",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.75,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
     }
   ]
 }

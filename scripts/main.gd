@@ -2,6 +2,7 @@ extends Node2D
 
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Stages=preload("res://scripts/stages.gd")
 const Profile = preload("res://scripts/profile.gd")
 var profile=Profile.new()
 var catalog_cards: Array=[]
@@ -46,6 +47,17 @@ const SETTINGS_CLOSE=Rect2(140,581,260,62)
 const HOME_NAV_TOWER=Rect2(24,839,120,90)
 var settings_open=false
 const HOME_CHALLENGE=Rect2(64,666,412,89)
+const HOME_TRIALS=Rect2(24,154,170,48)
+const TRIAL_START=Rect2(44,740,452,65)
+const TRIAL_TUTORIAL=Rect2(28,836,230,55)
+const TRIAL_CLOSE=Rect2(282,836,230,55)
+var trial_open=false
+var trial_region=0
+var trial_difficulty=0
+var trial_confirm=false
+var trial_confirm_target=Vector2i(-2,-1)
+var stage_region=-1
+var stage_difficulty=0
 const HOME_TOWER=Rect2(100,190,340,461)
 const HOME_BAG=Rect2(148,839,120,90)
 const HOME_RECT=Rect2(191,915,158,34)
@@ -135,7 +147,12 @@ const HERO_ART = {
 	"DR02":preload("res://assets/visual/DR02.jpg"),
 	"DR03":preload("res://assets/visual/DR03.jpg"),
 	"DR04":preload("res://assets/visual/DR04.jpg"),
-	"DR05":preload("res://assets/visual/DR05.jpg")
+	"DR05":preload("res://assets/visual/DR05.jpg"),
+	"BG01":preload("res://assets/visual/BG01.jpg"),
+	"BG02":preload("res://assets/visual/BG02.jpg"),
+	"BG03":preload("res://assets/visual/BG03.jpg"),
+	"BG04":preload("res://assets/visual/BG04.jpg"),
+	"BG05":preload("res://assets/visual/BG05.jpg"),
 }
 const FULL_HERO_ART = {
 	"D001":preload("res://assets/visual/portraits/D001.webp"),
@@ -187,8 +204,14 @@ const FULL_HERO_ART = {
 	"DR02":preload("res://assets/visual/portraits/DR02.webp"),
 	"DR03":preload("res://assets/visual/portraits/DR03.webp"),
 	"DR04":preload("res://assets/visual/portraits/DR04.webp"),
-	"DR05":preload("res://assets/visual/portraits/DR05.webp")
+	"DR05":preload("res://assets/visual/portraits/DR05.webp"),
+	"BG01":preload("res://assets/visual/portraits/BG01.webp"),
+	"BG02":preload("res://assets/visual/portraits/BG02.webp"),
+	"BG03":preload("res://assets/visual/portraits/BG03.webp"),
+	"BG04":preload("res://assets/visual/portraits/BG04.webp"),
+	"BG05":preload("res://assets/visual/portraits/BG05.webp"),
 }
+const STAGE_ART=[preload("res://assets/visual/stages/water.jpg"),preload("res://assets/visual/stages/fire.jpg"),preload("res://assets/visual/stages/wood.jpg"),preload("res://assets/visual/stages/light.jpg"),preload("res://assets/visual/stages/dark.jpg")]
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
 const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
 const ENEMY_ARTS=[preload("res://assets/visual/enemy.webp"),preload("res://assets/visual/enemy_wood.webp"),preload("res://assets/visual/enemy_boss.webp")]
@@ -300,6 +323,9 @@ func _press(pos: Vector2, id: int) -> void:
 		_inventory_press(pos)
 		return
 	if home_open:
+		if trial_open:
+			_trial_press(pos)
+			return
 		if summon_open:
 			_summon_press(pos)
 			return
@@ -314,6 +340,10 @@ func _press(pos: Vector2, id: int) -> void:
 					stop_asset_sounds()
 			elif ASSETS_RECT.has_point(pos):
 				asset_panel.show_panel()
+			return
+		if HOME_TRIALS.has_point(pos):
+			trial_open=true
+			trial_confirm=false
 			return
 		if HOME_SETTINGS.has_point(pos):
 			settings_open=true
@@ -376,7 +406,7 @@ func _press(pos: Vector2, id: int) -> void:
 		elapsed=0.0
 
 func _summon_pool_rect(index: int) -> Rect2:
-	return Rect2(26+index*98,170,94,52)
+	return Rect2(20+index*84,170,80,52)
 
 func _summon_press(pos: Vector2) -> void:
 	if time_clock<summon_reveal_until:
@@ -450,7 +480,7 @@ func _reset_run() -> void:
 
 func _load_team() -> void:
 	battle.leader_enabled=false
-	battle.setup(catalog_cards,profile.team_ids,Battle.ENCOUNTERS,profile.growth)
+	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth)
 
 func _save_profile() -> void:
 	if save_enabled:
@@ -635,10 +665,13 @@ func _draw_inventory() -> void:
 		var element=Battle.ELEMENTS.find(card.element)
 		var owned_card=card.id in profile.owned
 		var picked=card.id==inventory_card
-		_plate(rect,Color("#24364a") if owned_card else Color("#111d2a"),GOLD if picked else COLORS[element].darkened(0.2),picked)
+		_plate(rect,Color("#1d1520") if card.get("black_gold",false) else (Color("#24364a") if owned_card else Color("#111d2a")),GOLD if picked or card.get("black_gold",false) else COLORS[element].darkened(0.2),picked)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(88,82)),Color.WHITE if owned_card else Color(0.42,0.42,0.45))
 		_panel(Rect2(rect.position+Vector2(5,5),Vector2(20,20)),Color("#0c1828"),COLORS[element],4)
 		_center_text(ELEMENT_NAMES[element],rect.position+Vector2(15,19),12)
+		if card.get("black_gold",false):
+			_panel(Rect2(rect.position+Vector2(60,5),Vector2(30,19)),Color("#17121a"),GOLD,3)
+			_center_text("黑金",rect.position+Vector2(75,19),11,GOLD)
 		draw_rect(Rect2(rect.position+Vector2(4,69),Vector2(88,17)),Color(0.03,0.06,0.11,0.90))
 		_center_text("Lv.%d" % profile.state_for(str(card.id)).level if owned_card else "未取得",rect.position+Vector2(48,82),11,GOLD if owned_card else Color("#b3bdc7"))
 		_center_text(str(card.name),rect.position+Vector2(48,101),12,Color("#e8e4d6") if owned_card else Color("#909eae"))
@@ -655,14 +688,14 @@ func _draw_inventory() -> void:
 		draw_line(Vector2(30,711),Vector2(510,711),Color(GOLD,0.40),1,true)
 		_text("主動技能",32,737,15,Color("#afc4d0"))
 		_text(str(card.active_skill.name)+"  CD "+str(int(card.active_skill.cooldown_turns)),132,737,18,GOLD)
-		var y=765
+		var y=758 if card.active_skill.effects.size()>2 else 765
 		for effect in card.active_skill.effects:
 			_text(_skill_description(effect),32,y,15)
-			y+=23
+			y+=18 if card.active_skill.effects.size()>2 else 23
 		if card.has("passive_skill"):
 			_text("被動技能："+str(card.passive_skill.name),32,816,15,GOLD)
 			_text(_skill_description(card.passive_skill.effects[0]),32,838,14)
-		var note="存檔失敗：瀏覽器儲存受限" if save_failed else ("未取得：完成關卡可解鎖新卡" if not card.id in profile.owned else "已取得")
+		var note="存檔失敗：瀏覽器儲存受限" if save_failed else (("未取得：黑金召喚／地獄級" if card.get("black_gold",false) else "未取得：完成關卡可解鎖新卡") if not card.id in profile.owned else "已取得")
 		_text(note,32,864,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
 		_plate(INVENTORY_GROWTH,Color("#285a56"),GOLD,true)
 		_center_text("成長／強化",INVENTORY_GROWTH.get_center()+Vector2(0,5),15,GOLD)
@@ -750,10 +783,10 @@ func _draw_skill() -> void:
 	_center_text("主動技能",Vector2(270,364),15,GOLD)
 	_center_text(str(card.name),Vector2(270,389),18)
 	_center_text(str(skill.get("name","—")),Vector2(270,424),26,GOLD)
-	var y=461
+	var y=455 if skill.get("effects",[]).size()>2 else 461
 	for effect in skill.get("effects",[]):
 		_center_text(_skill_description(effect),Vector2(270,y),18)
-		y+=33
+		y+=22 if skill.get("effects",[]).size()>2 else 33
 	_center_text("冷卻：%d 回合" % int(skill.get("cooldown_turns",0)),Vector2(270,528),17,Color("#a0b9d8"))
 	var reason=battle.skill_reason(skill_index,model)
 	var cd=battle.skill_cd[skill_index]
@@ -913,9 +946,15 @@ func _finish_encounter() -> void:
 	if battle.outcome=="won":
 		if not rewarded_run:
 			rewarded_run=true
-			var reward=profile.award_clear()
+			var reward=""
+			if stage_region>=0:
+				var earned=profile.award_stage(stage_region,stage_difficulty)
+				reward=earned.get("card","")
+				status=("首次通關！" if earned.get("first",false) else "通關！")+"金幣 +%d" % int(earned.get("gold",0))
+			else:
+				reward=profile.award_clear()
+				status="通關！金幣 +100  EXP +120"
 			_save_profile()
-			status="通關！金幣 +100  EXP +120"
 			if not reward.is_empty():
 				status+="  新卡："+str(profile.catalog[reward].name)
 		else:
@@ -968,9 +1007,14 @@ func _animate_combat() -> void:
 		if not corrupted.is_empty():
 			skill_flash=corrupted
 			skill_flash_until=time_clock+0.60
-			floor_banner="侵蝕：心符石轉木"
+			floor_banner="浪潮：心符石轉水" if battle.enemy.skill=="shift" else "侵蝕：心符石轉木"
 			await get_tree().create_timer(0.60).timeout
 			floor_banner=""
+	if battle.last.get("enemy_heal",0)>0:
+		shown_enemy_hp=battle.enemy_hp
+		floor_banner="敵人吸取生命"
+		await get_tree().create_timer(0.45).timeout
+		floor_banner=""
 	if battle.last.get("newly_enraged",false):
 		floor_banner="首領狂暴！"
 		await get_tree().create_timer(0.55).timeout
@@ -1104,7 +1148,7 @@ func _draw_summon() -> void:
 	_text(str(profile.gold),416,123,21,Color("#ffdda0"))
 	for i in range(Profile.SUMMON_POOLS.size()):
 		var r=_summon_pool_rect(i)
-		_plate(r,Color("#345c66") if i==summon_pool else Color("#182c42"),GOLD,i==summon_pool)
+		_plate(r,Color("#4e3820") if i==summon_pool and i==5 else (Color("#345c66") if i==summon_pool else Color("#182c42")),GOLD,i==summon_pool)
 		_center_text(Profile.SUMMON_POOLS[i],r.get_center()+Vector2(0,6),17,GOLD if i==summon_pool else Color("#c5d3e4"))
 	var pool: String=Profile.SUMMON_POOLS[summon_pool]
 	var count=profile.summon_candidates(pool).size()
@@ -1126,13 +1170,13 @@ func _draw_summon() -> void:
 		var card: Dictionary=profile.catalog[summon_card]
 		var element=Battle.ELEMENTS.find(card.element)
 		var card_rect=Rect2(154,310,232,269)
-		_plate(card_rect,Color("#1d3148"),COLORS[element],true)
+		_plate(card_rect,Color("#17121a") if card.get("black_gold",false) else Color("#1d3148"),GOLD if card.get("black_gold",false) else COLORS[element],true)
 		_crop_texture(_card_texture(summon_card,element),Rect2(164,320,212,212))
-		_center_text(str(int(card.rarity))+" ★",Vector2(270,555),20,GOLD)
+		_center_text(("黑金 · " if card.get("black_gold",false) else "")+str(int(card.rarity))+" ★",Vector2(270,555),20,GOLD)
 		_center_text(str(card.name),Vector2(270,630),31,GOLD)
 		_center_text(ELEMENT_NAMES[element]+"屬 · "+str(card.get("series","旅者")),Vector2(270,660),17,Color("#d4ddea"))
 	var reason=profile.summon_reason(pool)
-	var price=profile.summon_price()
+	var price=profile.summon_price(pool)
 	var text="首次免費" if price==0 else "%d 金幣 / 次" % price
 	if not reason.is_empty():
 		text=reason
@@ -1186,6 +1230,7 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false, squash: Vecto
 func _draw() -> void:
 	if home_open:
 		_draw_home()
+		_draw_trials()
 		_draw_summon()
 		_draw_inventory()
 		return
@@ -1275,6 +1320,8 @@ func _draw_home() -> void:
 	_text(str(profile.gold),393,54,21,Color("#ffe8ac"))
 	_text("收藏 %d/%d" % [profile.owned.size(),catalog_cards.size()],352,102,16,Color("#dcecf2"))
 	draw_line(Vector2(130,120),Vector2(503,120),Color(GOLD,0.23),1,true)
+	_plate(HOME_TRIALS,Color("#223c48"),GOLD,true)
+	_center_text("五屬試煉",HOME_TRIALS.get_center()+Vector2(0,7),19,GOLD)
 	# The tap area is on the tower, not a fake region or server.
 	var pulse=0.58+0.16*sin(time_clock*2.0)
 	var gate=Vector2(270,551)
@@ -1287,7 +1334,7 @@ func _draw_home() -> void:
 	_plate(HOME_CHALLENGE,Color("#163b40"),Color("#e7c179"),true)
 	_glyph("sword",Vector2(108,713),GOLD)
 	_text("繼續挑戰" if challenge_started and battle.outcome=="active" else "進入主塔",150,700,27,Color("#f9ebc7"))
-	_text("灰岩之境  ·  第 %d / 3 層" % (battle.floor_index+1 if challenge_started and battle.outcome=="active" else 1),150,729,17,Color("#b9d9d5"))
+	_text(("%s · 第 %d / 3 層" % [Stages.NAMES[stage_region] if stage_region>=0 else "灰岩之境",battle.floor_index+1 if challenge_started and battle.outcome=="active" else 1]),150,729,17,Color("#b9d9d5"))
 	# Progress only reflects real state.
 	for j in range(3):
 		var q=Vector2(392+j*24,712)
@@ -1311,9 +1358,11 @@ func _draw_home() -> void:
 
 func _draw_battle() -> void:
 	# Full-bleed arena, no top header or side panels.
-	_crop_texture(ARENA_ART,Rect2(0,0,540,365))
+	_crop_texture(STAGE_ART[stage_region] if stage_region>=0 else ARENA_ART,Rect2(0,0,540,365))
 	draw_rect(Rect2(0,0,540,365),Color(0.025,0.055,0.12,0.05))
 	var sprite: Texture2D=ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)]
+	if stage_region>=0:
+		sprite=FULL_HERO_ART.get(str(battle.enemy.get("art","")),sprite)
 	var enemy_dim=sprite.get_size()
 	var available=Vector2(365,294) if not battle.enemy.boss else Vector2(410,300)
 	var enemy_scale=minf(available.x/enemy_dim.x,available.y/enemy_dim.y)
@@ -1356,7 +1405,7 @@ func _draw_battle() -> void:
 		_panel(rect,Color("#152540"),COLORS[typ],5)
 		if tex!=null:
 			_crop_texture(tex,rect.grow(-3))
-		draw_rect(rect,Color(COLORS[typ],0.85),false,2)
+		draw_rect(rect,GOLD if profile.catalog.get(card.id,{}).get("black_gold",false) else Color(COLORS[typ],0.85),false,2)
 		var hits: Array=battle.last.get("member_hits",[])
 		var hit: int=hits[i] if i<hits.size() else 0
 		if active_attacker==i:
@@ -1400,3 +1449,88 @@ func stop_asset_sounds() -> void:
 	for player in sound_players.values():
 		player.stop()
 		player.stream=null
+
+func _trial_region_rect(i: int) -> Rect2:
+	return Rect2(28,115+i*90,484,80)
+
+func _trial_difficulty_rect(i: int) -> Rect2:
+	return Rect2(29+i*163,585,156,55)
+
+func _start_trial(region: int,difficulty: int) -> void:
+	var same=stage_region==region and stage_difficulty==difficulty
+	if not same and challenge_started and battle.encounter_started and battle.outcome=="active" and (not trial_confirm or trial_confirm_target!=Vector2i(region,difficulty)):
+		trial_confirm=true
+		trial_confirm_target=Vector2i(region,difficulty)
+		return
+	if not same or not challenge_started or battle.outcome!="active":
+		stage_region=region
+		stage_difficulty=difficulty
+		_reset_run()
+	trial_confirm=false
+	trial_open=false
+	home_open=false
+	challenge_started=true
+	if sound_enabled and music_player!=null and not music_player.playing:
+		music_player.play()
+	play_asset_sound("pick")
+
+func _trial_press(pos: Vector2) -> void:
+	if TRIAL_CLOSE.has_point(pos):
+		trial_open=false
+		trial_confirm=false
+		return
+	if TRIAL_TUTORIAL.has_point(pos):
+		_start_trial(-1,0)
+		return
+	for i in range(5):
+		if _trial_region_rect(i).has_point(pos):
+			trial_region=i
+			trial_difficulty=0
+			trial_confirm=false
+			return
+	for i in range(3):
+		if _trial_difficulty_rect(i).has_point(pos):
+			trial_difficulty=i
+			trial_confirm=false
+			return
+	if TRIAL_START.has_point(pos) and profile.stage_unlocked(trial_region,trial_difficulty):
+		_start_trial(trial_region,trial_difficulty)
+
+func _draw_trials() -> void:
+	if not trial_open:
+		return
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.25,0.30,0.42))
+	draw_rect(Rect2(0,0,540,960),Color(0.035,0.055,0.1,0.85))
+	_plate(Rect2(18,14,504,88),Color("#152c42"),GOLD,true)
+	_glyph("tower",Vector2(54,54),GOLD)
+	_text("五屬試煉",95,50,29,GOLD)
+	_text("探索五座神域 · 首次通關限定獎勵",95,77,16)
+	for i in range(5):
+		var r=_trial_region_rect(i)
+		_plate(r,Color("#233b44") if trial_region==i else Color("#182433"),GOLD if trial_region==i else COLORS[i],trial_region==i)
+		_crop_texture(STAGE_ART[i],Rect2(r.position+Vector2(5,5),Vector2(142,70)))
+		_text(Stages.NAMES[i],r.position.x+165,r.position.y+33,23,COLORS[i].lightened(0.3))
+		var progress=0
+		for d in range(3):
+			if profile.stage_completed(i,d):
+				progress+=1
+		_text("已通關 %d / 3 難度" % progress,r.position.x+165,r.position.y+59,15)
+		_center_text(ELEMENT_NAMES[i],r.position+Vector2(455,46),21,COLORS[i])
+	for d in range(3):
+		var r=_trial_difficulty_rect(d)
+		var unlocked=profile.stage_unlocked(trial_region,d)
+		_plate(r,Color("#544025") if d==trial_difficulty else Color("#182a3a"),GOLD if unlocked else Color("#596273"),d==trial_difficulty)
+		_center_text(Stages.DIFFICULTIES[d]+(" · 鎖定" if not unlocked else (" · 已通關" if profile.stage_completed(trial_region,d) else "")),r.get_center()+Vector2(0,5),15,GOLD if unlocked else Color("#a3a9b8"))
+	var id=Stages.BLACK_REWARDS[trial_region] if trial_difficulty==2 else Stages.REWARDS[trial_region]
+	var reward: Dictionary=profile.catalog[id]
+	var bonus:int=0 if profile.stage_completed(trial_region,trial_difficulty) else Stages.FIRST_BONUS[trial_difficulty]
+	_text("首領： "+Stages.SKILL_NAMES[trial_region],34,669,16,GOLD)
+	_text("通關金幣 %d  ·  首通卡：%s" % [Stages.BASE_GOLD[trial_difficulty]+bonus,reward.name],34,696,17)
+	_text("先通過上一個難度" if not profile.stage_unlocked(trial_region,trial_difficulty) else ("再次確認將重置未完成戰鬥" if trial_confirm else "3 層戰鬥 · 首次通關卡片不會重複"),34,722,14,Color("#c2d5df"))
+	var unlocked=profile.stage_unlocked(trial_region,trial_difficulty)
+	_plate(TRIAL_START,Color("#285a56") if unlocked else Color("#293143"),GOLD,unlocked)
+	_center_text("再次確認切換" if trial_confirm else ("進入試煉" if unlocked else "尚未解鎖"),TRIAL_START.get_center()+Vector2(0,7),22,GOLD)
+	_plate(TRIAL_TUTORIAL,Color("#263647"),GOLD)
+	_center_text("灰岩之境",TRIAL_TUTORIAL.get_center()+Vector2(0,6),19)
+	_plate(TRIAL_CLOSE,Color("#263647"),GOLD)
+	_center_text("返回主塔",TRIAL_CLOSE.get_center()+Vector2(0,6),19)

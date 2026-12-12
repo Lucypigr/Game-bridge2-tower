@@ -144,15 +144,15 @@ func apply_enemy_skill(board) -> Array[int]:
 	if not enemy_skill_pending:
 		return changed
 	enemy_skill_pending=false
-	if outcome!="active" or enemy.skill!="corrupt":
+	if outcome!="active" or not enemy.skill in ["corrupt","shift"]:
 		return changed
 	var candidates: Array[int]=[]
 	for i in range(board.cells.size()):
 		if board.cells[i]==5:
 			candidates.append(i)
-	for j in range(mini(3,candidates.size())):
+	for j in range(mini(5 if enemy.skill=="shift" else 3,candidates.size())):
 		var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
-		board.cells[cell]=2
+		board.cells[cell]=int(enemy.element)
 		changed.append(cell)
 	return changed
 
@@ -338,6 +338,8 @@ func resolve(groups: Array) -> Dictionary:
 			for buff in buffs:
 				if buff.type=="extra_attack" and buff.source==member_index:
 					hit+=roundi(base_hit*float(buff.multiplier))*int(buff.hits)
+			if enemy.skill=="combo_guard" and effective_combo<4:
+				hit=roundi(hit*0.25)
 			attacks[typ]+=hit
 			damage+=hit
 			member_hits.append(hit)
@@ -353,6 +355,7 @@ func resolve(groups: Array) -> Dictionary:
 	enemy_hp=maxi(0,enemy_hp-damage)
 	var received=0
 	var newly_enraged=false
+	var enemy_heal=0
 	enemy_skill_pending=false
 	if enemy_hp==0:
 		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
@@ -373,8 +376,11 @@ func resolve(groups: Array) -> Dictionary:
 			cooldown=int(enemy.period)
 			if hp==0:
 				outcome="lost"
-			elif enemy.skill=="corrupt":
+			elif enemy.skill in ["corrupt","shift"]:
 				enemy_skill_pending=true
+			elif enemy.skill=="drain":
+				enemy_heal=mini(int(enemy.hp)-enemy_hp,roundi(float(enemy.hp)*0.08))
+				enemy_hp+=enemy_heal
 	for i in range(skill_cd.size()):
 		skill_cd[i]=maxi(0,skill_cd[i]-1)
 	shield_turns=maxi(0,shield_turns-1)
@@ -383,5 +389,5 @@ func resolve(groups: Array) -> Dictionary:
 	for buff in buffs:
 		buff.turns=int(buff.turns)-1
 	buffs=buffs.filter(func(buff): return int(buff.turns)>0)
-	last={"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged}
+	last={"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal}
 	return last

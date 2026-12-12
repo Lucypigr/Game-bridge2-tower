@@ -143,3 +143,7 @@ Same JewelSaviorFREE archive and terms as V1.3; original gameplay and fantasy in
 | DR03 | image/character/f116.png |
 | DR04 | image/character/f270.png |
 | DR05 | image/character/f184.png |
+
+## V1.7 — Elemental trials and black-gold cards
+- BG01/BG02/BG03/BG04/BG05: JewelSaviorFREE illustrations f181/f351/f362/f361/f166 respectively, cropped card art plus transparent full sprites. Same license/source and credit as above.
+- Five original stage environments generated for this project, split from one atlas: `assets/visual/stages/{water,fire,wood,light,dark}.jpg`.

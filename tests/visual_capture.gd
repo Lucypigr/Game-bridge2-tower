@@ -6,12 +6,13 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW") in ["home","summon"]:
+	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
 	if OS.get_environment("RELIC_VIEW")=="summon":
 		scene._press(scene.HOME_SUMMON.get_center(),0)
-		scene._press(scene._summon_pool_rect(1).get_center(),0)
+		scene._press(scene._summon_pool_rect(5).get_center(),0)
+		scene.profile.gold=500
 		scene.profile.summon_rng.seed=2
 		scene._press(scene.SUMMON_DRAW.get_center(),0)
 		scene.summon_reveal_until=0.0
@@ -28,7 +29,12 @@ func _run() -> void:
 		if OS.get_environment("RELIC_VIEW")=="growth":
 			scene.profile.gold=100
 			scene._press(scene.INVENTORY_GROWTH.get_center(),0)
-	if OS.get_environment("RELIC_VIEW")=="boss":
+	if OS.get_environment("RELIC_VIEW") in ["trial","trial_boss"]:
+		scene._press(scene.HOME_TRIALS.get_center(),0)
+		scene._press(scene._trial_region_rect(3).get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="trial_boss":
+			scene._press(scene.TRIAL_START.get_center(),0)
+	if OS.get_environment("RELIC_VIEW") in ["boss","trial_boss"]:
 		scene.battle.outcome="floor_clear"
 		scene.battle.advance_floor()
 		scene.battle.outcome="floor_clear"
