@@ -2,6 +2,7 @@ extends Node2D
 
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
+const Adventure=preload("res://scripts/adventure.gd")
 const Stages=preload("res://scripts/stages.gd")
 const Resonance=preload("res://scripts/resonance.gd")
 const Profile = preload("res://scripts/profile.gd")
@@ -87,6 +88,22 @@ const HOME_NAV_TOWER=Rect2(24,839,120,90)
 var settings_open=false
 const HOME_CHALLENGE=Rect2(64,666,412,89)
 const HOME_TRIALS=Rect2(24,154,170,48)
+const HOME_ADVENTURE=Rect2(208,154,308,48)
+const ADV_BACK=Rect2(24,898,236,48)
+const ADV_START=Rect2(276,898,240,48)
+const ADV_FLOOR_PREV=Rect2(28,596,80,40)
+const ADV_FLOOR_NEXT=Rect2(432,596,80,40)
+const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰"]
+const ADV_KEYS=["main","","resource","extreme"]
+var adventure_open=false
+var adventure_category=0
+var adventure_chapter=0
+var adventure_detail=""
+var adventure_floor=0
+var adventure_confirm=false
+var adventure_id=""
+var enemy_help=-1
+var adventure_reward={}
 const TRIAL_START=Rect2(44,740,452,65)
 const TRIAL_TUTORIAL=Rect2(28,836,230,55)
 const TRIAL_CLOSE=Rect2(282,836,230,55)
@@ -338,7 +355,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -440,6 +457,9 @@ func _press(pos: Vector2, id: int) -> void:
 		if trial_open:
 			_trial_press(pos)
 			return
+		if adventure_open:
+			_adventure_press(pos)
+			return
 		if summon_open:
 			_summon_press(pos)
 			return
@@ -456,6 +476,11 @@ func _press(pos: Vector2, id: int) -> void:
 				OS.shell_open("https://github.com/Lucypigr/Game-bridge2-tower/blob/main/ASSET_CREDITS.md")
 			elif ASSETS_RECT.has_point(pos):
 				asset_panel.show_panel()
+			return
+		if HOME_ADVENTURE.has_point(pos):
+			adventure_open=true
+			adventure_detail=""
+			adventure_confirm=false
 			return
 		if HOME_TRIALS.has_point(pos):
 			trial_open=true
@@ -486,6 +511,9 @@ func _press(pos: Vector2, id: int) -> void:
 				music_player.play()
 			play_asset_sound("pick")
 		return
+	if enemy_help>=0:
+		enemy_help=-1
+		return
 	if skill_index>=0:
 		if DETAIL_SKILL.has_point(pos):
 			_open_card_detail(str(battle.team[skill_index].id))
@@ -496,6 +524,11 @@ func _press(pos: Vector2, id: int) -> void:
 		return
 	if HOME_RECT.has_point(pos):
 		home_open=true
+		if not adventure_id.is_empty():
+			adventure_open=true
+			adventure_detail=adventure_id
+			adventure_floor=battle.floor_index
+			adventure_confirm=false
 		stop_asset_sounds()
 		return
 	if INVENTORY_RECT.has_point(pos):
@@ -510,6 +543,11 @@ func _press(pos: Vector2, id: int) -> void:
 		if Rect2(24+i*82,367,76,72).has_point(pos):
 			skill_index=i
 			return
+	if pos.y<365:
+		for i in range(battle.enemies.size()):
+			if _enemy_help_rect(i).has_point(pos) and battle.enemy_states()[i].hp>0 and (not adventure_id.is_empty() or not Adventure.enemy_labels(battle.enemy_states()[i].data).is_empty()):
+				enemy_help=i
+				return
 	if pos.y<365 and battle.enemies.size()>1:
 		for i in range(battle.enemies.size()):
 			if _enemy_area(i).has_point(pos) and battle.select_target(i):
@@ -592,6 +630,8 @@ func _open_inventory() -> void:
 
 func _reset_run() -> void:
 	model.reset()
+	enemy_help=-1
+	adventure_reward={}
 	_load_team()
 	battle.entry_marks(model)
 	resonance_feedback=""
@@ -616,10 +656,12 @@ func _reset_run() -> void:
 	turns=0
 	elapsed=0.0
 	status=["冰珠一回合不可移動","燃珠經過會扣血","鎖珠不可轉換","強化珠提高攻擊與回復","鎖珠不可轉換"][stage_region] if stage_region>=0 else "開始新挑戰"
+	if not adventure_id.is_empty(): status="第1/%d層 · %s" % [battle.encounters.size(),Adventure.get_stage(adventure_id).name]
 
 func _load_team() -> void:
 	battle.leader_enabled=true
-	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth,profile.skill_levels,profile.resonance_id)
+	var stages=Adventure.get_stage(adventure_id).floors if not adventure_id.is_empty() else (Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS)
+	battle.setup(catalog_cards,profile.team_ids,stages,profile.growth,profile.skill_levels,profile.resonance_id)
 	battle.set_leader(profile.team_ids.find(profile.leader_id))
 
 func _save_profile() -> void:
@@ -1536,7 +1578,7 @@ func _resolve() -> void:
 			for i in group:
 				if model.mark_at(i)==Board.Mark.ENHANCED:
 					enhanced+=1
-			turn_groups.append({"type":model.cells[group[0]],"size":group.size(),"enhanced":enhanced})
+			turn_groups.append({"type":model.cells[group[0]],"size":group.size(),"enhanced":enhanced,"wave":cascades-1})
 			combo+=1
 			play_asset_sound("match",minf(1.5,1.0+0.06*(combo-1)))
 			combo_age=0.0
@@ -1581,6 +1623,13 @@ func _resolve() -> void:
 	queue_redraw()
 
 func _finish_encounter() -> void:
+	if not battle.phase_event.is_empty() and battle.outcome=="active":
+		battle.phase_entry_marks(model)
+		floor_banner=battle.phase_event
+		_sync_display()
+		await get_tree().create_timer(0.7).timeout
+		floor_banner=""
+		battle.phase_event=""
 	if battle.outcome=="floor_clear":
 		floor_banner="第 %d 層通過" % (battle.floor_index+1)
 		status=floor_banner
@@ -1601,7 +1650,10 @@ func _finish_encounter() -> void:
 		if not rewarded_run:
 			rewarded_run=true
 			var reward=""
-			if stage_region>=0:
+			if not adventure_id.is_empty():
+				adventure_reward=profile.award_adventure(adventure_id,battle.run_result())
+				status=("首次通關！" if adventure_reward.get("first",false) else "通關！")+"金幣 +%d  EXP +%d" % [adventure_reward.get("gold",0),adventure_reward.get("xp",0)]
+			elif stage_region>=0:
 				var earned=profile.award_stage(stage_region,stage_difficulty)
 				reward=earned.get("card","")
 				status=("首次通關！" if earned.get("first",false) else "通關！")+"金幣 +%d" % int(earned.get("gold",0))
@@ -1617,6 +1669,7 @@ func _finish_encounter() -> void:
 		status="戰敗！再次挑戰"
 	else:
 		status="燃珠扣血 %d" % int(battle.last.get("burn_damage",0)) if battle.last.get("burn_damage",0)>0 else ("準備下一回合" if combo>0 else "未消除符石，敵方回合推進")
+		if not adventure_id.is_empty(): status="第%d/%d層 · %s" % [battle.floor_index+1,battle.encounters.size(),status]
 
 func _sync_display() -> void:
 	shown_enemy_hp=battle.enemy_hp
@@ -1911,6 +1964,7 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false, squash: Vecto
 func _draw() -> void:
 	if home_open:
 		_draw_home()
+		_draw_adventure()
 		_draw_trials()
 		_draw_summon()
 		_draw_inventory()
@@ -1970,10 +2024,12 @@ func _draw() -> void:
 	_plate(RESET_RECT,Color("#203c49"),GOLD)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(HOME_RECT,Color("#203c49"),GOLD)
-	_center_text("返回主塔",HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_center_text("返回冒險" if not adventure_id.is_empty() else "返回主塔",HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(INVENTORY_RECT,Color("#203c49"),GOLD)
 	_center_text("背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
+	_draw_enemy_help()
+	_draw_adventure_result()
 	_draw_inventory()
 	_draw_card_detail()
 
@@ -2007,6 +2063,8 @@ func _draw_home() -> void:
 	draw_line(Vector2(130,120),Vector2(503,120),Color(GOLD,0.23),1,true)
 	_plate(HOME_TRIALS,Color("#223c48"),GOLD,true)
 	_center_text("五屬試煉",HOME_TRIALS.get_center()+Vector2(0,7),19,GOLD)
+	_plate(HOME_ADVENTURE,Color("#285a56"),GOLD,true)
+	_center_text("冒險 · 主線與挑戰",HOME_ADVENTURE.get_center()+Vector2(0,7),21,GOLD)
 	# The tap area is on the tower, not a fake region or server.
 	var pulse=0.58+0.16*sin(time_clock*2.0)
 	var gate=Vector2(270,551)
@@ -2019,9 +2077,9 @@ func _draw_home() -> void:
 	_plate(HOME_CHALLENGE,Color("#163b40"),Color("#e7c179"),true)
 	_glyph("sword",Vector2(108,713),GOLD)
 	_text("繼續挑戰" if challenge_started and battle.outcome=="active" else "進入主塔",150,700,27,Color("#f9ebc7"))
-	_text(("%s · 第 %d / %d 層" % [Stages.NAMES[stage_region] if stage_region>=0 else "灰岩之境",battle.floor_index+1 if challenge_started and battle.outcome=="active" else 1,battle.encounters.size()]),150,729,17,Color("#b9d9d5"))
+	_detail_fit_text(("%s · 第 %d / %d 層" % [Adventure.get_stage(adventure_id).name if not adventure_id.is_empty() else (Stages.NAMES[stage_region] if stage_region>=0 else "灰岩之境"),battle.floor_index+1 if challenge_started and battle.outcome=="active" else 1,battle.encounters.size()]),150,729,350,17,Color("#b9d9d5"))
 	# Progress only reflects real state.
-	for j in range(battle.encounters.size()):
+	for j in range(mini(5,battle.encounters.size())):
 		var q=Vector2(392+j*19,712)
 		var c=GOLD if challenge_started and j<=battle.floor_index else Color("#58767c")
 		draw_colored_polygon(PackedVector2Array([q+Vector2(0,-7),q+Vector2(6,0),q+Vector2(0,7),q+Vector2(-6,0)]),c)
@@ -2044,7 +2102,7 @@ func _draw_home() -> void:
 
 func _draw_battle() -> void:
 	# Full-bleed arena, no top header or side panels.
-	_crop_texture(STAGE_ART[stage_region] if stage_region>=0 else ARENA_ART,Rect2(0,0,540,365))
+	_crop_texture(STAGE_ART[int(Adventure.get_stage(adventure_id).background)] if not adventure_id.is_empty() else (STAGE_ART[stage_region] if stage_region>=0 else ARENA_ART),Rect2(0,0,540,365))
 	draw_rect(Rect2(0,0,540,365),Color(0.025,0.055,0.12,0.05))
 	var states=shown_enemies if resolving else battle.enemy_states()
 	if states.is_empty():
@@ -2118,6 +2176,198 @@ func stop_asset_sounds() -> void:
 		player.stop()
 		player.stream=null
 
+func _adv_cat_rect(i: int) -> Rect2:
+	return Rect2(22+i*124,82,120,48)
+
+func _adv_chapter_rect(i: int) -> Rect2:
+	return Rect2(24+i*165,145,160,42)
+
+func _adv_row(i: int) -> Rect2:
+	return Rect2(24,205+i*130,492,120)
+
+func _adv_preset(i: int) -> Rect2:
+	return Rect2(25+i*99,815,94,40)
+
+func _adv_list() -> Array:
+	var list=Adventure.by_category(ADV_KEYS[adventure_category])
+	if adventure_category==0: return list.slice(adventure_chapter*4,adventure_chapter*4+4)
+	return list
+
+func _adventure_press(pos: Vector2) -> void:
+	if ADV_BACK.has_point(pos):
+		if not adventure_detail.is_empty():
+			adventure_detail=""
+			adventure_confirm=false
+		else:
+			adventure_open=false
+		return
+	if adventure_detail.is_empty():
+		for i in range(4):
+			if _adv_cat_rect(i).has_point(pos):
+				adventure_category=i
+				if i==1:
+					trial_open=true
+					adventure_category=0
+				return
+		if adventure_category==0:
+			for i in range(3):
+				if _adv_chapter_rect(i).has_point(pos):
+					adventure_chapter=i
+					return
+		var list=_adv_list()
+		for i in range(list.size()):
+			if _adv_row(i).has_point(pos):
+				adventure_detail=list[i].id
+				adventure_floor=0
+				adventure_confirm=false
+				return
+	else:
+		var stage=Adventure.get_stage(adventure_detail)
+		if ADV_FLOOR_PREV.has_point(pos):
+			adventure_floor=maxi(0,adventure_floor-1)
+			return
+		if ADV_FLOOR_NEXT.has_point(pos):
+			adventure_floor=mini(stage.floors.size()-1,adventure_floor+1)
+			return
+		for i in range(5):
+			if _adv_preset(i).has_point(pos):
+				if not _growth_locked():
+					profile.switch_preset(i)
+					_apply_team_change()
+				return
+		if ADV_START.has_point(pos) and profile.adventure_unlocked(stage.id):
+			var same=adventure_id==stage.id and challenge_started and battle.outcome=="active"
+			if not same and challenge_started and _growth_locked() and not adventure_confirm:
+				adventure_confirm=true
+				return
+			if not same:
+				adventure_id=stage.id
+				stage_region=-1
+				_reset_run()
+			adventure_open=false
+			adventure_confirm=false
+			home_open=false
+			challenge_started=true
+			if sound_enabled and music_player!=null and not music_player.playing: music_player.play()
+
+func _draw_adventure() -> void:
+	if not adventure_open: return
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.25,0.30,0.42))
+	draw_rect(Rect2(0,0,540,960),Color(0.02,0.05,0.09,0.9))
+	_plate(Rect2(14,12,512,62),Color("#192e42"),GOLD,true)
+	if adventure_detail.is_empty():
+		_center_text("星痕冒險",Vector2(270,52),28,GOLD)
+		for i in range(4):
+			var r=_adv_cat_rect(i)
+			_plate(r,Color("#285a56") if i==adventure_category else Color("#192938"),GOLD,i==adventure_category)
+			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),17)
+		if adventure_category==0:
+			for i in range(3):
+				var r=_adv_chapter_rect(i)
+				_plate(r,Color("#285a56") if adventure_chapter==i else Color("#192938"),GOLD,adventure_chapter==i)
+				_center_text(["星痕邊境","破碎王國","神代遺跡"][i],r.get_center()+Vector2(0,5),18)
+		else:
+			_center_text("永久開放 · 可重複挑戰",Vector2(270,174),19,GOLD)
+		var list=_adv_list()
+		for i in range(list.size()):
+			var stage: Dictionary=list[i]
+			var r=_adv_row(i)
+			var unlocked=profile.adventure_unlocked(stage.id)
+			_plate(r,Color("#1d3043"),GOLD if unlocked else Color("#68748a"))
+			_crop_texture(STAGE_ART[int(stage.background)],Rect2(r.position+Vector2(5,5),Vector2(126,110)))
+			_text(("%d-%d " % [adventure_chapter+1,i+1] if adventure_category==0 else "")+stage.name,166,r.position.y+30,21,GOLD if unlocked else Color("#9ca9b7"))
+			_text("%d★ · %d層 · 推薦 Lv.%d" % [int(stage.stars),stage.floors.size(),int(stage.recommended)],166,r.position.y+56,16)
+			var labels=Adventure.stage_labels(stage)
+			_detail_fit_text(" · ".join(labels.slice(0,3)) if not labels.is_empty() else "基礎戰鬥",166,r.position.y+81,334,14)
+			_text("已通關" if profile.adventure_clears.has(stage.id) else ("可挑戰" if unlocked else "尚未解鎖"),166,r.position.y+104,15,Color("#adddcc") if unlocked else Color("#a5aabb"))
+			_text("首通 +%d金幣" % int(stage.reward.first_gold),341,r.position.y+104,14,GOLD)
+	else:
+		var stage=Adventure.get_stage(adventure_detail)
+		_center_text(stage.name,Vector2(270,52),27,GOLD)
+		_crop_texture(STAGE_ART[int(stage.background)],Rect2(24,85,492,155))
+		_plate(Rect2(30,201,480,38),Color("#192e42"),GOLD)
+		_center_text("%s · %d★ · %d層 · 推薦 Lv.%d" % [stage.chapter,int(stage.stars),stage.floors.size(),int(stage.recommended)],Vector2(270,226),17,GOLD)
+		_detail_fit_text(stage.story,28,263,484,17)
+		_text("重複：金幣 %d · EXP %d／隊員" % [int(stage.reward.gold),int(stage.reward.xp)],28,291,18)
+		_text("首通額外 +%d金幣 · %s" % [int(stage.reward.first_gold),"已領取" if profile.adventure_clears.has(stage.id) else "未領取"],28,318,17,GOLD)
+		_text("額外挑戰（每項一次 +%d金幣）" % int(stage.reward.objective_gold),28,350,17,GOLD)
+		for i in range(3):
+			var done=i in profile.adventure_goals.get(stage.id,[])
+			_text(("已達成 · " if done else "未達成 · ")+Adventure.objective_label(stage.objectives[i]),36,378+i*25,16,Color("#adddcc") if done else Color.WHITE)
+		var floor: Dictionary=stage.floors[adventure_floor]
+		_plate(Rect2(24,461,492,175),Color("#1d3043"),GOLD)
+		_text("第%d層 · %s" % [adventure_floor+1,floor.name],36,487,19,GOLD)
+		_text("生命 %d · 攻 %d · CD %d" % [int(floor.hp),int(floor.attack),int(floor.period)],36,510,15)
+		var labels=Adventure.enemy_labels(floor)
+		if floor.get("allies",[]).size()>0: labels.append("另有%d名護衛" % floor.allies.size())
+		_detail_fit_text(" · ".join(labels) if not labels.is_empty() else "基礎攻擊",36,534,468,16)
+		for i in range(floor.get("phases",[]).size()):
+			var phase=floor.phases[i]
+			_detail_fit_text("第%d階段：%s · 攻%d CD%d" % [i+2," · ".join(Adventure.enemy_labels(phase)),int(phase.attack),int(phase.period)],36,557+i*20,468,14)
+		_plate(ADV_FLOOR_PREV,Color("#294361"),GOLD)
+		_center_text("上一層",ADV_FLOOR_PREV.get_center()+Vector2(0,5),14)
+		_plate(ADV_FLOOR_NEXT,Color("#294361"),GOLD)
+		_center_text("下一層",ADV_FLOOR_NEXT.get_center()+Vector2(0,5),14)
+		_center_text("樓層 %d/%d" % [adventure_floor+1,stage.floors.size()],Vector2(270,621),17)
+		_text("目前隊伍："+str(profile.presets[profile.preset_index].name),28,670,19,GOLD)
+		for i in range(6):
+			var id=profile.team_ids[i]
+			var card=profile.catalog[id]
+			var typ=Battle.ELEMENTS.find(card.element)
+			var r=Rect2(24+i*82,686,76,82)
+			_plate(r,Color("#1d3043"),GOLD if id==profile.leader_id else COLORS[typ])
+			_crop_texture(_card_texture(id,typ),Rect2(r.position+Vector2(4,4),Vector2(68,57)))
+			_center_text("Lv.%d" % int(profile.state_for(id).level),r.position+Vector2(38,75),13)
+		_center_text("切換隊伍預設" if not _growth_locked() else "戰鬥中隊伍鎖定",Vector2(270,796),15)
+		for i in range(5):
+			var r=_adv_preset(i)
+			_plate(r,Color("#285a56") if i==profile.preset_index else Color("#192938"),GOLD,i==profile.preset_index)
+			_center_text("隊伍%d" % (i+1),r.get_center()+Vector2(0,5),16)
+		_plate(ADV_START,Color("#285a56") if profile.adventure_unlocked(stage.id) else Color("#344052"),GOLD)
+		_center_text("再次確認切換" if adventure_confirm else ("進入關卡" if profile.adventure_unlocked(stage.id) else "尚未解鎖"),ADV_START.get_center()+Vector2(0,6),20,GOLD)
+		if not profile.adventure_unlocked(stage.id):
+			_center_text("先通關 "+Adventure.get_stage(stage.requires).name,Vector2(270,877),15)
+		elif adventure_confirm: _center_text("切換會放棄目前戰鬥",Vector2(270,877),15)
+	_plate(ADV_BACK,Color("#294361"),GOLD)
+	_center_text("返回主塔" if adventure_detail.is_empty() else "返回關卡",ADV_BACK.get_center()+Vector2(0,6),20)
+
+func _enemy_help_rect(i: int) -> Rect2:
+	var area=_enemy_area(i)
+	if adventure_id.is_empty(): return Rect2(area.get_center().x-75,120,150,32)
+	var data: Dictionary=battle.enemy_states()[i].data
+	var sprite: Texture2D=ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)]
+	sprite=FULL_HERO_ART.get(str(data.get("art","")),sprite)
+	var h=sprite.get_size()
+	var max_width=area.size.x-22 if battle.enemies.size()>1 else 410.0
+	var height=h.y*minf(max_width/h.x,278.0/h.y)
+	var head=maxf(39,343-height)
+	return Rect2(area.get_center().x-75,head+31,150,32)
+
+func _draw_enemy_help() -> void:
+	if enemy_help<0: return
+	var data: Dictionary=battle.enemy_states()[enemy_help].data
+	draw_rect(Rect2(0,0,540,960),Color(0,0,0,0.74))
+	_plate(Rect2(36,238,468,484),Color("#1d3043"),GOLD,true)
+	_center_text(data.name+" · 敵技",Vector2(270,283),24,GOLD)
+	var labels=Adventure.enemy_labels(data)
+	if labels.is_empty(): labels=["普通攻擊"]
+	for i in range(labels.size()):
+		_detail_fit_text("· "+labels[i],62,331+i*29,420,18)
+	_detail_fit_text("未達解盾條件：普通／追打傷害 %d%%" % (20 if data.get("fixed_stats",false) else 25),62,594,416,17,GOLD)
+	_detail_fit_text("主動直傷不得代替實際消除；護甲另計" if data.get("fixed_stats",false) else "依既有屬性／連擊盾規則結算",62,624,416,16)
+	_plate(Rect2(110,655,320,48),Color("#294361"),GOLD)
+	_center_text("點擊關閉",Vector2(270,685),20,GOLD)
+
+func _draw_adventure_result() -> void:
+	if adventure_id.is_empty() or battle.outcome=="active" or battle.outcome=="floor_clear" or resolving: return
+	_plate(Rect2(54,220,432,132),Color("#192e42"),GOLD,true)
+	_center_text("挑戰成功" if battle.outcome=="won" else "挑戰失敗",Vector2(270,255),25,GOLD)
+	if battle.outcome=="won":
+		_center_text("金幣 +%d · EXP +%d" % [adventure_reward.get("gold",0),adventure_reward.get("xp",0)],Vector2(270,287),19)
+		_center_text("新達成目標 %d 項" % adventure_reward.get("goals",[]).size(),Vector2(270,319),17)
+	else:
+		_center_text("可重新挑戰或返回冒險",Vector2(270,302),18)
+
 func _trial_region_rect(i: int) -> Rect2:
 	return Rect2(28,115+i*90,484,80)
 
@@ -2125,17 +2375,19 @@ func _trial_difficulty_rect(i: int) -> Rect2:
 	return Rect2(29+i*122,585,116,55)
 
 func _start_trial(region: int,difficulty: int) -> void:
-	var same=stage_region==region and stage_difficulty==difficulty
+	var same=adventure_id.is_empty() and stage_region==region and stage_difficulty==difficulty
 	if not same and challenge_started and battle.encounter_started and battle.outcome=="active" and (not trial_confirm or trial_confirm_target!=Vector2i(region,difficulty)):
 		trial_confirm=true
 		trial_confirm_target=Vector2i(region,difficulty)
 		return
 	if not same or not challenge_started or battle.outcome!="active":
+		adventure_id=""
 		stage_region=region
 		stage_difficulty=difficulty
 		_reset_run()
 	trial_confirm=false
 	trial_open=false
+	adventure_open=false
 	home_open=false
 	challenge_started=true
 	if sound_enabled and music_player!=null and not music_player.playing:
@@ -2250,6 +2502,12 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 	elif data.skill=="combo_guard":
 		_panel(Rect2(head.x-65,head.y+29,130,22),Color("#172031"),GOLD,4)
 		_center_text("4 Combo 盾",head+Vector2(0,45),13)
+	if not adventure_id.is_empty() or not Adventure.enemy_labels(data).is_empty():
+		var labels=Adventure.enemy_labels(data)
+		var hint=_enemy_help_rect(index)
+		_panel(hint,Color("#172031"),GOLD,4)
+		var hint_text="第%d/%d階段" % [int(data.phase_index),int(data.phase_total)] if data.has("phase_index") else (str(labels[0]) if not labels.is_empty() else "普通")
+		_detail_fit_text("敵技 · "+hint_text,hint.position.x+5,hint.position.y+21,140,13,GOLD)
 	if multi and battle.target_index==index:
 		draw_arc(Vector2(x,344),34,0,TAU,36,Color(GOLD,0.9),2,true)
 

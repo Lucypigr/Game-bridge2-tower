@@ -1,0 +1,77 @@
+extends RefCounted
+static var cache: Array=[]
+static func all() -> Array:
+	if cache.is_empty():
+		cache=JSON.parse_string(FileAccess.get_file_as_string("res://data/adventure.json")).stages
+	return cache
+
+static func get_stage(id: String) -> Dictionary:
+	for stage in all():
+		if stage.id==id:
+			return stage
+	return {}
+
+static func by_category(category: String) -> Array:
+	return all().filter(func(stage): return stage.category==category)
+
+static func guard_label(guard: Dictionary) -> String:
+	var v=int(guard.value)
+	var colors=["水","火","木","光","暗","心"]
+	match str(guard.type):
+		"natural": return "自然連擊 ≥%d" % v
+		"first": return "首批連擊 ≥%d" % v
+		"element": return "實消%s符石" % colors[v]
+		"first_element": return "首批消%s符石" % colors[v]
+		"colors": return "實消%d種攻擊屬性" % v
+		"enhanced": return "實消%d顆強化珠" % v
+		"forbid": return "首批禁消%s符石" % colors[v]
+	return ""
+
+static func enemy_labels(enemy: Dictionary) -> Array:
+	var labels=[]
+	if enemy.has("natural_guard"): labels.append("自然連擊 ≥%d" % int(enemy.natural_guard))
+	if enemy.has("element_guard"): labels.append(["水","火","木","光","暗"][int(enemy.element_guard)]+"屬實消攻擊")
+	if enemy.get("skill","")=="combo_guard": labels.append("4 Combo 盾")
+	if enemy.get("skill","") in ["corrupt","shift"]: labels.append("心符石轉化")
+	for guard in enemy.get("guards",[]):
+		labels.append(guard_label(guard))
+	if int(enemy.get("defense",0))>0: labels.append("防禦 %d" % int(enemy.defense))
+	if int(enemy.get("entry_cd",0))>0: labels.append("進場 CD +%d" % int(enemy.entry_cd))
+	if int(enemy.get("skill_limit",0))>0: labels.append("每回合技能限%d次" % int(enemy.skill_limit))
+	var mark=int(enemy.get("hazard",0))
+	if mark>0: labels.append(["","強化珠","鎖定珠","冰凍珠","燃燒珠"][mark])
+	if enemy.get("skill","")=="enrage": labels.append("半血狂暴")
+	if enemy.get("skill","")=="drain": labels.append("反擊回復")
+	if enemy.get("phases",[]).size()>0: labels.append("%d階段首領" % (enemy.phases.size()+1))
+	return labels
+
+static func stage_labels(stage: Dictionary) -> Array:
+	var labels=[]
+	for floor in stage.floors:
+		for unit in [floor]+floor.get("allies",[])+floor.get("phases",[]):
+			for label in enemy_labels(unit):
+				if not label in labels: labels.append(label)
+		if floor.get("allies",[]).size()>0 and not "雙敵人" in labels: labels.append("雙敵人")
+	return labels
+
+static func drops(stage: Dictionary) -> Dictionary:
+	var total={"gold":0,"xp":0}
+	for floor in stage.floors:
+		for unit in [floor]+floor.get("allies",[]):
+			total.gold+=int(unit.get("drop",{}).get("gold",0))
+			total.xp+=int(unit.get("drop",{}).get("xp",0))
+	return total
+
+static func objective_label(obj: Dictionary) -> String:
+	match str(obj.type):
+		"turns": return "%d回合內通關" % int(obj.value)
+		"hp": return "通關生命 ≥%d%%" % roundi(float(obj.value)*100)
+		"combo": return "達成%d自然Combo" % int(obj.value)
+	return ""
+
+static func achieved(obj: Dictionary, result: Dictionary) -> bool:
+	match str(obj.type):
+		"turns": return int(result.get("turns",999999))<=int(obj.value)
+		"hp": return float(result.get("hp_fraction",0))>=float(obj.value)
+		"combo": return int(result.get("max_combo",0))>=int(obj.value)
+	return false

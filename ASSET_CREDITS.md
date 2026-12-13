@@ -209,3 +209,7 @@ Font: Noto Sans CJK TC, subset and renamed Astral Mythic UI (assets/visual/astra
 
 ### V1.11.0 — Team resonance
 - `assets/visual/astral_resonance.otf`: renamed Traditional Chinese glyph subset of Noto Sans CJK TC Regular (Noto project authors, SIL OFL 1.1; see bundled `assets/visual/FONT_LICENSE.txt`); no new character art.
+
+### V1.12.0 — Adventure
+- Reuses the previously credited enemy illustrations, existing card portrait art, scenery, and audio; no new character or enemy illustration, no added AI art.
+- `assets/visual/astral_adventure.otf`: renamed Traditional Chinese glyph subset of Noto Sans CJK TC Regular (Noto project authors, SIL OFL 1.1; bundled `assets/visual/FONT_LICENSE.txt`). The previously recorded JewelSaviorFREE reporting form 404 remains unresolved; report remains outstanding.

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Resonance=preload("res://scripts/resonance.gd")
+const Adventure=preload("res://scripts/adventure.gd")
 const Stages=preload("res://scripts/stages.gd")
 const STARTERS=["W001","F001","G001","L001","D001","W002"]
 const SAVE_PATH="user://astral_relics_profile.json"
@@ -18,6 +19,8 @@ var gold=0
 var clears=0
 var free_summon_used=false
 var stage_clears: Dictionary={}
+var adventure_clears: Dictionary={}
+var adventure_goals: Dictionary={}
 var skill_levels: Dictionary={}
 const SKILL_MAX=5
 const SKILL_COST=80
@@ -47,6 +50,8 @@ func setup(cards: Array) -> void:
 	clears=0
 	free_summon_used=false
 	stage_clears.clear()
+	adventure_clears.clear()
+	adventure_goals.clear()
 	skill_levels.clear()
 	summon_rng.randomize()
 	growth.clear()
@@ -216,7 +221,7 @@ func rename_preset(name_text: String) -> bool:
 
 func snapshot() -> Dictionary:
 	recheck_resonance()
-	return {"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
+	return {"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2 and raw.get("version",0)!=3):
@@ -318,6 +323,25 @@ func restore(raw) -> bool:
 			new_presets[i]={"name":entry.name,"team":members,"leader":entry.leader,"resonance":rid}
 		if new_presets[new_index].team!=new_team or new_presets[new_index].leader!=new_leader:
 			return false
+	var new_adventure={}
+	var new_goals={}
+	var saved_adventure=raw.get("adventure_clears",{})
+	var saved_goals=raw.get("adventure_goals",{})
+	if not saved_adventure is Dictionary or not saved_goals is Dictionary: return false
+	for stage in Adventure.all():
+		if saved_adventure.has(stage.id):
+			if saved_adventure[stage.id]!=true or (stage.requires!="" and not new_adventure.has(stage.requires)): return false
+			new_adventure[stage.id]=true
+		if saved_goals.has(stage.id):
+			if not new_adventure.has(stage.id) or not saved_goals[stage.id] is Array: return false
+			var goals: Array[int]=[]
+			for value in saved_goals[stage.id]:
+				if not (value is int or value is float) or int(value)!=value or value<0 or value>=3 or int(value) in goals: return false
+				goals.append(int(value))
+			new_goals[stage.id]=goals
+	if new_adventure.size()!=saved_adventure.size() or new_goals.size()!=saved_goals.size(): return false
+	adventure_clears=new_adventure
+	adventure_goals=new_goals
 	presets=new_presets
 	preset_index=new_index
 	resonance_id=presets[preset_index].resonance
@@ -442,6 +466,33 @@ func award_stage(region: int,difficulty: int) -> Dictionary:
 	for member in team_ids:
 		add_xp(member,CLEAR_XP)
 	return {"first":first,"gold":money,"card":drop}
+
+func adventure_unlocked(id: String) -> bool:
+	var stage=Adventure.get_stage(id)
+	return not stage.is_empty() and (stage.requires=="" or adventure_clears.has(stage.requires))
+
+func award_adventure(id: String, result: Dictionary) -> Dictionary:
+	if not adventure_unlocked(id) or not result.get("won",false):
+		return {}
+	var stage=Adventure.get_stage(id)
+	var first=not adventure_clears.has(id)
+	var reward=stage.reward
+	var drops=Adventure.drops(stage)
+	var money=int(drops.gold)+(int(reward.first_gold) if first else 0)
+	var claimed: Array=adventure_goals.get(id,[])
+	var newly=[]
+	for i in range(stage.objectives.size()):
+		if not i in claimed and Adventure.achieved(stage.objectives[i],result):
+			claimed.append(i)
+			newly.append(i)
+			money+=int(reward.objective_gold)
+	adventure_clears[id]=true
+	adventure_goals[id]=claimed
+	gold+=money
+	clears+=1
+	for member in team_ids:
+		add_xp(member,int(drops.xp))
+	return {"first":first,"gold":money,"xp":int(drops.xp),"goals":newly}
 
 func load_progress(path: String=SAVE_PATH) -> bool:
 	var contents=""
