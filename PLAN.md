@@ -83,5 +83,7 @@ V1.8 advanced combat:
 - 16張角色共32種分支，W001/F001/G001/L001/D001/W002、SP01–SP05、OL01–OL05。沿用既有進化20%三圍與原技能資料，戰鬥建立副本才套用分支；首次追打有限、OL01護盾以最大生命10%為上限且回合結束失效，OL02低血有效攻擊回復2%。既有開場通常 CD 0，技能型昇華在有進場干擾時減1，否則首次施技減1（最低1）。
 - 覺醒聖域 AW01–AW05 各5層，主線 M08 後解鎖。有效通關僅記錄實際上陣，已滿級、進化、昇華IV且屬性相符者才可完成試煉。一般解放600金幣、霸主1000金幣，免費切換分支。長期挑戰每完成獎勵區段記1次有效通關（未完成區段退出不計），快照鎖定養成。
 - 養成畫面：一/十/至滿級次數精算、三圍預覽、技能冷卻和進化費用、昇華節點、解放條件及分支比較，保留90張立繪。
-- 驗證：Godot 4.4.1 既有七套測試通過（包括834項挑戰檢查），新增昇華測試涵蓋全部卡片、32分支及試煉。受控盤面不等同真人試玩。GitHub Actions、Web匯出及正式瀏覽器結果待確認；iPhone真機未測試。
+- 驗證：Godot 4.4.1 既有七套測試通過（包括834項挑戰檢查），新增954項昇華測試全部通過，五試煉各由兩種受控盤面隊伍通過。受控盤面不等同真人試玩。GitHub Actions 匯入、測試、畫面擷取、Web匯出及Pages部署全部成功。正式版540×960觸控Chrome回歸通過：移珠、樓層快照恢復、批次強化、昇華、潛能解放、分支切換與重新載入。首輪合成測試存檔缺五組預設而被正確拒絕，修正後第二輪成功，未改動正式遊戲。iPhone真機未測試。
 - 資料：data/growth.json、data/awakening.json；實作：scripts/growth.gd、profile.gd、battle.gd、challenge.gd、main.gd、adventure.gd；測試：tests/growth_test.gd。
+
+- 發布：4090f52171a0840c42dc001f99452f3fd4ac1bdd，https://lucypigr.github.io/Game-bridge2-tower/ （version.json 實測 1.15.0）。Actions：https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49106306761 ；手機尺寸驗證：https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49106813365 。
