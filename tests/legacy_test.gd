@@ -8,7 +8,7 @@ func _run():
 	var p=P.new()
 	p.setup(cards)
 	var legacy=A.by_category("legacy")
-	check(legacy.size()==10 and cards.size()==90 and A.all().filter(func(s): return s.category!="awakening").size()==30,"catalog totals")
+	check(legacy.size()==10 and cards.size()==90 and A.all().filter(func(s): return s.category!="awakening").size()==34,"catalog totals")
 	var total=0
 	var ids=[]
 	for stage in legacy:

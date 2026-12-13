@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
+	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW").begins_with("chapter4_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
 	if OS.get_environment("RELIC_VIEW").begins_with("polish_"):
@@ -45,6 +45,19 @@ func _run() -> void:
 				scene._press(scene.HOME_CHALLENGE.get_center(),0)
 				scene.battle.artifact_energy=6
 				if view=="artifact_cast": scene._press(scene.ARTIFACT_BUTTON.get_center(),0)
+	if OS.get_environment("RELIC_VIEW").begins_with("chapter4_"):
+		var view=OS.get_environment("RELIC_VIEW")
+		for i in range(1,16): scene.profile.award_adventure("M%02d"%i,{"won":true})
+		scene._press(scene.HOME_ADVENTURE.get_center(),0)
+		scene._press(scene._adv_chapter_rect(3).get_center(),0)
+		if view!="chapter4_list":
+			scene._press(scene._adv_row(3).get_center(),0)
+			scene.adventure_floor=5
+			if view=="chapter4_boss":
+				scene._press(scene.ADV_START.get_center(),0)
+				scene.battle._load_floor(5)
+				scene.battle.entry_marks(scene.model)
+				scene._sync_display()
 	if OS.get_environment("RELIC_VIEW")=="awakening":
 		scene.home_open=true
 		for i in range(1,9): scene.profile.award_adventure("M%02d"%i,{"won":true})

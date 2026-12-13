@@ -88,11 +88,11 @@ func simulate(stage: Dictionary,ids: Array,level: int,rid: String,label: String)
 func _run():
 	cards=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json")).cards
 	var all=A.all().filter(func(stage): return stage.category!="legacy" and stage.category!="awakening")
-	check(all.size()==20 and cards.size()==90,"20 original stages and 90 cards")
+	check(all.size()==24 and cards.size()==90,"24 main/resource/extreme stages and 90 cards")
 	var floor_total=0
 	var ids={}
 	var enemy_ids={}
-	var counts=[3,3,3,4,4,4,4,5,4,5,5,6,3,3,3,6,6,7,8,10]
+	var counts=[3,3,3,4,4,4,4,5,4,5,5,6,5,5,6,6,3,3,3,6,6,7,8,10]
 	for i in range(all.size()):
 		var stage: Dictionary=all[i]
 		floor_total+=stage.floors.size()
@@ -104,7 +104,7 @@ func _run():
 				enemy_ids[unit.id]=true
 				for phase in unit.get("phases",[]):
 					check(int(phase.hp)>0 and int(phase.period)>0 and not phase.guards.is_empty(),"phase "+unit.id)
-	check(floor_total==96,"96 specified floors")
+	check(floor_total==118,"118 specified floors")
 	var data=B.summarize_turn([g(0),g(1),g(2,1,2),g(5,1)],2)
 	check(data.first_combo==2 and data.cascade_combo==2 and data.natural_combo==4 and data.enhanced[2]==2 and data.casts==2,"wave data")
 	var pairs=[
@@ -196,6 +196,21 @@ func _run():
 	var restored=P.new()
 	restored.setup(cards)
 	check(restored.restore(JSON.parse_string(JSON.stringify(p.snapshot()))) and restored.snapshot()==p.snapshot(),"save roundtrip")
+	# Fourth chapter unlock, one-time rewards and old save compatibility.
+	var chapter_profile=P.new()
+	chapter_profile.setup(cards)
+	check(not chapter_profile.adventure_unlocked("M13"),"chapter four locked before M12")
+	for n in range(1,13):
+		chapter_profile.award_adventure("M%02d"%n,win)
+	check(chapter_profile.adventure_unlocked("M13") and not chapter_profile.adventure_unlocked("M14"),"chapter four sequential unlock")
+	for n in range(13,17):
+		var id="M%02d"%n
+		var run=chapter_profile.begin_adventure(id)
+		var reward=chapter_profile.award_adventure(id,win,run)
+		check(reward.first and reward.goals.size()==3 and chapter_profile.award_adventure(id,win,run).is_empty(),"chapter four settlement "+id)
+		var again=chapter_profile.award_adventure(id,win,chapter_profile.begin_adventure(id))
+		check(not again.first and again.gold==int(A.get_stage(id).reward.gold),"chapter four repeat "+id)
+	check(restored.restore(JSON.parse_string(JSON.stringify(chapter_profile.snapshot()))) and restored.adventure_clears.has("M16"),"chapter four save roundtrip")
 	# Real scene routes and actual screen interactions.
 	var scene=Scene.instantiate()
 	scene.save_enabled=false
@@ -216,6 +231,16 @@ func _run():
 	check(scene.enemy_help==-1,"dismiss enemy details")
 	scene._press(scene.HOME_RECT.get_center(),0)
 	check(scene.adventure_open and scene.adventure_detail=="M01","return adventure")
+	scene._press(scene.ADV_BACK.get_center(),0)
+	scene._press(scene._adv_chapter_rect(3).get_center(),0)
+	check(scene.adventure_chapter==3 and scene._adv_list().size()==4 and scene._adv_list()[0].id=="M13","chapter four touch tab")
+	scene._press(scene._adv_row(0).get_center(),0)
+	check(scene.adventure_detail=="M13","chapter four detail")
+	scene._press(scene.ADV_START.get_center(),0)
+	check(scene.adventure_open and scene.adventure_id=="M01","locked chapter four cannot enter")
+	for n in range(1,13): scene.profile.award_adventure("M%02d"%n,win)
+	scene._press(scene.ADV_START.get_center(),0)
+	check(scene.adventure_id=="M13" and scene.battle.encounters.size()==5,"enter unlocked chapter four")
 	scene.queue_free()
 	await process_frame
 	# Actual battle model on controlled matched boards for seven archetypes.
@@ -235,6 +260,10 @@ func _run():
 	check(simulate(A.get_stage("M12"),black,50,"rainbow","black-gold"),"black gold wins")
 	for id in ["M05","M06","M07","M10","M11"]:
 		check(simulate(A.get_stage(id),rainbow,int(A.get_stage(id).recommended)+5,"rainbow","five-color"),id+" main win")
+	for id in ["M13","M14","M15","M16"]:
+		var level=int(A.get_stage(id).recommended)+5
+		check(simulate(A.get_stage(id),rainbow,level,"rainbow","five-color"),id+" main rainbow")
+		check(simulate(A.get_stage(id),machine,level,"machine","machine"),id+" main machine")
 	for id in ["X01","X02","X03","X04","X05"]:
 		var level=70 if id in ["X01","X02"] else (80 if id in ["X03","X04"] else 90)
 		check(simulate(A.get_stage(id),machine,level,"machine","machine"),id+" machine strategy")

@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.16.1")
+TARGET = os.environ.get("TARGET_VERSION", "1.17.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -287,4 +287,32 @@ with sync_playwright() as pw:
     tap(135,32)
     capture("polish-multi-enemy-detail")
     print("PASS: mobile real touch victory, full-screen result, rapid confirmation, home and reload",flush=True)
+    # Use a synthetic old save that has cleared M12 but not M13.
+    chapter_fixture = dict(version=1, owned=team, team=team, leader=team[0], gold=1000, clears=0,
+                           adventure_clears={f"M{i:02}": True for i in range(1,13)})
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(chapter_fixture))})")
+    page.reload(wait_until="domcontentloaded", timeout=90000)
+    ready()
+    def region_delta(a, b, rect):
+        def crop(data):
+            return Image.open(io.BytesIO(data)).convert("RGB").crop(rect)
+        return sum(ImageStat.Stat(ImageChops.difference(crop(a),crop(b))).mean)/3
+    tap(362,178)
+    prior = capture("chapter4-before")
+    tap(452,166)
+    chapter = capture("chapter4-list")
+    assert region_delta(prior, chapter, (24,205,516,725)) > 2
+    tap(270,265)
+    detail = capture("chapter4-detail")
+    assert region_delta(chapter, detail, (24,205,516,725)) > 2
+    tap(472,616)
+    preview = capture("chapter4-floor-preview")
+    assert region_delta(detail, preview, (24,461,516,636)) > 0.5
+    tap(396,922)
+    battle = capture("chapter4-battle")
+    assert region_delta(preview, battle, (24,470,516,878)) > 3
+    page.reload(wait_until="domcontentloaded", timeout=90000)
+    ready()
+    assert save()["adventure_clears"].get("M12") and not save()["adventure_clears"].get("M13")
+    print("PASS: chapter four mobile touch, floor preview, battle entry and old-save reload",flush=True)
     browser.close()

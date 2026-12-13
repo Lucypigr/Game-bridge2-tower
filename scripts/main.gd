@@ -118,6 +118,7 @@ const ADV_START=Rect2(276,898,240,48)
 const ADV_FLOOR_PREV=Rect2(28,596,80,40)
 const ADV_FLOOR_NEXT=Rect2(432,596,80,40)
 const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境","星辰試煉塔","無限迴廊","覺醒聖域"]
+const MAIN_CHAPTERS=["星痕邊境","破碎王國","神代遺跡","星海深處"]
 const ADV_KEYS=["main","","resource","extreme","legacy","tower","infinite","awakening"]
 var adventure_open=false
 var adventure_category=0
@@ -2418,6 +2419,8 @@ func _adv_cat_rect(i: int) -> Rect2:
 	return Rect2(14+i*64,82,63,48)
 
 func _adv_chapter_rect(i: int) -> Rect2:
+	if adventure_category==0:
+		return Rect2(24+i*123,145,119,42)
 	return Rect2(24+i*165,145,160,42)
 
 func _adv_row(i: int) -> Rect2:
@@ -2463,7 +2466,7 @@ func _adventure_press(pos: Vector2) -> void:
 					legacy_page=i
 					return
 		if adventure_category==0:
-			for i in range(3):
+			for i in range(MAIN_CHAPTERS.size()):
 				if _adv_chapter_rect(i).has_point(pos):
 					adventure_chapter=i
 					return
@@ -2521,10 +2524,10 @@ func _draw_adventure() -> void:
 			_draw_long_menu()
 			return
 		if adventure_category==0:
-			for i in range(3):
+			for i in range(MAIN_CHAPTERS.size()):
 				var r=_adv_chapter_rect(i)
 				_plate(r,Color("#285a56") if adventure_chapter==i else Color("#192938"),GOLD,adventure_chapter==i)
-				_center_text(["星痕邊境","破碎王國","神代遺跡"][i],r.get_center()+Vector2(0,5),18)
+				_center_text(MAIN_CHAPTERS[i],r.get_center()+Vector2(0,5),17)
 		elif adventure_category==4:
 			for i in range(2):
 				var r=_adv_chapter_rect(i)
