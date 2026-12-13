@@ -22,6 +22,12 @@ static func guard_label(guard: Dictionary) -> String:
 	var colors=["水","火","木","光","暗","心"]
 	match str(guard.type):
 		"natural": return "自然連擊 ≥%d" % v
+		"total_combo": return "有效 Combo ≥%d" % v
+		"elements": return "實消"+"／".join(g_colors(guard.elements))+"符石"
+		"enhanced_element": return "實消%d粒%s強化珠" % [v,colors[int(guard.element)]]
+		"damage_element": return "指定%s屬傷害" % colors[v]
+		"direct_resist": return "主動直傷抗性 %d%%" % roundi((1-float(guard.get("reduction",0.2)))*100)
+		"first_turn": return "首次有效消珠 · "+guard_label(guard.condition)
 		"first": return "首批連擊 ≥%d" % v
 		"element": return "實消%s符石" % colors[v]
 		"first_element": return "首批消%s符石" % colors[v]
@@ -38,6 +44,9 @@ static func guard_label(guard: Dictionary) -> String:
 		"alternate": return "交替法印："+ "／".join(guard.options.map(func(g): return guard_label(g)))
 	return ""
 
+static func g_colors(elements: Array) -> Array:
+	return elements.map(func(e):return ["水","火","木","光","暗","心"][int(e)])
+
 static func enemy_labels(enemy: Dictionary) -> Array:
 	var labels=[]
 	if enemy.has("natural_guard"): labels.append("自然連擊 ≥%d" % int(enemy.natural_guard))
@@ -45,9 +54,13 @@ static func enemy_labels(enemy: Dictionary) -> Array:
 	if enemy.get("skill","")=="combo_guard": labels.append("4 Combo 盾")
 	if enemy.get("skill","") in ["corrupt","shift"]: labels.append("心符石轉化")
 	for guard in enemy.get("guards",[]):
+		if guard.type=="first_turn" and int(enemy.get("valid_turns",0))>0: continue
 		if guard.type=="alternate" and enemy.has("law_turn"):
 			labels.append("交替法印 · "+guard_label(guard.options[int(enemy.law_turn)%guard.options.size()]))
-		else: labels.append(guard_label(guard))
+		else:
+			var label=guard_label(guard)
+			if guard.has("reduction") and guard.type!="direct_resist": label+=" · 未解%d%%" % roundi(float(guard.reduction)*100)
+			labels.append(label)
 	if int(enemy.get("defense",0))>0: labels.append("防禦 %d" % int(enemy.defense))
 	if int(enemy.get("entry_cd",0))>0: labels.append("進場 CD +%d" % int(enemy.entry_cd))
 	if int(enemy.get("skill_limit",0))>0: labels.append("每回合技能限%d次" % int(enemy.skill_limit))

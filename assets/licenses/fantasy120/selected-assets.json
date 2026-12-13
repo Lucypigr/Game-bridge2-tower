@@ -1,0 +1,142 @@
+{
+  "panel_stone_ornate": {
+    "source": "png/windows_panels/panel_stone_ornate.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 24,
+      "top": 24,
+      "right": 24,
+      "bottom": 24
+    }
+  },
+  "panel_iron_dark": {
+    "source": "png/windows_panels/panel_iron_dark.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 20,
+      "top": 20,
+      "right": 20,
+      "bottom": 20
+    }
+  },
+  "panel_recessed_well": {
+    "source": "png/windows_panels/panel_recessed_well.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 14,
+      "top": 14,
+      "right": 14,
+      "bottom": 14
+    }
+  },
+  "btn_primary_normal": {
+    "source": "png/buttons_tabs/btn_primary_normal.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 12,
+      "top": 9,
+      "right": 12,
+      "bottom": 9
+    }
+  },
+  "btn_primary_hover": {
+    "source": "png/buttons_tabs/btn_primary_hover.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 12,
+      "top": 9,
+      "right": 12,
+      "bottom": 9
+    }
+  },
+  "btn_crimson_normal": {
+    "source": "png/buttons_tabs/btn_crimson_normal.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 12,
+      "top": 9,
+      "right": 12,
+      "bottom": 9
+    }
+  },
+  "tab_active": {
+    "source": "png/buttons_tabs/tab_active.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 9,
+      "top": 8,
+      "right": 9,
+      "bottom": 4
+    }
+  },
+  "slot_normal": {
+    "source": "png/slots_inventory/slot_normal.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 9,
+      "top": 9,
+      "right": 9,
+      "bottom": 9
+    }
+  },
+  "rarity_common": {
+    "source": "png/slots_inventory/rarity_common.png",
+    "scale": 1,
+    "margins": {}
+  },
+  "rarity_rare": {
+    "source": "png/slots_inventory/rarity_rare.png",
+    "scale": 1,
+    "margins": {}
+  },
+  "rarity_epic": {
+    "source": "png/slots_inventory/rarity_epic.png",
+    "scale": 1,
+    "margins": {}
+  },
+  "rarity_legendary": {
+    "source": "png/slots_inventory/rarity_legendary.png",
+    "scale": 1,
+    "margins": {}
+  },
+  "boss_bar_frame": {
+    "source": "png/hud_bars_globes/boss_bar_frame.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 48,
+      "top": 11,
+      "right": 48,
+      "bottom": 11
+    }
+  },
+  "bar_frame": {
+    "source": "png/hud_bars_globes/bar_frame.png",
+    "scale": 0.5,
+    "margins": {
+      "left": 12,
+      "top": 5,
+      "right": 12,
+      "bottom": 5
+    }
+  },
+  "cooldown_overlay_radial": {
+    "source": "png/hud_bars_globes/cooldown_overlay_radial.png",
+    "scale": 0.5,
+    "margins": {}
+  },
+  "divider_ornate_gold": {
+    "source": "png/windows_panels/divider_ornate_gold.png",
+    "scale": 0.5,
+    "margins": {}
+  },
+  "glyph_info": {
+    "source": "png/controls_widgets/glyph_info.png",
+    "scale": 1,
+    "margins": {}
+  },
+  "glyph_settings": {
+    "source": "png/controls_widgets/glyph_settings.png",
+    "scale": 1,
+    "margins": {}
+  }
+}

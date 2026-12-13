@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.19.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.20.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)

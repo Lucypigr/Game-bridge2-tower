@@ -479,13 +479,16 @@ var settlement_pending=false
 var motions = {}
 var drops = {}
 var match_age = 0.0
+const FantasyTheme=preload("res://scripts/fantasy_theme.gd")
+var combo_feedback: Dictionary={}
+var battle_play_seconds=0.0
 var combo_age = 10.0
 var touch_trail: Array[Vector2] = []
 var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf"),preload("res://assets/visual/astral_gods.otf"),preload("res://assets/visual/astral_law.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf"),preload("res://assets/visual/astral_gods.otf"),preload("res://assets/visual/astral_law.otf"),preload("res://assets/visual/astral_fantasy.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -520,6 +523,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	time_clock += delta
+	if not home_open and result_data.is_empty() and battle.outcome=="active": battle_play_seconds+=delta
 	battle_age += delta
 	match_age += delta
 	combo_age += delta
@@ -808,6 +812,7 @@ func _open_inventory() -> void:
 			break
 
 func _reset_run() -> void:
+	battle_play_seconds=0.0
 	_invalidate_combat()
 	result_data={}
 	artifact_confirm=false
@@ -835,6 +840,7 @@ func _reset_run() -> void:
 	flash.clear()
 	touch_trail.clear()
 	combo=0
+	combo_feedback={}
 	counts=[0,0,0,0,0,0]
 	total_score=0
 	turns=0
@@ -1236,7 +1242,8 @@ func _draw_card_detail() -> void:
 		var size: Vector2=art.get_size()
 		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
 		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
-	draw_rect(art_rect,accent,false,2)
+	draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(detail_card),black)),art_rect,false)
+	draw_rect(art_rect,accent,false,1)
 	if card.has("description"):
 		draw_rect(Rect2(22,355,496,24),Color(0.035,0.06,0.11,0.86))
 		_detail_fit_text(card.description,30,373,480,14,Color.WHITE)
@@ -1403,6 +1410,7 @@ func _draw_team_editor() -> void:
 		var element=Battle.ELEMENTS.find(card.element)
 		_plate(rect,Color("#182c40"),GOLD if card.id==profile.leader_id else COLORS[element],card.id==profile.leader_id)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(68,55)))
+		draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(str(card.id)),card.get("black_gold",false))),Rect2(rect.position+Vector2(2,2),Vector2(72,59)),false)
 		_center_text("隊長" if card.id==profile.leader_id else "設隊長",rect.position+Vector2(38,75),13,GOLD)
 	_center_text("點立繪更換隊員 · 點下方設隊長",Vector2(270,288),14)
 	var attack=0
@@ -1513,6 +1521,7 @@ func _draw_inventory() -> void:
 		var picked=card.id==inventory_card
 		_plate(rect,Color("#1d1520") if card.get("black_gold",false) else (Color("#24364a") if owned_card else Color("#111d2a")),GOLD if picked or card.get("black_gold",false) else COLORS[element].darkened(0.2),picked)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(88,82)),Color.WHITE if owned_card else Color(0.42,0.42,0.45))
+		draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(str(card.id)),card.get("black_gold",false))),Rect2(rect.position+Vector2(2,2),Vector2(92,86)),false)
 		_panel(Rect2(rect.position+Vector2(5,5),Vector2(20,20)),Color("#0c1828"),COLORS[element],4)
 		_center_text(ELEMENT_NAMES[element],rect.position+Vector2(15,19),12)
 		if card.get("black_gold",false):
@@ -1831,6 +1840,7 @@ func _resolve() -> void:
 	_sync_display()
 	shown_damage=0
 	combo=0
+	combo_feedback={}
 	counts=[0,0,0,0,0,0]
 	turns+=1
 	status="結算連擊中"
@@ -1861,6 +1871,7 @@ func _resolve() -> void:
 					enhanced+=1
 			turn_groups.append(model.group_record(group,cascades-1))
 			combo+=1
+			combo_feedback=battle.combo_breakdown(turn_groups)
 			play_asset_sound("match",minf(1.5,1.0+0.06*(combo-1)))
 			combo_age=0.0
 			match_age=0.0
@@ -1905,6 +1916,7 @@ func _resolve() -> void:
 	if battle.last.terrain_damage>0: law_text.append("裂痕 -%d" % battle.last.terrain_damage)
 	if not law_text.is_empty(): _show_resonance_feedback(" · ".join(law_text))
 	combo=int(battle.last.get("effective_combo",combo))
+	combo_feedback={"natural":battle.last.natural_combo,"first":battle.last.turn_data.first_combo,"extra":battle.last.turn_data.extra_combo,"effective":combo,"bonus_percent":roundi((battle.combo_multiplier(combo)-1.0)*100)}
 	await _animate_combat()
 	if epoch!=combat_epoch: return
 	if battle.outcome=="active" and battle.phase_event.is_empty():
@@ -2113,11 +2125,19 @@ func _draw_combat_fx() -> void:
 			var point=center+Vector2.from_angle(a)*(80+100*t)
 			draw_circle(point,4.0*(1-t)+1,Color(black_fx_color.lightened(0.5),1-t))
 		draw_rect(Rect2(0,0,540,365),Color(black_fx_color,0.10*(1-t)))
-	if resolving and combo>1 and combo_age<0.35 and fx_mode=="":
-		var color=Color("#ffe8a6")
-		var pos=Vector2(270,164-20*combo_age)
-		_center_text("%d COMBO" % combo,pos+Vector2(2,2),30,Color("#101729"))
-		_center_text("%d COMBO" % combo,pos,30,color)
+
+func _draw_combo_feedback() -> void:
+	# Dedicated compact strip below the arena; never covers enemy face or board.
+	if resolving and not combo_feedback.is_empty() and int(combo_feedback.natural)>0:
+		var f=combo_feedback
+		var pulse=1.0+0.10*maxf(0.0,1.0-combo_age/0.20)
+		var strip=Rect2(24,888,492,26)
+		_plate(strip,Color("#201b2b"),GOLD,int(f.effective)>=5)
+		var sz=roundi(17*pulse)
+		_detail_fit_text("%d COMBO  攻擊+%d%%" % [int(f.effective),int(f.bonus_percent)],35,907,241,sz,GOLD)
+		_detail_fit_text("首消 %d · 自然 %d · 附加 +%d" % [int(f.first),int(f.natural),int(f.extra)],285,906,219,13,Color("#f5e9cf"))
+		if int(f.effective)>=7:
+			draw_line(Vector2(30,913),Vector2(510,913),Color(GOLD,0.7),2,true)
 
 func _text(s: String, x: float, y: float, sz: int, col: Color=Color.WHITE) -> void:
 	draw_string(UI_FONT,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,sz,col)
@@ -2127,6 +2147,13 @@ func _center_text(s: String, center: Vector2, sz: int, col: Color=Color.WHITE) -
 	_text(s,center.x-width/2,center.y,sz,col)
 
 func _panel(rect: Rect2, fill: Color, edge: Color=Color("#796348"), radius: int=9) -> void:
+	if rect.size.x>=70 and rect.size.y>=34:
+		var kind="panel_recessed_well" if rect.size.y<90 and absf(rect.size.x-rect.size.y)<15 else "panel_iron_dark"
+		# Preserve element and selection accents with existing edge.
+		var tint=Color(0.77,0.85,1.0,fill.a)
+		draw_style_box(FantasyTheme.style(kind,tint),rect)
+		draw_rect(rect.grow(-1),Color(edge,0.48),false,1)
+		return
 	var key=[fill,edge,radius]
 	if not panel_cache.has(key):
 		var style=StyleBoxFlat.new()
@@ -2138,24 +2165,21 @@ func _panel(rect: Rect2, fill: Color, edge: Color=Color("#796348"), radius: int=
 	draw_style_box(panel_cache[key],rect)
 
 func _plate(rect: Rect2, tint: Color, accent: Color=GOLD, active: bool=false) -> void:
-	var r=rect
-	var k=minf(11,r.size.y/5.0)
-	var outline=PackedVector2Array([r.position+Vector2(k,0),Vector2(r.end.x-k,r.position.y),Vector2(r.end.x,r.position.y+k),Vector2(r.end.x,r.end.y-k),Vector2(r.end.x-k,r.end.y),Vector2(r.position.x+k,r.end.y),Vector2(r.position.x,r.end.y-k),Vector2(r.position.x,r.position.y+k)])
-	draw_colored_polygon(outline,Color("#090e18"))
-	var inner=r.grow(-3)
-	_panel(inner,tint,accent.darkened(0.35),4)
-	var upper=Rect2(inner.position+Vector2(2,2),Vector2(inner.size.x-4,inner.size.y*0.38))
-	draw_rect(upper,Color(1,1,1,0.045))
-	outline.append(outline[0])
-	draw_polyline(outline,accent if active else accent.darkened(0.14),2.0,true)
-	draw_line(r.position+Vector2(k+4,3),Vector2(r.end.x-k-4,r.position.y+3),Color(accent,0.5),1,true)
-	draw_line(r.position+Vector2(k+4,r.size.y-3),Vector2(r.end.x-k-4,r.end.y-3),Color(accent,0.3),1,true)
-	for x in [r.position.x+8,r.end.x-8]:
-		var center=Vector2(x,r.get_center().y)
-		draw_colored_polygon(PackedVector2Array([center+Vector2(0,-3),center+Vector2(3,0),center+Vector2(0,3),center+Vector2(-3,0)]),accent)
+	var kind="panel_stone_ornate" if rect.size.y>=100 else ("btn_primary_hover" if active else "btn_primary_normal")
+	if rect.size.y<24:
+		_panel(rect,tint,accent,4)
+		return
+	var shade=Color(0.88,0.91,1.0) if active else Color(0.74,0.79,0.89)
+	if tint.r>tint.g*1.3 and rect.size.y<100: kind="btn_crimson_normal"
+	draw_style_box(FantasyTheme.style(kind,shade),rect)
+	if active: draw_rect(rect.grow(-2),Color(accent,0.58),false,1)
 
 func _glyph(kind: String, center: Vector2, color: Color) -> void:
 	var p=center
+	var icons={"tower":"castle","cards":"open-book","settings":"gears","sword":"crossed-swords","coin":"gems","summon":"sun"}
+	if icons.has(kind):
+		draw_texture_rect(FantasyTheme.tex(icons[kind]),Rect2(center-Vector2(20,20),Vector2(40,40)),false,color)
+		return
 	match kind:
 		"tower":
 			draw_colored_polygon(PackedVector2Array([p+Vector2(-16,16),p+Vector2(-11,-10),p+Vector2(-5,-10),p+Vector2(0,-24),p+Vector2(5,-10),p+Vector2(11,-10),p+Vector2(16,16)]),color)
@@ -2262,6 +2286,7 @@ func _draw_settings() -> void:
 	_center_text("自訂素材："+("開" if custom_assets.enabled else "關"),ASSETS_RECT.get_center()+Vector2(0,7),22)
 	_plate(CREDITS_RECT,Color("#26384f"),GOLD)
 	_center_text("美術來源與授權",CREDITS_RECT.get_center()+Vector2(0,6),20,GOLD)
+	_center_text("Icons made by Lorc · CC BY 3.0 · game-icons.net",Vector2(270,612),12,Color("#e8d6ab"))
 	_plate(SETTINGS_CLOSE,Color("#254b50"),GOLD,true)
 	_center_text("返回主塔",SETTINGS_CLOSE.get_center()+Vector2(0,7),20,GOLD)
 
@@ -2307,9 +2332,9 @@ func _draw() -> void:
 	if not floor_banner.is_empty():
 		_center_text(floor_banner,Vector2(272,166),30,Color("#0b1520"))
 		_center_text(floor_banner,Vector2(270,164),30,GOLD)
-	if battle.enemy.get("law",false) and not battle.enemy.get("guards",[]).is_empty():
+	if not LawRules.guards(battle.enemy).is_empty() and not resolving:
 		_panel(Rect2(84,45,372,21),Color(0.06,0.10,0.16,0.9),Color("#806e4e"),4)
-		_detail_fit_text("法則 · "+Adventure.guard_label(LawRules.guards(battle.enemy)[0]),92,60,354,13,GOLD)
+		_detail_fit_text(("法則 · " if battle.enemy.get("law",false) else "護盾 · ")+Adventure.guard_label(LawRules.guards(battle.enemy)[0]),92,60,354,13,GOLD)
 	# The original board geometry and state machine are unchanged.
 	_plate(Rect2(16,462,508,426),Color("#1d211f"),Color("#b99b66"),true)
 	for i in range(model.cells.size()):
@@ -2364,7 +2389,10 @@ func _draw() -> void:
 		_orb(visual_pos,model.cells[selected],39,true)
 		_draw_mark(visual_pos,model.mark_at(selected),39)
 		_draw_race(visual_pos,model.race_at(selected),39)
-	_center_text(resonance_feedback if time_clock<resonance_feedback_until and battle.outcome=="active" else status,Vector2(270,906),15,Color("#dce7fa"))
+	if resolving and not combo_feedback.is_empty() and int(combo_feedback.natural)>0:
+		_draw_combo_feedback()
+	else:
+		_center_text(resonance_feedback if time_clock<resonance_feedback_until and battle.outcome=="active" else status,Vector2(270,906),15,Color("#dce7fa"))
 	_plate(RESET_RECT,Color("#203c49"),GOLD)
 	_center_text("挑戰鎖定" if not long_mode.is_empty() else ("重新挑戰" if battle.outcome=="active" else "再次出發"),RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(HOME_RECT,Color("#203c49"),GOLD)
@@ -2385,6 +2413,7 @@ func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 	if inner.size.x>0:
 		draw_rect(inner,color)
 		draw_rect(Rect2(inner.position,Vector2(inner.size.x,2)),color.lightened(0.32))
+	draw_texture_rect(FantasyTheme.tex("bar_frame"),rect.grow(1),false)
 
 func _draw_home() -> void:
 	_crop_texture(TOWER_ART,Rect2(0,0,540,960))
@@ -2443,7 +2472,7 @@ func _draw_home() -> void:
 	_nav_tile(HOME_SUMMON,"summon","召喚")
 	_nav_tile(HOME_SETTINGS,"settings","設定")
 	_center_text("JewelSaviorFREE | http://www.jewel-s.jp/   ·   V"+str(ProjectSettings.get_setting("application/config/version","1.4.0")),Vector2(270,941),10,Color("#b5c1cf"))
-	_center_text("Era of Magic / OpenGameArt / Wesnoth / 歷史繪畫 · 設定內授權",Vector2(270,954),10,Color("#b5c1cf"))
+	_center_text("UI: Amompharetus / Kenney · Icons: Lorc (Game-icons.net)",Vector2(270,954),10,Color("#b5c1cf"))
 	if not profile.challenge_run.is_empty():
 		var r=profile.challenge_run
 		_plate(HOME_CHALLENGE,Color("#163b40"),GOLD,true)
@@ -2474,6 +2503,7 @@ func _draw_battle() -> void:
 		_panel(rect,Color("#152540"),COLORS[typ],5)
 		if tex!=null:
 			_crop_texture(tex,rect.grow(-3))
+		draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(str(card.id)),profile.catalog.get(card.id,{}).get("black_gold",false))),rect,false)
 		draw_rect(rect,GOLD if i==battle.leader_index or profile.catalog.get(card.id,{}).get("black_gold",false) else Color(COLORS[typ],0.85),false,2)
 		var hits: Array=battle.last.get("member_hits",[])
 		var hit: int=hits[i] if i<hits.size() else 0
@@ -2495,6 +2525,8 @@ func _draw_battle() -> void:
 			_center_text("能 %d/%d" % [battle.energy[i],int(energy_info.cap)],Vector2(x+54,404),10,GOLD)
 		var cd: int=battle.skill_cd[i]
 		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
+		if cd>0:
+			draw_texture_rect(FantasyTheme.tex("cooldown_overlay_radial"),Rect2(x+40,371,16,16),false,Color(1,1,1,0.35))
 		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)
 		draw_rect(Rect2(x+3,421,70,15),Color(0.02,0.05,0.12,0.84))
 		_center_text(str(hit) if hit>0 and (not resolving or active_attacker==i) else str(card.name),Vector2(x+38,433),10,Color("#f6eacf"))
@@ -2753,22 +2785,28 @@ func _draw_enemy_help() -> void:
 	_text("攻擊 %d · CD %d" % [roundi(float(data.attack)*(1.5 if state.enraged else 1.0)),state.cd],52,301,18)
 	var labels=Adventure.enemy_labels(data)
 	if labels.is_empty(): labels=["普通攻擊"]
-	for i in range(labels.size()):
-		_detail_fit_text("· "+labels[i],52,345+i*30,436,18)
+	for i in range(mini(6,labels.size())):
+		draw_texture_rect(FantasyTheme.tex("magic-shield"),Rect2(50,325+i*26,20,20),false,GOLD)
+		_detail_fit_text(labels[i],77,342+i*26,409,17)
 	if data.get("law",false):
 		_detail_fit_text("種族印記：三粒同族實消；地格紅裂、金星",52,510,436,16,GOLD)
 		_detail_fit_text("裂痕每格5%（上限10%）；星光3%（上限9%）",52,536,436,15)
+	if data.get("law",false) or (int(data.get("valid_turns",0))==0 and LawRules.guards(data).any(func(g):return g.type=="first_turn")):
 		if model.law_route.size()>1 and not LawRules.candidate(model,LawRules.guards(data),model.law_route).is_empty():
 			# Miniature 6×5 boards: left-to-right then second row, highlighted drag cell.
-			_detail_fit_text("參考拖曳路線 · 依序連接亮格",52,556,436,16,GOLD)
+			_detail_fit_text("參考拖曳路線 · 依序連接亮格",52,520 if not data.get("law",false) else 556,436,16,GOLD)
 			for step in range(model.law_route.size()):
-				var origin=Vector2(53+(step%10)*43,566+int(step/10)*37)
+				var origin=Vector2(53+(step%10)*43,(535 if not data.get("law",false) else 566)+int(step/10)*37)
 				for cell in range(30):
 					var rect=Rect2(origin+Vector2((cell%6)*5,int(cell/6)*5),Vector2(4,4))
 					draw_rect(rect,Color("#7fffd5") if cell==model.law_route[step] else Color("#41566b"))
 				_center_text(str(step+1),origin+Vector2(15,34),10)
 	if not data.get("guards",[]).is_empty() or data.has("natural_guard") or data.has("element_guard") or data.get("skill","")=="combo_guard":
-		_detail_fit_text("未達解盾條件：普通／追打傷害 %d%%" % (20 if not data.get("guards",[]).is_empty() else 25),52,654,436,16,GOLD)
+		var active_guards=LawRules.guards(data)
+		var rates=active_guards.map(func(g):return roundi(float(g.get("reduction",0.2))*100))
+		var rule_text="未達條件：傷害 %d%%" % (int(rates.min()) if not rates.is_empty() else 25)
+		if rates.size()>1: rule_text+="（各盾獨立判定）"
+		_detail_fit_text(rule_text,52,654,436,16,GOLD)
 		_detail_fit_text("主動直傷不得代替實際消除；護甲另計" if not data.get("guards",[]).is_empty() else "依既有屬性／連擊盾規則結算",52,682,436,16)
 	_plate(Rect2(110,711,320,48),Color("#294361"),GOLD)
 	_center_text("點擊關閉",Vector2(270,741),20,GOLD)
@@ -2893,12 +2931,13 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 	var info=_enemy_help_rect(index)
 	var accent=GOLD if battle.target_index==index and multi else COLORS[int(data.element)]
 	_health_bar(Rect2(info.position+Vector2(3,0),Vector2(info.size.x-6,9)),int(state.hp),int(data.hp),accent)
+	if data.get("boss",false):
+		draw_texture_rect(FantasyTheme.tex("boss_bar_frame"),Rect2(info.position+Vector2(0,-3),Vector2(info.size.x,15)),false)
 	var row=Rect2(info.position+Vector2(0,13),Vector2(info.size.x,24))
 	_panel(row,Color(0.025,0.04,0.075,0.87),accent,4)
 	_detail_fit_text("攻 %d   CD %d" % [roundi(float(data.attack)*(1.5 if state.enraged else 1.0)),int(state.cd)],row.position.x+5,row.position.y+17,row.size.x-31,14)
 	var icon=Vector2(row.end.x-13,row.get_center().y)
-	draw_circle(icon,9,Color("#51432a") if not Adventure.enemy_labels(data).is_empty() else Color("#263d51"))
-	_center_text("!" if not Adventure.enemy_labels(data).is_empty() else "i",icon+Vector2(0,5),14,GOLD)
+	draw_texture_rect(FantasyTheme.tex("magic-shield" if not Adventure.enemy_labels(data).is_empty() else "glyph_info"),Rect2(icon-Vector2(10,10),Vector2(20,20)),false,GOLD)
 	if data.has("phase_index"):
 		_center_text("第%d/%d階段" % [int(data.phase_index),int(data.phase_total)],Vector2(x,info.end.y-2),12,GOLD)
 	if multi and battle.target_index==index:
@@ -2953,6 +2992,7 @@ func _enter_long_display() -> void:
 	enemy_help=-1
 	skill_index=-1
 	combo=0
+	combo_feedback={}
 	turns=battle.run_turns
 	black_fx_until=0.0
 	floor_banner=""
@@ -3297,7 +3337,7 @@ func _show_settlement(won: bool,name_text: String,difficulty: String,cleared: in
 	if earned.has("xp_actual"):
 		xp_total=int(earned.xp_actual)
 		levels=earned.get("level_changes",[])
-	result_data={"won":won,"name":name_text,"difficulty":difficulty,"cleared":cleared,"total":total,"turns":battle.run_turns,"combo":battle.run_max_combo,"gold":earned.get("gold",0),"xp":xp_total,"legacy_xp":earned.get("legacy_xp",0),"first":earned.get("first",false),"first_gold":earned.get("first_gold",0),"goals":goals,"card":earned.get("card",""),"artifacts":artifacts,"levels":levels}
+	result_data={"won":won,"name":name_text,"difficulty":difficulty,"cleared":cleared,"total":total,"turns":battle.run_turns,"combo":battle.run_max_combo,"seconds":int(battle_play_seconds),"gold":earned.get("gold",0),"xp":xp_total,"legacy_xp":earned.get("legacy_xp",0),"first":earned.get("first",false),"first_gold":earned.get("first_gold",0),"goals":goals,"card":earned.get("card",""),"artifacts":artifacts,"levels":levels}
 	floor_banner=""
 	skill_index=-1
 	enemy_help=-1
@@ -3335,6 +3375,7 @@ func _confirm_settlement() -> void:
 	shown_damage=0
 	turns=0
 	combo=0
+	combo_feedback={}
 	elapsed=0.0
 	stop_asset_sounds()
 	queue_redraw()
@@ -3344,9 +3385,11 @@ func _draw_settlement() -> void:
 	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.38,0.45,0.58))
 	draw_rect(Rect2(0,0,540,960),Color(0.025,0.045,0.085,0.88))
 	_plate(Rect2(24,25,492,146),Color("#172b40"),GOLD,true)
+	if r.won: draw_texture_rect(FantasyTheme.tex("iconCheck_bronze"),Rect2(45,49,38,38),false)
 	_center_text("挑戰成功" if r.won else "挑戰失敗",Vector2(270,85),39,GOLD if r.won else Color("#ed9a92"))
 	_center_text(r.name,Vector2(270,123),25)
-	_center_text(str(r.difficulty),Vector2(270,150),17,GOLD)
+	draw_texture_rect(FantasyTheme.tex("divider_ornate_gold"),Rect2(120,156,300,10),false)
+	_center_text("%s · %02d:%02d" % [str(r.difficulty),int(r.get("seconds",0))/60,int(r.get("seconds",0))%60],Vector2(270,150),17,GOLD)
 	_plate(Rect2(24,185,492,109),Color("#182a3d"),GOLD)
 	_center_text("完成樓層",Vector2(104,214),16)
 	_center_text("戰鬥回合",Vector2(270,214),16)

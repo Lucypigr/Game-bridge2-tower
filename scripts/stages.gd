@@ -30,11 +30,11 @@ static func reward_id(region: int,difficulty: int) -> String:
 static func floor_count(difficulty: int) -> int:
 	return 5 if difficulty==3 else 3
 
-static func encounters(region: int,difficulty: int) -> Array:
+static func encounters(region: int,difficulty: int,balanced: bool=true) -> Array:
 	if not valid(region,difficulty):
 		return []
 	if difficulty==3:
-		return _ascension(region)
+		return _scale_hp(_ascension(region),3.0) if balanced else _ascension(region)
 	var factor: float=[1.0,1.65,2.6][difficulty]
 	var out=[]
 	for floor_index in range(3):
@@ -56,13 +56,19 @@ static func encounters(region: int,difficulty: int) -> Array:
 			unit.phase_art=ART_IDS[region][1]
 			unit.phase_element=region
 			unit.hazard=[Board.Mark.FROZEN,Board.Mark.BURNING,Board.Mark.LOCKED,Board.Mark.ENHANCED,Board.Mark.LOCKED][region]
+	return _scale_hp(out,[2.2,3.0,4.0][difficulty]) if balanced else out
+
+static func _scale_hp(out: Array, factor: float) -> Array:
+	for f in out:
+		f.hp=roundi(f.hp*factor*(1.15 if f.get("boss",false) else 1.0))
+		for a in f.get("allies",[]): a.hp=roundi(a.hp*factor)
 	return out
 
 # Endgame gauntlet: two guard floors, a recovery window, a shield duel and a
 # two-form boss. The existing 15 stages and their save keys are unchanged.
 static func _ascension(region: int) -> Array:
 	var mark: int=[Board.Mark.FROZEN,Board.Mark.BURNING,Board.Mark.LOCKED,Board.Mark.ENHANCED,Board.Mark.LOCKED][region]
-	var out=encounters(region,2).duplicate(true)
+	var out=encounters(region,2,false).duplicate(true)
 	var scout: Dictionary=out[0]
 	var guardian: Dictionary=out[1]
 	var boss: Dictionary=out[2]

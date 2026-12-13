@@ -271,6 +271,18 @@ func _run() -> void:
 			scene._press(scene._enemy_area(1).get_center(),0)
 			scene.model.set_mark(7,scene.Board.Mark.FROZEN)
 			scene.model.set_mark(13,scene.Board.Mark.LOCKED)
+	if OS.get_environment("RELIC_VIEW")=="fantasy_combo":
+		var fixture=JSON.parse_string(FileAccess.get_file_as_string("res://data/first_turn_puzzles.json"))["8"][0]
+		scene.model.cells.assign(fixture.cells)
+		for i in range(1,fixture.route.size()):
+			scene.model.swap(int(fixture.route[i-1]),int(fixture.route[i]))
+		scene._resolve()
+		while scene.resolving and scene.combo<8:
+			await process_frame
+		if scene.combo<8:
+			push_error("Expected actual eight first-wave combos")
+			quit(1)
+			return
 	for i in range(3):
 		await process_frame
 	await RenderingServer.frame_post_draw

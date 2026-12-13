@@ -28,13 +28,20 @@ static func guards(enemy: Dictionary) -> Array:
 	for g in enemy.get("guards",[]):
 		if g.type=="alternate":
 			var options: Array=g.options
-			if not options.is_empty(): result.append(options[int(enemy.get("law_turn",0))%options.size()])
-		else: result.append(g)
+			if not options.is_empty():
+				var selected: Dictionary=options[int(enemy.get("law_turn",0))%options.size()].duplicate(true)
+				if g.has("reduction") and not selected.has("reduction"): selected.reduction=g.reduction
+				result.append(selected)
+		elif g.type!="first_turn" or int(enemy.get("valid_turns",0))==0: result.append(g)
 	return result
 static func met(g: Dictionary,d: Dictionary) -> bool:
 	var v=int(g.get("value",0))
 	match str(g.type):
 		"natural": return d.natural_combo>=v
+		"total_combo": return int(d.get("effective_combo",int(d.natural_combo)+int(d.get("extra_combo",0))))>=v
+		"elements": return g.elements.all(func(e): return d.matched[int(e)]>0)
+		"enhanced_element": return d.enhanced[int(g.element)]>=v
+		"first_turn": return met(g.condition,d)
 		"first": return d.first_combo>=v
 		"element": return d.matched[v]>0
 		"first_element": return d.first_matched[v]>0

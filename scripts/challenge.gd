@@ -3,7 +3,7 @@ const Board=preload("res://scripts/board.gd")
 const MODES=["tower","infinite"]
 const TITLES={"tower":{"10":"星塔探險者","30":"元素征服者","50":"終焉挑戰者"},"infinite":{"30":"虛空行者","100":"無盡之冠"}}
 const MAX_FLOOR=100000000
-const HP_CAP=2000000
+const HP_CAP=8000000
 const ATK_CAP=18000
 const DEF_CAP=5000
 static var data: Dictionary={}
@@ -15,7 +15,9 @@ static func title(mode: String) -> String:
 static func region(floor: int) -> String:
 	return config().regions[clampi((floor-1)/5,0,9)]
 static func floor_config(mode: String, floor: int, seed_value: int) -> Dictionary:
-	if mode=="tower": return config().floors[clampi(floor-1,0,49)].duplicate(true)
+	if mode=="tower":
+		var f=config().floors[clampi(floor-1,0,49)].duplicate(true)
+		return _scale_health(f,1.2+1.5*float(floor-1)/49.0)
 	# Per-floor deterministic random stream: independent of fight RNG and prior generations.
 	var rng=RandomNumberGenerator.new()
 	rng.seed=hash("%d:%d" % [seed_value,floor])
@@ -26,7 +28,7 @@ static func floor_config(mode: String, floor: int, seed_value: int) -> Dictionar
 	f.id="I%d" % floor
 	var scale=(1.0+log(1.0+maxi(0,floor-50)/15.0)*0.85)*(1.0 if floor<=50 else 1.0+float(9-tier)*0.13)
 	for unit in [f]+f.get("allies",[])+f.get("phases",[]):
-		unit.hp=clampi(roundi(float(unit.hp)*scale),1,HP_CAP)
+		unit.hp=clampi(roundi(float(unit.hp)*scale),1,2000000)
 		unit.attack=clampi(roundi(float(unit.attack)*scale),1,ATK_CAP)
 		unit.defense=clampi(roundi(float(unit.get("defense",0))*scale),0,DEF_CAP)
 		unit.element=rng.randi_range(0,4)
@@ -39,6 +41,10 @@ static func floor_config(mode: String, floor: int, seed_value: int) -> Dictionar
 		phase.hp=mini(HP_CAP,roundi(f.hp*1.1))
 		f.phases=[phase]
 	f.name="迴廊 · "+str(f.name)
+	return _scale_health(f,1.2+1.5*minf(1.0,float(floor-1)/49.0)+minf(1.3,log(1.0+maxi(0,floor-50)/50.0)*0.4))
+static func _scale_health(f: Dictionary,factor: float) -> Dictionary:
+	for unit in [f]+f.get("allies",[])+f.get("phases",[]):
+		unit.hp=clampi(roundi(float(unit.hp)*factor),1,HP_CAP)
 	return f
 static func capture(b, board) -> Dictionary:
 	var state={}

@@ -310,3 +310,10 @@ Font: Astral Gods, renamed Noto Sans CJK TC Unicode subset, SIL OFL 1.1, existin
 - Original procedural in-game race badges, rift/starlight cell outlines and route mini-grid, drawn by code in scripts/main.gd; original geometric favicon .github/favicon.png and .github/favicon.ico; no external images or commercial-game UI assets added. All 120 existing portraits and credits unchanged.
 - assets/visual/astral_law.otf: renamed Noto Sans CJK TC Regular Unicode subset, Noto project authors, SIL OFL 1.1 (existing FONT_LICENSE.txt).
 - Existing JewelSaviorFREE reporting form 404 remains unresolved, unrelated to runtime asset requests.
+
+### V1.20.0 奇幻介面素材（2026-12-14）
+- **Classic Dark Fantasy RPG UI Kit** — Amompharetus，CC0 1.0（https://creativecommons.org/publicdomain/zero/1.0/）。官方 https://amompharetus.itch.io/classic-dark-fantasy-rpg-ui-kit ZIP 已下載並檢查 PNG、SVG、Godot Theme 與 9-slice。作者標示非生成式 AI。使用 `assets/visual/fantasy120/` 中面板、按鈕、稀有度、血條、技能覆蓋、裝飾等；逐檔原始路徑、縮放與 9-slice 邊距見 `assets/licenses/fantasy120/selected-assets.json`；原始 README 同目錄。保留繁體中文字型，不引入套件自帶字型或主題全量。
+- **Kenney UI Pack: RPG Expansion** — Kenney，CC0 1.0。官網 https://kenney.nl/assets/ui-pack-rpg-expansion 未能直接下載，改由作者的 OpenGameArt 發布 https://opengameart.org/content/ui-pack-rpg-extension ，實際 ZIP https://opengameart.org/sites/default/files/UIpack_RPG.zip 。選用 `iconCheck_bronze.png`、`arrowBrown_left.png`、`arrowBrown_right.png`；原始授權 `assets/licenses/fantasy120/Kenney_license.txt`。
+- **Game-icons.net** — Lorc，CC BY 3.0（https://creativecommons.org/licenses/by/3.0/），原始來源 https://github.com/game-icons/icons/tree/master/lorc 。原檔 castle.svg、crossed-swords.svg、gears.svg、gems.svg、leaf-swirl.svg、magic-shield.svg、moon.svg、open-book.svg、sun.svg、fire-shield.svg；修改去除黑色背景、縮放為64×64，圖案可依介面著色。本地 `assets/visual/fantasy120/`，授權紀錄 `assets/licenses/fantasy120/GameIcons_license.txt`，遊戲設定及署名區顯示作者。 
+- `astral_fantasy.otf`：由既有 Noto Sans CJK TC（SIL OFL 1.1）字型新增必要字元子集、重新命名；沿用專案既有字型授權。
+- 120 張既有角色圖像、來源及 JewelSaviorFREE 通報表單 404 待解決紀錄維持不變。未使用商業遊戲介面或 AI 卡圖。

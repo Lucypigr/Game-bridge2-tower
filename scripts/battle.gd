@@ -277,7 +277,8 @@ func _load_floor(index: int) -> void:
 	for unit in units:
 		var data: Dictionary=unit.duplicate(true)
 		data.erase("allies")
-		if data.get("law",false): data.law_turn=0
+		if data.get("law",false) or data.get("guards",[]).any(func(g):return g.type=="alternate"): data.law_turn=0
+		data.valid_turns=0
 		if data.has("phases"):
 			data.phase_total=data.phases.size()+1
 			data.phase_index=1
@@ -309,7 +310,7 @@ func _apply_damage(amount: int) -> int:
 		cooldown=int(enemy.period)
 		enraged=bool(enemy.get("phase_rage",false))
 		enemy.phase_locked=true
-		if enemy.get("law",false): enemy.law_turn=0
+		if enemy.has("law_turn"): enemy.law_turn=0
 		phase_changed=true
 		phase_event="%s · 第%d階段" % [enemy.name,enemy.phase_index]
 		return before-threshold
@@ -332,31 +333,23 @@ static func summarize_turn(groups: Array, casts: int=0) -> Dictionary:
 	Law.record(data,groups)
 	return data
 
-func _adventure_shield(source: String, data: Dictionary={}) -> float:
+func _adventure_shield(source: String, data: Dictionary={}, damage_element: int=-1) -> float:
 	if enemy.get("phase_locked",false):
 		return 0.0
-	var guards: Array=Law.guards(enemy)
-	if guards.is_empty(): return 1.0
-	# Direct active damage occurs before a match: it cannot borrow previous-turn clears.
-	if source=="active" or data.is_empty(): return 0.20
-	for guard in guards:
-		var v=int(guard.value)
+	var factor=1.0
+	for guard in Law.guards(enemy):
+		var reduction=clampf(float(guard.get("reduction",0.20)),0.05,1.0)
 		var ok=false
 		match str(guard.type):
-			"natural": ok=int(data.natural_combo)>=v
-			"first": ok=int(data.first_combo)>=v
-			"element": ok=int(data.matched[v])>0
-			"first_element": ok=int(data.first_matched[v])>0
-			"colors": ok=data.matched.slice(0,5).filter(func(n): return n>0).size()>=v
-			"enhanced": ok=data.enhanced.reduce(func(a,b): return a+b,0)>=v
-			"forbid": ok=int(data.first_matched[v])==0
-			_: ok=Law.met(guard,data)
-		if not ok: return 0.20
-	return 1.0
+			"direct_resist": ok=source!="active"
+			"damage_element": ok=damage_element==int(guard.value)
+			_: ok=source!="active" and not data.is_empty() and Law.met(guard,data)
+		if not ok: factor=minf(factor,reduction)
+	return factor
 
-func _defended_damage(amount: int, source: String, data: Dictionary={}) -> int:
+func _defended_damage(amount: int, source: String, data: Dictionary={}, damage_element: int=-1) -> int:
 	if amount<=0: return 0
-	var reduced=roundi(amount*_adventure_shield(source,data))
+	var reduced=roundi(amount*_adventure_shield(source,data,damage_element))
 	if reduced<=0: return 0
 	var armor_fraction=0.0
 	for buff in buffs:
@@ -423,11 +416,22 @@ func prepare_law_turn(board,matched: bool) -> void:
 func entry_marks(board) -> void:
 	Law.prepare(self,board,true,false)
 	law_prepared_turn=run_turns
+	for guard in Law.guards(enemy):
+		if guard.type=="first_turn" and guard.condition.type=="first" and int(guard.condition.value)>=7:
+			var variants=JSON.parse_string(FileAccess.get_file_as_string("res://data/first_turn_puzzles.json"))[str(int(guard.condition.value))]
+			var puzzle: Dictionary=variants[board.rng.randi_range(0,variants.size()-1)]
+			board.cells.assign(puzzle.cells)
+			board.law_route.assign(puzzle.route)
+			board.law_notice="首回合試煉 · 可查看拖曳路線"
 	var mark=int(encounters[floor_index].get("entry_mark",0))
 	if mark>0:
 		board.add_marks(mark,3)
 	if encounters[floor_index].get("entry_enhanced",false):
 		board.add_marks(Board.Mark.ENHANCED,4)
+	for guard in Law.guards(enemy):
+		if guard.type=="enhanced_element":
+			var available=range(30).filter(func(i):return board.cells[i]==int(guard.element) and board.mark_at(i) in [Board.Mark.NORMAL,Board.Mark.ENHANCED])
+			for i in available.slice(0,3): board.set_mark(i,Board.Mark.ENHANCED)
 
 func phase_entry_marks(board) -> void:
 	if enemy.get("law",false):
@@ -816,7 +820,7 @@ func _apply_player_effect(effect: Dictionary, board, result: Dictionary, index: 
 			var shield=_pierced_shield(_shield_multiplier(typ,0,true),float(effect.get("pierce_fraction",0.0)))
 			var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(typ,int(enemy.element))*_vulnerability()*shield)
 			if enemy.get("fixed_stats",false):
-				hit=_apply_damage(_defended_damage(hit,"active"))
+				hit=_apply_damage(_defended_damage(hit,"active",{},typ))
 			else:
 				enemy_hp=maxi(0,enemy_hp-hit)
 			result.damage+=hit
@@ -886,6 +890,30 @@ static func affinity(attacker: int, defender: int) -> float:
 		return 0.75
 	return 1.0
 
+static func combo_multiplier(effective: int) -> float:
+	return 1.0+0.2*maxi(0,effective-1)
+
+func combo_breakdown(groups: Array) -> Dictionary:
+	var data=summarize_turn(groups,casts_this_turn)
+	var matched: Array[int]=[]
+	matched.assign(data.matched)
+	var counts: Array[int]=[0,0,0,0,0,0]
+	var enhanced: Array[int]=[]
+	enhanced.assign(data.enhanced)
+	for g in groups:
+		var t=int(g.type)
+		if t>=0 and t<6 and int(g.size)>=3: counts[t]+=1
+	var natural=int(data.natural_combo)
+	var pattern={"natural_combo":natural,"min_groups":counts,"min_enhanced":enhanced}
+	var extra=0
+	for effect in leader_effects():
+		if effect.type=="leader_combo_bonus" and _condition_met(effect.condition,matched,natural,pattern):
+			extra+=int(effect.amount)
+	if natural>0:
+		for buff in buffs:
+			if buff.type=="extra_combo": extra+=int(buff.amount)
+	return {"natural":natural,"first":int(data.first_combo),"extra":extra,"effective":natural+extra,"bonus_percent":roundi((combo_multiplier(natural+extra)-1.0)*100)}
+
 func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	if outcome!="active":
 		return {}
@@ -929,7 +957,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for effect in resonance_effects:
 		if effect.type=="leader_orb_echo" and raw_powers[ORBS.find(effect.source_orb)]>0:
 			_resonance_feedback("符石兼具")
-	var effective_combo=valid_combos
+	var effective_combo=int(combo_breakdown(groups).effective)
 	charge_burst=false
 	for effect in leader_effects():
 		match effect.type:
@@ -941,15 +969,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 						leader_charge=0
 				elif effect.get("consecutive",false):
 					leader_charge=0
-			"leader_combo_bonus":
-				if _condition_met(effect.condition,matched,valid_combos,pattern):
-					effective_combo+=int(effect.amount)
-	if valid_combos>0:
-		for buff in buffs:
-			if buff.type=="extra_combo":
-				effective_combo+=int(buff.amount)
 	turn_data.extra_combo=effective_combo-valid_combos
-	var multiplier=1.0+0.2*maxi(0,effective_combo-1)
+	var multiplier=combo_multiplier(effective_combo)
+	turn_data.effective_combo=effective_combo
 	var damage=0
 	var hit_targets: Array[int]=[]
 	var newly_enraged=false
@@ -1011,7 +1033,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			var follow_key="follow:"+card.id
 			var extra_growth=0
 			var effective=roundi(base_hit*shield)
-			if new_stage: effective=_defended_damage(effective,"normal",turn_data)
+			if new_stage: effective=_defended_damage(effective,"normal",turn_data,typ)
 			if target_exists and not enemy.get("phase_locked",false) and effective>0 and matched[typ]>0:
 				if branch_type=="followup" and not follow_key in growth_spent:
 					extra_growth=roundi(base_hit*0.4)
@@ -1028,15 +1050,15 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				# Separate packets: identical real-match eligibility, independent armor.
 				var ordinary=roundi(base_hit*shield)
 				var followup=maxi(0,hit-ordinary-resonance_packet)
-				var ordinary_actual=_apply_damage(_defended_damage(ordinary,"normal",turn_data))
+				var ordinary_actual=_apply_damage(_defended_damage(ordinary,"normal",turn_data,typ))
 				if race.code==5 and race.index==member_index and ordinary_actual>0:
-					race_followup=_apply_damage(_defended_damage(roundi(base_hit*shield*0.20),"followup",turn_data))
+					race_followup=_apply_damage(_defended_damage(roundi(base_hit*shield*0.20),"followup",turn_data,typ))
 				if ordinary_actual>0 and extra_growth>0:
 					followup+=roundi(extra_growth*shield)
 					growth_spent.append(follow_key)
-				var followup_actual=_apply_damage(_defended_damage(followup,"followup",turn_data))
+				var followup_actual=_apply_damage(_defended_damage(followup,"followup",turn_data,typ))
 				source_hits.normal+=ordinary_actual
-				var resonance_actual=_apply_damage(_defended_damage(resonance_packet,"followup",turn_data))
+				var resonance_actual=_apply_damage(_defended_damage(resonance_packet,"followup",turn_data,typ))
 				resonance_followup+=resonance_actual
 				source_hits.followup+=followup_actual+resonance_actual+(race_followup if race.index==member_index else 0)
 				hit=ordinary_actual+followup_actual+resonance_actual+(race_followup if race.index==member_index else 0)
@@ -1162,7 +1184,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	# Phase locks last through the triggering turn, not the next player action.
 	_save_target()
 	for state in enemies:
-		if state.data.has("law_turn") and not state.data.get("phase_locked",false): state.data.law_turn+=1
+		if not state.data.get("phase_locked",false):
+			if state.data.has("law_turn"): state.data.law_turn+=1
+			if valid_combos>0: state.data.valid_turns=int(state.data.get("valid_turns",0))+1
 		state.data.erase("phase_locked")
 	_use_target(target_index)
 	growth_barrier=0
