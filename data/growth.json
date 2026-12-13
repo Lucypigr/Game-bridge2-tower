@@ -1,0 +1,648 @@
+{
+  "abilities": {
+    "W001": {
+      "type": "orb",
+      "element": "water"
+    },
+    "W002": {
+      "type": "ward",
+      "element": "water"
+    },
+    "W003": {
+      "type": "cooldown",
+      "element": "water"
+    },
+    "F001": {
+      "type": "orb",
+      "element": "fire"
+    },
+    "F002": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "F003": {
+      "type": "orb",
+      "element": "fire"
+    },
+    "G001": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "G002": {
+      "type": "ward",
+      "element": "wood"
+    },
+    "G003": {
+      "type": "orb",
+      "element": "wood"
+    },
+    "L001": {
+      "type": "orb",
+      "element": "light"
+    },
+    "L002": {
+      "type": "recovery",
+      "element": "light"
+    },
+    "L003": {
+      "type": "cooldown",
+      "element": "light"
+    },
+    "D001": {
+      "type": "orb",
+      "element": "dark"
+    },
+    "D002": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "D003": {
+      "type": "cooldown",
+      "element": "dark"
+    },
+    "MY01": {
+      "type": "attack",
+      "element": "light"
+    },
+    "MY02": {
+      "type": "attack",
+      "element": "water"
+    },
+    "MY03": {
+      "type": "ward",
+      "element": "wood"
+    },
+    "MY04": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "MY05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "MY06": {
+      "type": "attack",
+      "element": "light"
+    },
+    "MY07": {
+      "type": "recovery",
+      "element": "water"
+    },
+    "MY08": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "MY09": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "MY10": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "MY11": {
+      "type": "orb",
+      "element": "dark"
+    },
+    "MY12": {
+      "type": "attack",
+      "element": "light"
+    },
+    "MY13": {
+      "type": "orb",
+      "element": "fire"
+    },
+    "MY14": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "MY15": {
+      "type": "ward",
+      "element": "water"
+    },
+    "CN01": {
+      "type": "attack",
+      "element": "light"
+    },
+    "CN02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "CN03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "CN04": {
+      "type": "orb",
+      "element": "water"
+    },
+    "CN05": {
+      "type": "ward",
+      "element": "dark"
+    },
+    "JP01": {
+      "type": "recovery",
+      "element": "light"
+    },
+    "JP02": {
+      "type": "attack",
+      "element": "water"
+    },
+    "JP03": {
+      "type": "cooldown",
+      "element": "dark"
+    },
+    "JP04": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "JP05": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "DM01": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "DM02": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "DM03": {
+      "type": "cooldown",
+      "element": "water"
+    },
+    "DM04": {
+      "type": "ward",
+      "element": "wood"
+    },
+    "DM05": {
+      "type": "ward",
+      "element": "light"
+    },
+    "DR01": {
+      "type": "ward",
+      "element": "water"
+    },
+    "DR02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "DR03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "DR04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "DR05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "BG01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "BG02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "BG03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "BG04": {
+      "type": "cooldown",
+      "element": "light"
+    },
+    "BG05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "AS01": {
+      "type": "orb",
+      "element": "water"
+    },
+    "AS02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "AS03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "AS04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "AS05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "CE01": {
+      "type": "orb",
+      "element": "water"
+    },
+    "CE02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "CE03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "CE04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "CE05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "ME01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "ME02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "ME03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "ME04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "ME05": {
+      "type": "recovery",
+      "element": "dark"
+    },
+    "MC01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "MC02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "MC03": {
+      "type": "ward",
+      "element": "wood"
+    },
+    "MC04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "MC05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "WB01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "WB02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "WB03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "WB04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "WB05": {
+      "type": "ward",
+      "element": "dark"
+    },
+    "SP01": {
+      "type": "ward",
+      "element": "water"
+    },
+    "SP02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "SP03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "SP04": {
+      "type": "orb",
+      "element": "light"
+    },
+    "SP05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "OL01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "OL02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "OL03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "OL04": {
+      "type": "ward",
+      "element": "light"
+    },
+    "OL05": {
+      "type": "attack",
+      "element": "dark"
+    }
+  },
+  "branches": {
+    "W001": [
+      {
+        "label": "轉珠數量 +2",
+        "type": "modify",
+        "effect": "convert_orbs",
+        "key": "count",
+        "value": 2,
+        "add": true
+      },
+      {
+        "label": "額外強化3粒",
+        "type": "append",
+        "effect": {
+          "type": "enhance_orbs",
+          "element": "water",
+          "count": 3
+        }
+      }
+    ],
+    "F001": [
+      {
+        "label": "轉珠數量 +2",
+        "type": "modify",
+        "effect": "convert_orbs",
+        "key": "count",
+        "value": 2,
+        "add": true
+      },
+      {
+        "label": "額外強化3粒",
+        "type": "append",
+        "effect": {
+          "type": "enhance_orbs",
+          "element": "fire",
+          "count": 3
+        }
+      }
+    ],
+    "D001": [
+      {
+        "label": "轉珠數量 +2",
+        "type": "modify",
+        "effect": "convert_orbs",
+        "key": "count",
+        "value": 2,
+        "add": true
+      },
+      {
+        "label": "額外強化3粒",
+        "type": "append",
+        "effect": {
+          "type": "enhance_orbs",
+          "element": "dark",
+          "count": 3
+        }
+      }
+    ],
+    "G001": [
+      {
+        "label": "回復最大生命30%",
+        "type": "modify",
+        "effect": "heal",
+        "key": "fraction",
+        "value": 0.3,
+        "add": false
+      },
+      {
+        "label": "生成3粒心珠",
+        "type": "append",
+        "effect": {
+          "type": "create_orbs",
+          "element": "heal",
+          "count": 3
+        }
+      }
+    ],
+    "L001": [
+      {
+        "label": "轉光數量 +2",
+        "type": "modify",
+        "effect": "convert_orbs",
+        "key": "count",
+        "value": 2,
+        "add": true
+      },
+      {
+        "label": "轉珠時間 +1秒",
+        "type": "append",
+        "effect": {
+          "type": "extend_move_time",
+          "seconds": 1,
+          "turns": 1
+        }
+      }
+    ],
+    "W002": [
+      {
+        "label": "減傷45%",
+        "type": "modify",
+        "effect": "damage_reduction",
+        "key": "fraction",
+        "value": 0.45,
+        "add": false
+      },
+      {
+        "label": "減傷持續 +1回合",
+        "type": "modify",
+        "effect": "damage_reduction",
+        "key": "turns",
+        "value": 1,
+        "add": true
+      }
+    ],
+    "SP01": [
+      {
+        "label": "生成水珠 +2",
+        "type": "modify",
+        "effect": "create_orbs",
+        "key": "count",
+        "value": 2,
+        "add": true
+      },
+      {
+        "label": "額外強化5粒水珠",
+        "type": "append",
+        "effect": {
+          "type": "enhance_orbs",
+          "element": "water",
+          "count": 5
+        }
+      }
+    ],
+    "SP02": [
+      {
+        "label": "生成火珠 +2",
+        "type": "modify",
+        "effect": "create_orbs",
+        "key": "count",
+        "value": 2,
+        "add": true
+      },
+      {
+        "label": "首次有效火攻追打40%",
+        "type": "followup"
+      }
+    ],
+    "SP03": [
+      {
+        "label": "每回合回復15%",
+        "type": "modify",
+        "effect": "regen",
+        "key": "fraction",
+        "value": 0.15,
+        "add": false
+      },
+      {
+        "label": "生成心珠 +3",
+        "type": "modify",
+        "effect": "create_orbs",
+        "key": "count",
+        "value": 3,
+        "add": true
+      }
+    ],
+    "SP04": [
+      {
+        "label": "轉珠增益 +1回合",
+        "type": "modify",
+        "effect": "extend_move_time",
+        "key": "turns",
+        "value": 1,
+        "add": true
+      },
+      {
+        "label": "強化光珠 +4",
+        "type": "modify",
+        "effect": "enhance_orbs",
+        "key": "count",
+        "value": 4,
+        "add": true
+      }
+    ],
+    "SP05": [
+      {
+        "label": "延遲 +1回合",
+        "type": "modify",
+        "effect": "enemy_delay",
+        "key": "turns",
+        "value": 1,
+        "add": true
+      },
+      {
+        "label": "削弱防禦60%",
+        "type": "modify",
+        "effect": "armor_break",
+        "key": "fraction",
+        "value": 0.6,
+        "add": false
+      }
+    ],
+    "OL01": [
+      {
+        "label": "追打90%",
+        "type": "modify",
+        "effect": "extra_attack",
+        "key": "multiplier",
+        "value": 0.9,
+        "add": false
+      },
+      {
+        "label": "施技獲得10%生命護盾",
+        "type": "barrier"
+      }
+    ],
+    "OL02": [
+      {
+        "label": "低血攻擊2.15倍",
+        "type": "modify",
+        "effect": "attack_buff",
+        "key": "multiplier",
+        "value": 2.15,
+        "add": false
+      },
+      {
+        "label": "低血有效普攻回復2%",
+        "type": "heal_hit"
+      }
+    ],
+    "OL03": [
+      {
+        "label": "獸族增傷1.65倍",
+        "type": "modify",
+        "effect": "attack_buff",
+        "key": "multiplier",
+        "value": 1.65,
+        "add": false
+      },
+      {
+        "label": "每回合回復14%",
+        "type": "modify",
+        "effect": "regen",
+        "key": "fraction",
+        "value": 0.14,
+        "add": false
+      }
+    ],
+    "OL04": [
+      {
+        "label": "強化光珠 +5",
+        "type": "modify",
+        "effect": "enhance_orbs",
+        "key": "count",
+        "value": 5,
+        "add": true
+      },
+      {
+        "label": "減傷50%",
+        "type": "modify",
+        "effect": "damage_reduction",
+        "key": "fraction",
+        "value": 0.5,
+        "add": false
+      }
+    ],
+    "OL05": [
+      {
+        "label": "削弱防禦75%",
+        "type": "modify",
+        "effect": "armor_break",
+        "key": "fraction",
+        "value": 0.75,
+        "add": false
+      },
+      {
+        "label": "延遲 +1回合",
+        "type": "modify",
+        "effect": "enemy_delay",
+        "key": "turns",
+        "value": 1,
+        "add": true
+      }
+    ]
+  }
+}

@@ -23,7 +23,7 @@ jobs:
           google-chrome --version
       - name: Production mobile-size touch and reload
         env:
-          TARGET_VERSION: '1.14.0'
+          TARGET_VERSION: '1.15.0'
           TARGET_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
         run: python .github/scripts/challenge_web_smoke.py
       - uses: actions/upload-artifact@v4

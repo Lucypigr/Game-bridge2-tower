@@ -9,6 +9,25 @@ func _run() -> void:
 	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW")=="awakening":
+		scene.home_open=true
+		for i in range(1,9): scene.profile.award_adventure("M%02d"%i,{"won":true})
+		scene._press(scene.HOME_ADVENTURE.get_center(),0)
+		scene._press(scene._adv_cat_rect(7).get_center(),0)
+	if OS.get_environment("RELIC_VIEW") in ["ascension","potential"]:
+		scene.profile.gold=5000
+		scene.profile.growth.W001.level=scene.profile.level_cap("W001")
+		scene.profile.growth.W001.evolved=true
+		scene.profile.growth.W001.valid_clears=15
+		scene.profile.growth.W001.ascension=3
+		if OS.get_environment("RELIC_VIEW")=="potential":
+			scene.profile.ascend("W001")
+			scene.profile.growth.W001.awakened_trial=true
+			scene.profile.unlock_potential("W001")
+		scene._open_inventory()
+		scene.inventory_card="W001"
+		scene.growth_open=true
+
 	if OS.get_environment("RELIC_VIEW").begins_with("long_"):
 		var view=OS.get_environment("RELIC_VIEW")
 		for i in range(1,9): scene.profile.award_adventure("M%02d"%i,{"won":true})

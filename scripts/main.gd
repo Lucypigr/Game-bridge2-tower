@@ -51,6 +51,7 @@ const FILTER_OPTIONS=[
 const FILTER_RACES=["human","beast","spirit","construct","god","demon","dragon"]
 var detail_card=""
 const DETAIL_CLOSE=Rect2(410,24,104,46)
+const DETAIL_GROWTH=Rect2(384,435,130,31)
 const DETAIL_BACK=Rect2(18,896,244,54)
 const DETAIL_LEADER=Rect2(278,896,244,54)
 const DETAIL_PREVIEW=Rect2(30,604,96,96)
@@ -64,10 +65,15 @@ var growth_open=false
 var growth_confirm=false
 var growth_notice=""
 const INVENTORY_GROWTH=Rect2(360,848,140,27)
-const GROWTH_TRAIN=Rect2(64,538,412,57)
-const GROWTH_EVOLVE=Rect2(64,612,412,57)
-const GROWTH_SKILL=Rect2(64,674,412,48)
-const GROWTH_CLOSE=Rect2(168,756,204,45)
+const Growth=preload("res://scripts/growth.gd")
+const GROWTH_TRAIN=Rect2(48,420,140,48)
+const GROWTH_TEN=Rect2(200,420,140,48)
+const GROWTH_MAX=Rect2(352,420,140,48)
+const GROWTH_ASCEND=Rect2(48,650,444,46)
+const GROWTH_UNLOCK=Rect2(48,739,444,46)
+const GROWTH_EVOLVE=Rect2(48,532,444,47)
+const GROWTH_SKILL=Rect2(48,480,444,44)
+const GROWTH_CLOSE=Rect2(168,891,204,47)
 const INVENTORY_RECT=Rect2(358,915,158,34)
 const INVENTORY_CLOSE=Rect2(24,898,240,48)
 const INVENTORY_EQUIP=Rect2(276,898,240,48)
@@ -99,8 +105,8 @@ const ADV_BACK=Rect2(24,898,236,48)
 const ADV_START=Rect2(276,898,240,48)
 const ADV_FLOOR_PREV=Rect2(28,596,80,40)
 const ADV_FLOOR_NEXT=Rect2(432,596,80,40)
-const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境","星辰試煉塔","無限迴廊"]
-const ADV_KEYS=["main","","resource","extreme","legacy","tower","infinite"]
+const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境","星辰試煉塔","無限迴廊","覺醒聖域"]
+const ADV_KEYS=["main","","resource","extreme","legacy","tower","infinite","awakening"]
 var adventure_open=false
 var adventure_category=0
 var legacy_page=0
@@ -387,7 +393,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -475,6 +481,12 @@ func _press(pos: Vector2, id: int) -> void:
 	if not detail_card.is_empty():
 		if DETAIL_CLOSE.has_point(pos) or DETAIL_BACK.has_point(pos):
 			detail_card=""
+		elif DETAIL_GROWTH.has_point(pos) and inventory_open:
+			inventory_card=detail_card
+			detail_card=""
+			growth_open=true
+			growth_confirm=false
+			growth_notice=""
 		elif DETAIL_LEADER.has_point(pos):
 			if _can_choose_leader(detail_card) and profile.choose_leader(detail_card):
 				if battle.outcome=="active" and not battle.encounter_started:
@@ -878,8 +890,11 @@ func _inventory_press(pos: Vector2) -> void:
 func _growth_locked() -> bool:
 	return not profile.challenge_run.is_empty() or (battle.encounter_started and battle.outcome=="active")
 
+func _training_locked() -> bool:
+	return not long_mode.is_empty() or (battle.encounter_started and battle.outcome=="active")
+
 func _growth_reason(evolution: bool) -> String:
-	if _growth_locked():
+	if _training_locked():
 		return "戰鬥中不可強化"
 	return profile.evolution_reason(inventory_card) if evolution else profile.training_reason(inventory_card)
 
@@ -894,18 +909,19 @@ func _growth_press(pos: Vector2) -> void:
 		growth_open=false
 		growth_confirm=false
 		return
-	if GROWTH_TRAIN.has_point(pos):
+	if GROWTH_TRAIN.has_point(pos) or GROWTH_TEN.has_point(pos) or GROWTH_MAX.has_point(pos):
 		growth_confirm=false
 		var reason=_growth_reason(false)
 		if not reason.is_empty():
 			growth_notice=reason
-		elif profile.train(inventory_card):
-			growth_notice="強化成功！經驗 +%d" % Profile.TRAIN_XP
+		else:
+			var count=profile.train_batch(inventory_card,1 if GROWTH_TRAIN.has_point(pos) else (10 if GROWTH_TEN.has_point(pos) else 100000))
+			growth_notice="強化成功！經驗 +%d" % (Profile.TRAIN_XP*count)
 			_after_growth()
 		return
 	if GROWTH_SKILL.has_point(pos):
 		growth_confirm=false
-		var reason="戰鬥中不可強化" if _growth_locked() else profile.skill_upgrade_reason(inventory_card)
+		var reason="戰鬥中不可強化" if _training_locked() else profile.skill_upgrade_reason(inventory_card)
 		if not reason.is_empty():
 			growth_notice=reason
 		elif profile.upgrade_skill(inventory_card):
@@ -925,53 +941,105 @@ func _growth_press(pos: Vector2) -> void:
 			growth_notice="進化成功！星級提升"
 			_after_growth()
 
-func _draw_growth() -> void:
-	if not growth_open:
+	if GROWTH_ASCEND.has_point(pos):
+		var reason="戰鬥中不可強化" if _training_locked() else profile.ascension_reason(inventory_card)
+		if reason.is_empty() and profile.ascend(inventory_card):
+			growth_notice="昇華成功"
+			_after_growth()
+		else: growth_notice=reason
 		return
+	for i in range(4):
+		if _asc_node(i).has_point(pos):
+			growth_notice="昇華 %s：等級 %d / 通關 %d 次 / %d 金幣" % [["I","II","III","IV"][i],Growth.level_required(profile.level_cap(inventory_card),i+1),Growth.CLEARS[i],Growth.COSTS[i]]
+			return
+	if GROWTH_UNLOCK.has_point(pos):
+		var reason="戰鬥中不可強化" if _training_locked() else profile.potential_reason(inventory_card)
+		if reason.is_empty() and profile.unlock_potential(inventory_card):
+			growth_notice="潛能解放成功"
+			_after_growth()
+		else: growth_notice=reason
+		return
+	for i in range(2):
+		if _branch_rect(i).has_point(pos):
+			if not _training_locked() and profile.choose_branch(inventory_card,i):
+				growth_notice="分支已切換"
+				_after_growth()
+			return
+
+func _asc_node(i: int) -> Rect2:
+	return Rect2(48+i*113,599,105,42)
+
+func _branch_rect(i: int) -> Rect2:
+	return Rect2(48+i*225,795,219,48)
+
+func _draw_growth() -> void:
+	if not growth_open: return
 	var card: Dictionary=profile.catalog[inventory_card]
 	var state: Dictionary=profile.state_for(inventory_card)
 	var stats: Dictionary=profile.stats_for(inventory_card)
 	var cap=profile.level_cap(inventory_card)
 	var element=Battle.ELEMENTS.find(card.element)
-	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.84))
-	_plate(Rect2(32,190,476,635),Color("#182c42"),GOLD,true)
-	_center_text("卡片成長",Vector2(270,233),28,GOLD)
-	var full_art: Texture2D=FULL_HERO_ART.get(inventory_card) if custom_assets.texture_for(inventory_card)==null else null
-	if full_art!=null:
-		var art_area=Rect2(55,250,150,152)
-		_panel(art_area,Color("#142238"),COLORS[element],5)
-		var factor=minf(art_area.size.x/full_art.get_width(),art_area.size.y/full_art.get_height())
-		var size=full_art.get_size()*factor
-		draw_texture_rect(full_art,Rect2(art_area.get_center()-size/2,size),false)
-	else:
-		_crop_texture(_card_texture(inventory_card,element),Rect2(66,273,103,117))
-	_text(str(card.name),220,299,23,GOLD)
-	_text("Lv.%d / %d    %d★" % [state.level,cap,profile.rarity_for(inventory_card)],220,331,17)
-	_text("已進化" if state.evolved else "未進化",220,364,15,Color("#90dfb6"))
-	_center_text("生命 %d  攻擊 %d  回復 %d" % [stats.hp,stats.attack,stats.recovery],Vector2(270,420),18)
+	var asc=int(state.get("ascension",0))
+	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.94))
+	_plate(Rect2(24,18,492,930),Color("#182c42"),GOLD,true)
+	_center_text("角色養成",Vector2(270,55),28,GOLD)
+	var art: Texture2D=custom_assets.texture_for(inventory_card)
+	if art==null: art=FULL_HERO_ART.get(inventory_card)
+	if art==null: art=_card_texture(inventory_card,element)
+	var area=Rect2(48,74,180,210)
+	_panel(area,Color("#142238"),COLORS[element],5)
+	var factor=minf(area.size.x/art.get_width(),area.size.y/art.get_height())
+	var size=art.get_size()*factor
+	draw_texture_rect(art,Rect2(area.get_center()-size/2,size),false)
+	_detail_fit_text(str(card.name),242,105,250,24,GOLD)
+	_text("Lv.%d / %d   %d★" % [state.level,cap,profile.rarity_for(inventory_card)],242,140,18)
+	_text("已進化" if state.evolved else "未進化",242,172,17,Color("#90dfb6"))
+	_text("有效通關 %d 次" % int(state.get("valid_clears",0)),242,203,17)
+	_text("金幣 %d" % profile.gold,242,235,18,GOLD)
+	_text("潛能已解放" if state.get("potential",false) else "昇華 %d / 4" % asc,242,265,17,GOLD)
+	_center_text("生命 %d   攻擊 %d   回復 %d" % [stats.hp,stats.attack,stats.recovery],Vector2(270,308),19)
 	var xp_max=Profile.xp_needed(state.level)
-	_health_bar(Rect2(66,443,408,16),xp_max if state.level>=cap else int(state.xp),xp_max,Color("#a0bdf9"))
-	_center_text("最高等級" if state.level>=cap else "經驗 %d / %d" % [state.xp,xp_max],Vector2(270,484),16)
-	_center_text("金幣 %d" % profile.gold,Vector2(270,515),18,GOLD)
-	var train_available=_growth_reason(false).is_empty()
-	var evolve_available=_growth_reason(true).is_empty()
-	_plate(GROWTH_TRAIN,Color("#285a56") if train_available else Color("#293143"),GOLD,train_available)
-	_center_text("強化  +%d EXP / %d 金幣" % [Profile.TRAIN_XP,Profile.TRAIN_COST],GROWTH_TRAIN.get_center()+Vector2(0,6),18)
-	_plate(GROWTH_EVOLVE,Color("#654d32") if evolve_available else Color("#293143"),GOLD,evolve_available)
-	_center_text("確認進化（%d 金幣）" % Profile.EVOLVE_COST if growth_confirm else "進化  +1★ / %d 金幣" % Profile.EVOLVE_COST,GROWTH_EVOLVE.get_center()+Vector2(0,6),18)
-	var skill_available=not _growth_locked() and profile.skill_upgrade_reason(inventory_card).is_empty()
-	_plate(GROWTH_SKILL,Color("#285a56") if skill_available else Color("#293143"),GOLD,skill_available)
+	_health_bar(Rect2(48,321,444,13),xp_max if state.level>=cap else int(state.xp),xp_max,Color("#a0bdf9"))
+	_center_text("最高等級" if state.level>=cap else "經驗 %d / %d" % [state.xp,xp_max],Vector2(270,356),15)
+	var preview=profile.training_preview(inventory_card,10)
+	_center_text("強化10次預覽：生命 %+d  攻擊 %+d  回復 %+d" % [preview.stats.hp-stats.hp,preview.stats.attack-stats.attack,preview.stats.recovery-stats.recovery],Vector2(270,384),15,Color("#90dfb6"))
+	for i in range(3):
+		var r=[GROWTH_TRAIN,GROWTH_TEN,GROWTH_MAX][i]
+		var plan=profile.training_preview(inventory_card,[1,10,100000][i])
+		_plate(r,Color("#285a56") if plan.count>0 and not _training_locked() else Color("#293143"),GOLD)
+		_center_text(["強化1次","強化10次","強化至滿級"][i],r.get_center()+Vector2(0,-4),15)
+		_center_text("%d 金幣 / %d次" % [plan.cost,plan.count],r.get_center()+Vector2(0,14),13)
 	var skill_lv=profile.skill_level(inventory_card)
 	var cd=Profile.skill_cooldown(int(card.active_skill.cooldown_turns),skill_lv)
-	_center_text("技能 Lv.%d  CD %d  /  %d 金幣" % [skill_lv,cd,Profile.SKILL_COST],GROWTH_SKILL.get_center()+Vector2(0,6),17)
+	var skill_ok=not _training_locked() and profile.skill_upgrade_reason(inventory_card).is_empty()
+	_plate(GROWTH_SKILL,Color("#285a56") if skill_ok else Color("#293143"),GOLD)
+	_center_text("技能 Lv.%d CD %d → %d / 80金幣" % [skill_lv,cd,Profile.skill_cooldown(int(card.active_skill.cooldown_turns),skill_lv+1) if skill_ok else cd],GROWTH_SKILL.get_center()+Vector2(0,6),17)
+	_plate(GROWTH_EVOLVE,Color("#654d32") if _growth_reason(true).is_empty() else Color("#293143"),GOLD)
+	_center_text("已進化" if state.evolved else ("確認進化 / 500金幣" if growth_confirm else "滿級進化 +1★ / 三圍+20% / 500金幣"),GROWTH_EVOLVE.get_center()+Vector2(0,6),17)
+	for i in range(4):
+		var r=_asc_node(i)
+		_plate(r,Color("#285a56") if asc>i else Color("#293143"),GOLD)
+		_center_text(["I 生命","II 攻擊","III 回復","IV 能力"][i],r.get_center()+Vector2(0,6),16)
+	_plate(GROWTH_ASCEND,Color("#285a56") if profile.ascension_reason(inventory_card).is_empty() and not _training_locked() else Color("#293143"),GOLD)
+	var asc_label="昇華已完成" if asc==4 else "昇華 %s · Lv.%d · 通關 %d次 · %d金幣" % [["I","II","III","IV"][asc],Growth.level_required(cap,asc+1),Growth.CLEARS[asc],Growth.COSTS[asc]]
+	_center_text(asc_label,GROWTH_ASCEND.get_center()+Vector2(0,6),16)
+	var ability=Growth.rules().abilities.get(inventory_card,{}).get("type","")
+	_detail_fit_text("IV："+str(Growth.LABELS.get(ability,"")),48,721,444,15,GOLD)
+	var eligible=Growth.rules().branches.has(inventory_card)
+	_plate(GROWTH_UNLOCK,Color("#285a56") if profile.potential_reason(inventory_card).is_empty() and not _training_locked() else Color("#293143"),GOLD)
+	var potential_label="潛能已解放 · 免費切換" if state.get("potential",false) else ("解放 %d金幣 · 試煉%s" % [profile.potential_cost(inventory_card),"完成" if state.get("awakened_trial",false) else "未完成"] if eligible else "潛能解放尚未開放")
+	_center_text(potential_label,GROWTH_UNLOCK.get_center()+Vector2(0,6),17)
+	if eligible:
+		for i in range(2):
+			var r=_branch_rect(i)
+			var selected=state.get("potential",false) and int(state.get("branch",-1))==i
+			_plate(r,Color("#285a56") if selected else Color("#293143"),GOLD,selected)
+			_center_text(["A","B"][i]+(" 已啟用" if selected else ""),r.get_center()+Vector2(0,-4),15,GOLD)
+			_detail_fit_text(str(Growth.rules().branches[inventory_card][i].label),r.position.x+7,r.position.y+38,r.size.x-14,15)
 	var note=growth_notice
-	if note.is_empty():
-		note="滿級進化：三圍提升 20%" if not state.evolved else "已完成進化"
-	if _growth_locked():
-		note="戰鬥中不可強化"
-	if save_failed:
-		note="存檔失敗：瀏覽器儲存受限"
-	_center_text(note,Vector2(270,744),15,Color("#b8dceb"))
+	if _training_locked(): note="戰鬥中不可強化"
+	if save_failed: note="存檔失敗：瀏覽器儲存受限"
+	_detail_fit_text(note,48,873,444,15,Color("#b8dceb"))
 	_plate(GROWTH_CLOSE,Color("#294361"),GOLD)
 	_center_text("返回背包",GROWTH_CLOSE.get_center()+Vector2(0,6),18)
 
@@ -1054,13 +1122,19 @@ func _draw_card_detail() -> void:
 		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
 		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
 	draw_rect(art_rect,accent,false,2)
+	if int(state.get("ascension",0))>0:
+		_plate(Rect2(25,100,126,33),Color("#285a56"),GOLD,true)
+		_center_text("潛能已解放" if state.get("potential",false) else "昇華 %d" % int(state.ascension),Vector2(88,122),15,GOLD)
 	var tag=Rect2(18,386,504,43)
 	_panel(tag,Color(0.035,0.06,0.11,0.94),accent,7)
 	_detail_fit_text(series+"系列  ·  "+race+"   #"+detail_card,30,402,480,15,accent.lightened(0.5))
 	_detail_fit_text("取得："+profile.acquisition_for(detail_card),30,422,480,15,GOLD if black else Color.WHITE)
 	_panel(Rect2(18,434,504,97),Color("#172b40"),Color("#46617a"),9)
 	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],32,459,24,GOLD)
-	_text("已取得" if owned else "未取得 · Lv.1",310,459,17,Color("#b6cfdf"))
+	_text("已取得" if owned else "未取得",275,459,15,Color("#b6cfdf"))
+	if inventory_open:
+		_panel(DETAIL_GROWTH,Color("#285a56"),GOLD,5)
+		_center_text("養成 / 昇華",DETAIL_GROWTH.get_center()+Vector2(0,5),14,GOLD)
 	_text("生命  %d" % stats.hp,32,490,21)
 	_text("攻擊  %d" % stats.attack,278,490,21)
 	_text("回復  %d" % stats.recovery,32,518,21)
@@ -1068,7 +1142,7 @@ func _draw_card_detail() -> void:
 	var active: Dictionary=card.get("active_skill",{})
 	var leader: Dictionary=card.get("leader_skill",{})
 	var passive: Dictionary=card.get("passive_skill",{})
-	var act_lines=_detail_effect_lines(active.get("effects",[]),"無主動技能")
+	var act_lines=_detail_effect_lines(Growth.effects(detail_card,state,active.get("effects",[])),"無主動技能")
 	var lead_lines=_detail_effect_lines(leader.get("effects",[]),"無隊長技能")
 	var pass_lines=_detail_effect_lines(passive.get("effects",[]),"無被動技能")
 	var skill_lv=profile.skill_level(detail_card)
@@ -1720,15 +1794,17 @@ func _finish_encounter() -> void:
 			rewarded_run=true
 			var reward=""
 			if not adventure_id.is_empty():
-				adventure_reward=profile.award_adventure(adventure_id,battle.run_result(),adventure_run_id)
+				adventure_reward=profile.award_adventure(adventure_id,battle.run_result(),adventure_run_id,battle.team)
 				reward=adventure_reward.get("card","")
 				status=("首次通關！" if adventure_reward.get("first",false) else "通關！")+"金幣 +%d  EXP +%d" % [adventure_reward.get("gold",0),adventure_reward.get("xp",0)]
 			elif stage_region>=0:
 				var earned=profile.award_stage(stage_region,stage_difficulty)
+				if not earned.is_empty(): profile.record_growth_clear(battle.team)
 				reward=earned.get("card","")
 				status=("首次通關！" if earned.get("first",false) else "通關！")+"金幣 +%d" % int(earned.get("gold",0))
 			else:
 				reward=profile.award_clear()
+				profile.record_growth_clear(battle.team)
 				status="通關！金幣 +100  EXP +120"
 			_save_profile()
 			if not reward.is_empty():
@@ -2256,7 +2332,7 @@ func stop_asset_sounds() -> void:
 		player.stream=null
 
 func _adv_cat_rect(i: int) -> Rect2:
-	return Rect2(18+i*72,82,70,48)
+	return Rect2(14+i*64,82,63,48)
 
 func _adv_chapter_rect(i: int) -> Rect2:
 	return Rect2(24+i*165,145,160,42)
@@ -2268,7 +2344,7 @@ func _adv_preset(i: int) -> Rect2:
 	return Rect2(25+i*99,815,94,40)
 
 func _adv_list() -> Array:
-	if adventure_category>=5: return []
+	if adventure_category in [5,6]: return []
 	var list=Adventure.by_category(ADV_KEYS[adventure_category])
 	if adventure_category==0: return list.slice(adventure_chapter*4,adventure_chapter*4+4)
 	if adventure_category==4: return list.slice(legacy_page*5,legacy_page*5+5)
@@ -2295,7 +2371,7 @@ func _adventure_press(pos: Vector2) -> void:
 					trial_open=true
 					adventure_category=0
 				return
-		if adventure_category>=5:
+		if adventure_category in [5,6]:
 			_long_menu_press(pos)
 			return
 		if adventure_category==4:
@@ -2357,8 +2433,8 @@ func _draw_adventure() -> void:
 		for i in range(ADV_CATS.size()):
 			var r=_adv_cat_rect(i)
 			_plate(r,Color("#285a56") if i==adventure_category else Color("#192938"),GOLD,i==adventure_category)
-			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),12 if i==5 else 13)
-		if adventure_category>=5:
+			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),10 if i==5 else 13)
+		if adventure_category in [5,6]:
 			_draw_long_menu()
 			return
 		if adventure_category==0:

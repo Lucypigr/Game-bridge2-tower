@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = "https://lucypigr.github.io/Game-bridge2-tower/"
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.14.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.15.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     page.goto(url, wait_until="domcontentloaded", timeout=90_000)
     ready()
     tap(362, 178)
-    tap(413, 106)
+    tap(365, 106)
     capture("tower-menu")
     tap(396, 922)
     page.wait_for_function(f"JSON.parse(localStorage.getItem({json.dumps(KEY)})).challenge_run?.mode === 'tower'",
@@ -116,4 +116,46 @@ with sync_playwright() as pw:
     print("Board delta after touch:", delta_changed, "after reload:", delta_restored, flush=True)
     assert delta_changed > 0.5 and delta_restored < 1.0, "Touch did not change board or restored board differs"
     print("PASS: actual mobile-size Web touch, reload, localStorage, deterministic floor restoration", flush=True)
+    # Independent synthetic max-level and low-level fixture, no user data.
+    growth_fixture = dict(version=3, owned=team, team=team, leader=team[0], gold=3000, clears=0,
+                          growth={cid:dict(level=1,xp=0,evolved=False) for cid in team})
+    cards = json.load(open("data/cards.json"))["cards"]
+    cap = next(c["max_level"] for c in cards if c["id"]=="W001")
+    growth_fixture["growth"]["W001"] = dict(level=cap,xp=0,evolved=True,ascension=3,valid_clears=15)
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(growth_fixture))})")
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    tap(208,884)
+    tap(430,861)
+    capture("ascension-before")
+    tap(270,673)
+    page.wait_for_function(f"JSON.parse(localStorage.getItem({json.dumps(KEY)})).growth.W001.ascension === 4")
+    assert save()["gold"] == 2400
+    capture("ascension-after")
+    # Simulate the verified serverless trial completion through a new fixture,
+    # not an assertion that a human completed the trial.
+    after_ascension = save()
+    after_ascension["growth"]["W001"]["awakened_trial"] = True
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(after_ascension))})")
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    tap(208,884)
+    tap(430,861)
+    tap(270,762)
+    page.wait_for_function(f"JSON.parse(localStorage.getItem({json.dumps(KEY)})).growth.W001.potential === true")
+    assert save()["gold"] == 1800
+    tap(380,819)
+    assert save()["growth"]["W001"]["branch"] == 1
+    capture("potential-branch")
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    assert save()["growth"]["W001"]["branch"] == 1
+    tap(208,884)
+    # F001 is the second starter; tap its name strip to select without opening full details.
+    tap(372,337)
+    tap(430,861)
+    tap(270,444)
+    assert save()["growth"]["F001"]["level"] > 1 and save()["gold"] < 1800
+    capture("training-batch")
+    print("PASS: mobile-size growth, ascension, potential, branch and reload",flush=True)
     browser.close()

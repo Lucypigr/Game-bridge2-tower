@@ -3,6 +3,7 @@ static var cache: Array=[]
 static func all() -> Array:
 	if cache.is_empty():
 		cache=JSON.parse_string(FileAccess.get_file_as_string("res://data/adventure.json")).stages
+		cache.append_array(JSON.parse_string(FileAccess.get_file_as_string("res://data/awakening.json")).stages)
 	return cache
 
 static func get_stage(id: String) -> Dictionary:

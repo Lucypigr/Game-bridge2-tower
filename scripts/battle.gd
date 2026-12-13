@@ -1,4 +1,5 @@
 extends RefCounted
+const Growth=preload("res://scripts/growth.gd")
 const Resonance=preload("res://scripts/resonance.gd")
 const CardProfile=preload("res://scripts/profile.gd")
 
@@ -50,6 +51,9 @@ var resonance_cast_used=false
 var resonance_effects: Array=[]
 var turn_data: Dictionary={}
 var casts_this_turn=0
+var growth_ward_used=false
+var growth_spent: Array=[]
+var growth_barrier=0
 var run_turns=0
 var run_max_combo=0
 var phase_event=""
@@ -67,6 +71,11 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 				team.append({"id":id,"element":ELEMENTS.find(card.element),"attack":int(stats.attack),"hp":int(stats.hp),"recovery":int(stats.recovery),"race":str(card.get("race","")),"name":str(card.name),"skill":card.get("active_skill",{}).duplicate(true),"skill_level":int(skill_levels.get(id,1)),"leader":card.get("leader_skill",{}),"passive":card.get("passive_skill",{}),"level":int(growth.get(id,{}).get("level",1)),"evolved":bool(growth.get(id,{}).get("evolved",false))})
 				break
 	for member in team:
+		var state: Dictionary=growth.get(member.id,{})
+		member.ascension=int(state.get("ascension",0))
+		member.asc_ability=Growth.ability(member.id,state)
+		member.potential_branch=Growth.branch(member.id,state)
+		member.skill.effects=Growth.effects(member.id,state,member.skill.get("effects",[]))
 		member.skill.cooldown_turns=CardProfile.skill_cooldown(int(member.skill.cooldown_turns),int(member.skill_level))
 	# Gentle scaling only after enhancement; level-one and custom tests keep the original curve.
 	var level_total=0
@@ -459,6 +468,9 @@ func reset() -> void:
 	for card in team:
 		skill_cd.append(0)
 		energy.append(0)
+	growth_ward_used=false
+	growth_spent.clear()
+	growth_barrier=0
 	shield_turns=0
 	shield_fraction=0.0
 	buffs.clear()
@@ -468,6 +480,10 @@ func reset() -> void:
 	resonance_cast_used=false
 	resonance_event=""
 	_entry_interference()
+	for i in range(team.size()):
+		if team[i].get("asc_ability","")=="cooldown" and skill_cd[i]>0:
+			skill_cd[i]-=1
+			growth_spent.append("cd:"+team[i].id)
 	_resonance_entry()
 
 func energy_effect(index: int) -> Dictionary:
@@ -726,8 +742,22 @@ func cast_skill(index: int, board) -> Dictionary:
 				var buff: Dictionary=effect.duplicate(true)
 				buff.source=index
 				buffs.append(buff)
+	if team[index].get("asc_ability","")=="orb" and not result.changed.is_empty() and skill.effects.any(func(e): return e.type in ["convert_orbs","create_orbs","enhance_orbs","pattern_board"]):
+		var enhanced=0
+		for cell in range(board.cells.size()):
+			if board.cells[cell]==team[index].element and board.mark_at(cell)==Board.Mark.NORMAL:
+				board.set_mark(cell,Board.Mark.ENHANCED)
+				if not cell in result.changed: result.changed.append(cell)
+				enhanced+=1
+				if enhanced==2: break
+	if team[index].get("potential_branch",{}).get("type","")=="barrier":
+		growth_barrier=maxi(growth_barrier,roundi(max_hp*0.1))
 	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
+	var cd_key="cd:"+team[index].id
+	if team[index].get("asc_ability","")=="cooldown" and not cd_key in growth_spent:
+		skill_cd[index]=maxi(1,skill_cd[index]-1)
+		growth_spent.append(cd_key)
 	_charge_energy(index)
 	_resonance_cast(index)
 	result["resonance_event"]=resonance_event
@@ -841,6 +871,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				if effect.type=="attack" and powers[typ]>0 and _matches_target(effect,card) and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 					active_bonus*=float(effect.multiplier)
 					_resonance_feedback("攻擊 +%d%%" % roundi((float(effect.multiplier)-1.0)*100))
+			if card.get("asc_ability","")=="attack" and matched[typ]>0:
+				active_bonus*=1.08
 			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus*active_bonus*_vulnerability())
 			var base_hit=hit
 			for buff in buffs:
@@ -854,6 +886,16 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 					energy[member_index]=0
 			var shield=_normal_shield_multiplier(typ,effective_combo,card,valid_combos,matched[typ]>0)
 			var resonance_packet=0
+			var branch_type=card.get("potential_branch",{}).get("type","")
+			var follow_key="follow:"+card.id
+			var extra_growth=0
+			var effective=roundi(base_hit*shield)
+			if new_stage: effective=_defended_damage(effective,"normal",turn_data)
+			if target_exists and not enemy.get("phase_locked",false) and effective>0 and matched[typ]>0:
+				if branch_type=="followup" and not follow_key in growth_spent:
+					extra_growth=roundi(base_hit*0.4)
+				if branch_type=="heal_hit" and hp<=max_hp*0.5:
+					hp=mini(max_hp,hp+roundi(max_hp*0.02))
 			for effect in resonance_effects:
 				if effect.type=="followup" and target_exists and not enemy.get("phase_locked",false) and roundi(base_hit*shield)>0 and _matches_target(effect,card) and group_counts[typ]>=int(effect.get("own_groups",0)) and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 					var extra=roundi(base_hit*float(effect.fraction))
@@ -866,6 +908,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				var ordinary=roundi(base_hit*shield)
 				var followup=maxi(0,hit-ordinary-resonance_packet)
 				var ordinary_actual=_apply_damage(_defended_damage(ordinary,"normal",turn_data))
+				if ordinary_actual>0 and extra_growth>0:
+					followup+=roundi(extra_growth*shield)
+					growth_spent.append(follow_key)
 				var followup_actual=_apply_damage(_defended_damage(followup,"followup",turn_data))
 				source_hits.normal+=ordinary_actual
 				var resonance_actual=_apply_damage(_defended_damage(resonance_packet,"followup",turn_data))
@@ -874,8 +919,14 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				hit=ordinary_actual+followup_actual+resonance_actual
 				newly_enraged=_phase_check() or newly_enraged
 			elif multi:
+				if extra_growth>0:
+					hit+=roundi(extra_growth*shield)
+					growth_spent.append(follow_key)
 				enemy_hp=maxi(0,enemy_hp-hit)
 				newly_enraged=_phase_check() or newly_enraged
+			elif not new_stage and extra_growth>0:
+				hit+=roundi(extra_growth*shield)
+				growth_spent.append(follow_key)
 			attacks[typ]+=hit
 			damage+=hit
 			member_hits.append(hit)
@@ -887,7 +938,15 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for buff in buffs:
 		if buff.type=="recovery_buff":
 			recovery_bonus*=float(buff.multiplier)
-	var raw_heal=roundi(recovery*powers[5]*multiplier*recovery_bonus)
+	var personal_recovery=0.0
+	if matched[5]>0:
+		for member in team:
+			if member.get("asc_ability","")=="recovery":
+				var factor=_stat_multiplier("recovery_multiplier",member)
+				for effect in member.passive.get("effects",[]):
+					if effect.type=="passive_recovery": factor*=float(effect.multiplier)
+				personal_recovery+=roundi(member.recovery*factor)*0.1
+	var raw_heal=roundi((recovery+personal_recovery)*powers[5]*multiplier*recovery_bonus)
 	var regen_fraction=0.0
 	for buff in buffs:
 		if buff.type=="regen": regen_fraction=maxf(regen_fraction,float(buff.fraction))
@@ -939,7 +998,14 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				var resonance_blocked=mini(guard_remaining,incoming-blocked)
 				guard_remaining-=resonance_blocked
 				resonance_absorbed+=resonance_blocked
-				var hurt=mini(hp,incoming-blocked-resonance_blocked)
+				var ward=0
+				var available=incoming-blocked-resonance_blocked
+				if available>0 and not growth_ward_used and team.any(func(m): return m.get("asc_ability","")=="ward"):
+					ward=roundi(available*0.08)
+					growth_ward_used=true
+				var barrier_blocked=mini(growth_barrier,available-ward)
+				growth_barrier-=barrier_blocked
+				var hurt=mini(hp,available-ward-barrier_blocked)
 				hp-=hurt
 				received+=hurt
 				counter_hits.append({"target":index,"damage":hurt})
@@ -964,6 +1030,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for state in enemies:
 		state.data.erase("phase_locked")
 	_use_target(target_index)
+	growth_barrier=0
 	casts_this_turn=0
 	for i in range(skill_cd.size()):
 		skill_cd[i]=maxi(0,skill_cd[i]-1)

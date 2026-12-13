@@ -42,7 +42,7 @@ static func floor_config(mode: String, floor: int, seed_value: int) -> Dictionar
 	return f
 static func capture(b, board) -> Dictionary:
 	var state={}
-	for key in ["hp","skill_cd","energy","shield_turns","shield_fraction","buffs","match_streaks","leader_charge","charge_burst","encounter_started","resonance_cast_used","run_turns","run_max_combo","casts_this_turn"]:
+	for key in ["hp","skill_cd","energy","shield_turns","shield_fraction","buffs","match_streaks","leader_charge","charge_burst","encounter_started","resonance_cast_used","run_turns","run_max_combo","casts_this_turn","growth_ward_used","growth_spent","growth_barrier"]:
 		state[key]=b.get(key)
 	state=state.duplicate(true)
 	state.cells=board.cells.duplicate()
@@ -52,6 +52,9 @@ static func capture(b, board) -> Dictionary:
 static func restore_state(b, board, state: Dictionary) -> void:
 	for key in ["hp","shield_turns","leader_charge","run_turns","run_max_combo","casts_this_turn"]: b.set(key,int(state[key]))
 	for key in ["charge_burst","encounter_started","resonance_cast_used"]: b.set(key,bool(state[key]))
+	b.growth_ward_used=bool(state.get("growth_ward_used",false))
+	b.growth_spent.assign(state.get("growth_spent",[]))
+	b.growth_barrier=int(state.get("growth_barrier",0))
 	b.shield_fraction=float(state.shield_fraction)
 	b.skill_cd.assign(state.skill_cd)
 	b.energy.assign(state.energy)

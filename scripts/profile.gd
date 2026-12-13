@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Growth=preload("res://scripts/growth.gd")
 const Challenge=preload("res://scripts/challenge.gd")
 var challenge_run: Dictionary={}
 var challenge_records: Dictionary={}
@@ -72,7 +73,7 @@ func setup(cards: Array) -> void:
 		growth[id]=default_growth()
 
 static func default_growth() -> Dictionary:
-	return {"level":1,"xp":0,"evolved":false}
+	return {"level":1,"xp":0,"evolved":false,"ascension":0,"valid_clears":0,"awakened_trial":false,"potential":false,"branch":-1}
 
 static func xp_needed(level: int) -> int:
 	return 40+level*10
@@ -86,7 +87,8 @@ static func card_stats(card: Dictionary, state: Dictionary={}) -> Dictionary:
 	for key in ["hp","attack","recovery"]:
 		var base=int(card.stats.level_1[key])
 		var maximum=int(card.stats.max_level[key])
-		stats[key]=floori((base+(maximum-base)*ratio)*bonus+0.00001)
+		var asc_bonus=1.05 if int(state.get("ascension",0)) >= ["hp","attack","recovery"].find(key)+1 else 1.0
+		stats[key]=floori((base+(maximum-base)*ratio)*bonus*asc_bonus+0.00001)
 	return stats
 
 func stats_for(id: String) -> Dictionary:
@@ -301,6 +303,16 @@ func restore(raw) -> bool:
 			if (level==level_cap(id) and xp!=0) or (evolved and level!=level_cap(id)):
 				return false
 			state={"level":int(level),"xp":int(xp),"evolved":evolved}
+			var asc=int(value.get("ascension",0))
+			var count=int(value.get("valid_clears",0))
+			var trial=bool(value.get("awakened_trial",false))
+			var potential=bool(value.get("potential",false))
+			var branch_id=int(value.get("branch",-1))
+			if asc<0 or asc>4 or count<0 or count>10000000: return false
+			if asc>0 and (count<Growth.CLEARS[asc-1] or level<Growth.level_required(level_cap(id),asc) or (asc==4 and not evolved)): return false
+			if (trial or potential) and (asc!=4 or not Growth.rules().branches.has(id)): return false
+			if potential and (not trial or not branch_id in [0,1]): return false
+			state.merge({"ascension":asc,"valid_clears":count,"awakened_trial":trial,"potential":potential,"branch":branch_id if potential else -1})
 		new_growth[id]=state
 	var saved_skills=raw.get("skill_levels",{})
 	if not saved_skills is Dictionary:
@@ -512,7 +524,7 @@ func begin_adventure(id: String) -> int:
 	adventure_pending=id
 	return adventure_serial
 
-func award_adventure(id: String, result: Dictionary, run_id: int=0) -> Dictionary:
+func award_adventure(id: String, result: Dictionary, run_id: int=0, members: Array=[]) -> Dictionary:
 	if not adventure_unlocked(id) or not result.get("won",false):
 		return {}
 	var stage=Adventure.get_stage(id)
@@ -523,6 +535,7 @@ func award_adventure(id: String, result: Dictionary, run_id: int=0) -> Dictionar
 	if run_id>0:
 		adventure_settled=run_id
 		adventure_pending=""
+	if run_id>0: record_growth_clear(members,int(stage.get("awakening_element",-1)))
 	var first=not adventure_clears.has(id)
 	var reward=stage.reward
 	var drops=Adventure.drops(stage)
@@ -627,8 +640,83 @@ func settle_long_floor(b, board) -> bool:
 			if not name_text.is_empty(): record.titles.append(name_text)
 		gold=mini(1000000000,gold+coins)
 		for id in r.team: add_xp(id,xp)
+		record_growth_clear(b.team)
 		r.gold+=coins
 		r.xp+=xp
 	challenge_records[r.mode]=record
 	r.phase="rest" if floor%10==0 and not (r.mode=="tower" and floor==50) else "next"
 	return true
+
+func training_preview(id: String, count: int) -> Dictionary:
+	var state=state_for(id).duplicate(true)
+	var cap=level_cap(id)
+	var times=0
+	while times<count and (times+1)*TRAIN_COST<=gold and int(state.level)<cap:
+		times+=1
+		state.xp+=TRAIN_XP
+		while state.level<cap and state.xp>=xp_needed(state.level):
+			state.xp-=xp_needed(state.level)
+			state.level+=1
+		if state.level==cap: state.xp=0
+	return {"count":times,"cost":times*TRAIN_COST,"state":state,"stats":card_stats(catalog[id],state)}
+
+func train_batch(id: String,count: int) -> int:
+	if not id in owned: return 0
+	var plan=training_preview(id,count)
+	gold-=int(plan.cost)
+	growth[id]=plan.state
+	return int(plan.count)
+
+func ascension_reason(id: String) -> String:
+	if not id in owned: return "尚未取得"
+	var state=state_for(id)
+	var n=int(state.get("ascension",0))
+	if n>=4: return "昇華已完成"
+	if state.level<Growth.level_required(level_cap(id),n+1): return "等級不足"
+	if int(state.get("valid_clears",0))<Growth.CLEARS[n]: return "通關次數不足"
+	if n==3 and not state.evolved: return "需完成進化"
+	if gold<Growth.COSTS[n]: return "金幣不足"
+	return ""
+
+func ascend(id: String) -> bool:
+	if not ascension_reason(id).is_empty(): return false
+	var n=int(growth[id].get("ascension",0))
+	gold-=Growth.COSTS[n]
+	growth[id].ascension=n+1
+	return true
+
+func potential_cost(id: String) -> int:
+	return 1000 if id.begins_with("OL") else 600
+
+func potential_reason(id: String) -> String:
+	if not id in owned: return "尚未取得"
+	if not Growth.rules().branches.has(id): return "尚未開放"
+	var state=state_for(id)
+	if state.get("potential",false): return "已解放"
+	if int(state.get("ascension",0))!=4 or not state.evolved or state.level!=level_cap(id): return "需完成昇華 IV"
+	if not state.get("awakened_trial",false): return "需上陣通過對應覺醒試煉"
+	if gold<potential_cost(id): return "金幣不足"
+	return ""
+
+func unlock_potential(id: String) -> bool:
+	if not potential_reason(id).is_empty(): return false
+	gold-=potential_cost(id)
+	growth[id].potential=true
+	growth[id].branch=0
+	return true
+
+func choose_branch(id: String,index: int) -> bool:
+	if not id in owned or not state_for(id).get("potential",false) or not index in [0,1]: return false
+	growth[id].branch=index
+	return true
+
+func record_growth_clear(members: Array,trial_element: int=-1) -> void:
+	var seen=[]
+	for member in members:
+		var id=str(member.id)
+		if not id in owned or id in seen: continue
+		seen.append(id)
+		var state=growth[id]
+		state.valid_clears=mini(10000000,int(state.get("valid_clears",0))+1)
+		if trial_element>=0 and int(member.get("element",-1))==trial_element and Growth.rules().branches.has(id) and int(member.get("ascension",0))==4 and bool(member.get("evolved",false)) and int(member.get("level",0))==level_cap(id):
+			state.awakened_trial=true

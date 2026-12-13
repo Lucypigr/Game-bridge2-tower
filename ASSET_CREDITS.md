@@ -238,3 +238,8 @@ SP03/SP04 author credit: [Wesnoth project credits](https://wiki.wesnoth.org/Cred
 - Reuses existing credited enemy/character portraits, backgrounds and audio; no new character art.
 - `assets/visual/astral_challenge.otf`: Noto Sans CJK TC, Noto project authors, Unicode subset and renamed Astral Challenge. SIL OFL 1.1 (existing bundled OFL notice).
 - Previous JewelSaviorFREE notification endpoint 404 remains unresolved; no new JewelSaviorFREE images were imported.
+
+## V1.15.0 — 角色昇華與覺醒聖域（2026-12-13）
+- 保留所有90張卡面、既有敵人立繪與背景，覺醒聖域重用 SP/OL 系列已列名的素材。無新增角色插畫、無 AI 生成。
+- `assets/visual/astral_growth.otf`：Noto Sans CJK TC Regular（Noto project authors，https://github.com/notofonts/noto-cjk），Unicode 字元子集並改名 Astral Growth，SIL OFL 1.1，沿用 `assets/visual/FONT_LICENSE.txt`。
+- JewelSaviorFREE 原通報表單 404 的既有紀錄仍未解決，未宣稱完成通報。

@@ -1,0 +1,804 @@
+{
+  "stages": [
+    {
+      "id": "AW01",
+      "name": "潮汐覺醒",
+      "category": "awakening",
+      "chapter": "覺醒聖域",
+      "story": "通過試煉，讓已完成昇華的同屬角色覺醒。",
+      "stars": 4,
+      "background": 0,
+      "requires": "M08",
+      "recommended": 45,
+      "awakening_element": 0,
+      "reward": {
+        "gold": 225,
+        "xp": 450,
+        "first_gold": 300,
+        "objective_gold": 50
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 40
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "AW01_F01",
+          "name": "潮聲守衛",
+          "hp": 10000,
+          "attack": 500,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "SP01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW01_F02",
+          "name": "冰川靈使",
+          "hp": 18000,
+          "attack": 850,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "SP01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW01_F03",
+          "name": "湧泉祭司",
+          "hp": 8000,
+          "attack": 200,
+          "period": 4,
+          "element": 0,
+          "boss": false,
+          "art": "SP01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW01_F04",
+          "name": "霜潮武將",
+          "hp": 25000,
+          "attack": 1100,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "SP01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW01_F05",
+          "name": "深海覺醒者",
+          "hp": 42000,
+          "attack": 1600,
+          "period": 3,
+          "element": 0,
+          "boss": true,
+          "art": "OL01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "AW02",
+      "name": "烈焰覺醒",
+      "category": "awakening",
+      "chapter": "覺醒聖域",
+      "story": "通過試煉，讓已完成昇華的同屬角色覺醒。",
+      "stars": 4,
+      "background": 1,
+      "requires": "M08",
+      "recommended": 45,
+      "awakening_element": 1,
+      "reward": {
+        "gold": 225,
+        "xp": 450,
+        "first_gold": 300,
+        "objective_gold": 50
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 40
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "AW02_F01",
+          "name": "火種衛士",
+          "hp": 10800,
+          "attack": 550,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "SP02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW02_F02",
+          "name": "灼炎使徒",
+          "hp": 18800,
+          "attack": 900,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "SP02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 4,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW02_F03",
+          "name": "暖焰祭司",
+          "hp": 8800,
+          "attack": 250,
+          "period": 4,
+          "element": 1,
+          "boss": false,
+          "art": "SP02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW02_F04",
+          "name": "赤焰武將",
+          "hp": 25800,
+          "attack": 1150,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "SP02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 4,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW02_F05",
+          "name": "炎獄覺醒者",
+          "hp": 42800,
+          "attack": 1650,
+          "period": 3,
+          "element": 1,
+          "boss": true,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "enrage",
+          "entry_mark": 4,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "AW03",
+      "name": "森羅覺醒",
+      "category": "awakening",
+      "chapter": "覺醒聖域",
+      "story": "通過試煉，讓已完成昇華的同屬角色覺醒。",
+      "stars": 4,
+      "background": 2,
+      "requires": "M08",
+      "recommended": 45,
+      "awakening_element": 2,
+      "reward": {
+        "gold": 225,
+        "xp": 450,
+        "first_gold": 300,
+        "objective_gold": 50
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 40
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "AW03_F01",
+          "name": "森徑衛士",
+          "hp": 11600,
+          "attack": 600,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW03_F02",
+          "name": "古木精靈",
+          "hp": 19600,
+          "attack": 950,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW03_F03",
+          "name": "生命泉衛",
+          "hp": 9600,
+          "attack": 300,
+          "period": 4,
+          "element": 2,
+          "boss": false,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW03_F04",
+          "name": "荊棘守將",
+          "hp": 26600,
+          "attack": 1200,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW03_F05",
+          "name": "蒼林覺醒者",
+          "hp": 43600,
+          "attack": 1700,
+          "period": 3,
+          "element": 2,
+          "boss": true,
+          "art": "OL03",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first",
+              "value": 2
+            }
+          ],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "AW04",
+      "name": "聖光覺醒",
+      "category": "awakening",
+      "chapter": "覺醒聖域",
+      "story": "通過試煉，讓已完成昇華的同屬角色覺醒。",
+      "stars": 4,
+      "background": 3,
+      "requires": "M08",
+      "recommended": 45,
+      "awakening_element": 3,
+      "reward": {
+        "gold": 225,
+        "xp": 450,
+        "first_gold": 300,
+        "objective_gold": 50
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 40
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "AW04_F01",
+          "name": "星光衛士",
+          "hp": 12400,
+          "attack": 650,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "SP04",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW04_F02",
+          "name": "輝光祭司",
+          "hp": 20400,
+          "attack": 1000,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "SP04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW04_F03",
+          "name": "霞光守衛",
+          "hp": 10400,
+          "attack": 350,
+          "period": 4,
+          "element": 3,
+          "boss": false,
+          "art": "SP04",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW04_F04",
+          "name": "天光騎士",
+          "hp": 27400,
+          "attack": 1250,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "SP04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "colors",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW04_F05",
+          "name": "晨星覺醒者",
+          "hp": 44400,
+          "attack": 1750,
+          "period": 3,
+          "element": 3,
+          "boss": true,
+          "art": "OL04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        }
+      ]
+    },
+    {
+      "id": "AW05",
+      "name": "幽冥覺醒",
+      "category": "awakening",
+      "chapter": "覺醒聖域",
+      "story": "通過試煉，讓已完成昇華的同屬角色覺醒。",
+      "stars": 4,
+      "background": 4,
+      "requires": "M08",
+      "recommended": 45,
+      "awakening_element": 4,
+      "reward": {
+        "gold": 225,
+        "xp": 450,
+        "first_gold": 300,
+        "objective_gold": 50
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 40
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "AW05_F01",
+          "name": "幽影衛士",
+          "hp": 13200,
+          "attack": 700,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "SP05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW05_F02",
+          "name": "暗夜魔使",
+          "hp": 21200,
+          "attack": 1050,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "SP05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 450,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 1,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW05_F03",
+          "name": "冥泉守衛",
+          "hp": 11200,
+          "attack": 400,
+          "period": 4,
+          "element": 4,
+          "boss": false,
+          "art": "SP05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW05_F04",
+          "name": "幽鎧武將",
+          "hp": 28200,
+          "attack": 1300,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "SP05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 750,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 1,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        },
+        {
+          "id": "AW05_F05",
+          "name": "虛空覺醒者",
+          "hp": 45200,
+          "attack": 1800,
+          "period": 3,
+          "element": 4,
+          "boss": true,
+          "art": "OL05",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first",
+              "value": 3
+            }
+          ],
+          "defense": 900,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 1,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 45,
+            "xp": 90
+          }
+        }
+      ]
+    }
+  ]
+}

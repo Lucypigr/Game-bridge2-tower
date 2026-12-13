@@ -4,7 +4,7 @@ const C=preload("res://scripts/challenge.gd")
 func _run():
 	cards=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json")).cards
 	var floors=C.config().floors
-	check(floors.size()==50 and cards.size()==90 and A.all().size()==30,"preserved data and 50 tower floors")
+	check(floors.size()==50 and cards.size()==90 and A.all().filter(func(s): return s.category!="awakening").size()==30,"preserved data and 50 tower floors")
 	var ids={}
 	for i in range(50):
 		var f=floors[i]
