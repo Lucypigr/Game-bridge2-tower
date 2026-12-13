@@ -1,4 +1,5 @@
 extends RefCounted
+const Resonance=preload("res://scripts/resonance.gd")
 const CardProfile=preload("res://scripts/profile.gd")
 
 const ELEMENTS = ["water","fire","wood","light","dark"]
@@ -43,9 +44,13 @@ var leader_enabled=true
 var leader_charge=0
 var charge_burst=false
 var encounter_started=false
+var resonance_id=""
+var resonance_event=""
+var resonance_cast_used=false
+var resonance_effects: Array=[]
 const ORBS=["water","fire","wood","light","dark","heal"]
 
-func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}, skill_levels: Dictionary={}) -> void:
+func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}, skill_levels: Dictionary={}, selected_resonance: String="") -> void:
 	encounters=stages.duplicate(true) if not stages.is_empty() else ENCOUNTERS.duplicate(true)
 	team.clear()
 	leader_index=0
@@ -68,6 +73,8 @@ func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, gro
 		for ally in encounter.get("allies",[]):
 			ally.hp=roundi(int(ally.hp)*minf(2.5,1.0+levels*0.025))
 			ally.attack=roundi(int(ally.attack)*minf(1.8,1.0+levels*0.012))
+	resonance_id=selected_resonance if Resonance.eligible(selected_resonance,team) else ""
+	resonance_effects=Resonance.effects(resonance_id,team)
 	reset()
 
 func leader_effects() -> Array:
@@ -81,6 +88,8 @@ func _matches_target(effect: Dictionary, member: Dictionary) -> bool:
 	if target is String and target=="team":
 		return true
 	if target is Dictionary:
+		if target.has("ids"):
+			return member.id in target.ids
 		if target.has("element"):
 			return member.element==ELEMENTS.find(target.element)
 		if target.has("race"):
@@ -105,6 +114,10 @@ func _recalculate_stats() -> void:
 				recovery_multiplier*=float(effect.multiplier)
 		recovery+=roundi(member.recovery*recovery_multiplier)
 
+	for effect in resonance_effects:
+		if effect.type=="hp":
+			max_hp=roundi(max_hp*float(effect.multiplier))
+
 func set_leader(index: int) -> bool:
 	if not leader_enabled or encounter_started or outcome!="active" or index<0 or index>=team.size():
 		return false
@@ -114,6 +127,8 @@ func set_leader(index: int) -> bool:
 	return true
 
 func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pattern: Dictionary={}) -> bool:
+	if condition.has("below_hp_fraction") and hp>=max_hp*float(condition.below_hp_fraction):
+		return false
 	# Natural groups are measured from actual cleared orbs (including cascades),
 	# never from virtual extra-combo buffs.
 	if condition.has("min_natural_combo") and int(pattern.get("natural_combo",0))<int(condition.min_natural_combo):
@@ -257,8 +272,8 @@ func _phase_check() -> bool:
 		return true
 	return false
 
-func _shield_multiplier(typ: int, combos: int, direct: bool=false,natural_combo: int=-1) -> float:
-	if enemy.has("element_guard") and typ!=int(enemy.element_guard):
+func _shield_multiplier(typ: int, combos: int, direct: bool=false,natural_combo: int=-1, natural_element: bool=true) -> float:
+	if enemy.has("element_guard") and (typ!=int(enemy.element_guard) or not natural_element):
 		return 0.25
 	if enemy.has("natural_guard") and (direct or natural_combo<int(enemy.natural_guard)):
 		return 0.25
@@ -271,12 +286,12 @@ func _shield_multiplier(typ: int, combos: int, direct: bool=false,natural_combo:
 func _pierced_shield(base: float, fraction: float) -> float:
 	return base+(1.0-base)*clampf(fraction,0.0,0.8)
 
-func _normal_shield_multiplier(typ: int, combos: int, member: Dictionary,natural_combo: int=-1) -> float:
+func _normal_shield_multiplier(typ: int, combos: int, member: Dictionary,natural_combo: int=-1,natural_element: bool=true) -> float:
 	var fraction=0.0
 	for buff in buffs:
 		if buff.type=="guard_pierce" and _matches_target(buff,member):
 			fraction=maxf(fraction,float(buff.fraction))
-	return _pierced_shield(_shield_multiplier(typ,combos,false,natural_combo),fraction)
+	return _pierced_shield(_shield_multiplier(typ,combos,false,natural_combo,natural_element),fraction)
 
 func entry_marks(board) -> void:
 	var mark=int(encounters[floor_index].get("entry_mark",0))
@@ -289,6 +304,8 @@ func advance_floor() -> bool:
 	if outcome!="floor_clear" or floor_index+1>=encounters.size():
 		return false
 	_load_floor(floor_index+1)
+	resonance_event=""
+	_resonance_entry()
 	outcome="active"
 	return true
 
@@ -334,6 +351,9 @@ func reset() -> void:
 	match_streaks.fill(0)
 	leader_charge=0
 	charge_burst=false
+	resonance_cast_used=false
+	resonance_event=""
+	_resonance_entry()
 
 func energy_effect(index: int) -> Dictionary:
 	for effect in team[index].passive.get("effects",[]):
@@ -345,6 +365,63 @@ func _charge_energy(index: int) -> void:
 	var effect=energy_effect(index)
 	if not effect.is_empty():
 		energy[index]=mini(int(effect.cap),energy[index]+1)
+
+func _resonance_feedback(message: String) -> void:
+	var label=str(Resonance.get_rule(resonance_id).get("name",""))
+	resonance_event=label+" · "+message
+
+func _resonance_entry() -> void:
+	for effect in resonance_effects:
+		if effect.type=="entry_recharge":
+			var reduced=0
+			for i in range(skill_cd.size()):
+				var before=skill_cd[i]
+				skill_cd[i]=maxi(0,before-int(effect.amount))
+				reduced+=before-skill_cd[i]
+			if reduced>0:
+				_resonance_feedback("冷卻 -%d" % reduced)
+		elif effect.type=="hp" and floor_index==0:
+			_resonance_feedback("最大生命 +20%")
+
+func _resonance_cast(index: int) -> void:
+	resonance_event=""
+	if resonance_cast_used:
+		return
+	for effect in resonance_effects:
+		if effect.type=="first_cast_energy":
+			resonance_cast_used=true
+			var gained=0
+			for i in range(team.size()):
+				if team[i].race==effect.race:
+					var before=energy[i]
+					for j in range(int(effect.amount)):
+						_charge_energy(i)
+					gained+=energy[i]-before
+			_resonance_feedback("蓄能 +%d" % gained)
+		elif effect.type=="first_pair_recharge" and team[index].id in effect.ids:
+			resonance_cast_used=true
+			for i in range(team.size()):
+				if i!=index and team[i].id in effect.ids:
+					var before=skill_cd[i]
+					skill_cd[i]=maxi(0,before-int(effect.amount))
+					_resonance_feedback("冷卻 -%d" % (before-skill_cd[i]))
+
+# Virtual powers are derived once from immutable natural powers; no cascaded echo.
+static func echo_powers(raw: Array[float], effects: Array) -> Array[float]:
+	var result: Array[float]=raw.duplicate()
+	var ratios={}
+	for effect in effects:
+		if effect.type!="leader_orb_echo":
+			continue
+		var source=ORBS.find(effect.get("source_orb",""))
+		var target=ORBS.find(effect.get("target_orb",effect.get("element","")))
+		if source<0 or target<0 or source==target:
+			continue
+		var key=Vector2i(source,target)
+		ratios[key]=maxf(float(ratios.get(key,0.0)),float(effect.get("fraction",0.0)))
+	for key in ratios:
+		result[key.y]+=raw[key.x]*ratios[key]
+	return result
 
 func move_limit() -> float:
 	var limit=5.0
@@ -529,6 +606,8 @@ func cast_skill(index: int, board) -> Dictionary:
 	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
 	_charge_energy(index)
+	_resonance_cast(index)
+	result["resonance_event"]=resonance_event
 	if not _next_live():
 		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
 	else:
@@ -570,12 +649,16 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		if own_type>=0 and matched[own_type]>0:
 			_charge_energy(i)
 	var pattern={"natural_combo":valid_combos,"min_groups":group_counts,"min_enhanced":enhanced_counts}
+	resonance_event=""
+	var raw_powers: Array[float]=powers.duplicate()
+	powers=echo_powers(raw_powers,leader_effects()+resonance_effects)
+	for effect in resonance_effects:
+		if effect.type=="leader_orb_echo" and raw_powers[ORBS.find(effect.source_orb)]>0:
+			_resonance_feedback("符石兼具")
 	var effective_combo=valid_combos
 	charge_burst=false
 	for effect in leader_effects():
 		match effect.type:
-			"leader_orb_echo":
-				powers[ELEMENTS.find(effect.element)]+=powers[ORBS.find(effect.source_orb)]*float(effect.fraction)
 			"leader_charge":
 				if matched[ORBS.find(effect.element)]>0:
 					leader_charge+=1
@@ -599,6 +682,13 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	var preferred_target=target_index
 	var attacks: Array[int]=[0,0,0,0,0]
 	var member_hits: Array[int]=[]
+	var resonance_followup=0
+	var resonance_guard=0
+	var resonance_absorbed=0
+	for effect in resonance_effects:
+		if effect.type=="turn_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
+			resonance_guard=roundi(max_hp*float(effect.fraction))
+	var guard_remaining=resonance_guard
 	var leader_multipliers: Array[float]=[]
 	for member_index in range(team.size()):
 		var card: Dictionary=team[member_index]
@@ -615,6 +705,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			for buff in buffs:
 				if buff.type=="attack_buff" and _matches_target(buff,card) and _condition_met(buff.get("condition",{}),matched,effective_combo,pattern):
 					active_bonus*=float(buff.multiplier)
+			for effect in resonance_effects:
+				if effect.type=="attack" and powers[typ]>0 and _matches_target(effect,card) and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
+					active_bonus*=float(effect.multiplier)
+					_resonance_feedback("攻擊 +%d%%" % roundi((float(effect.multiplier)-1.0)*100))
 			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus*active_bonus*_vulnerability())
 			var base_hit=hit
 			for buff in buffs:
@@ -626,7 +720,13 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				elif effect.type=="passive_energy" and target_exists and base_hit>0 and energy[member_index]>=int(effect.cap):
 					hit+=roundi(base_hit*float(effect.multiplier))
 					energy[member_index]=0
-			hit=roundi(hit*_normal_shield_multiplier(typ,effective_combo,card,valid_combos)) if target_exists else 0
+			var shield=_normal_shield_multiplier(typ,effective_combo,card,valid_combos,matched[typ]>0)
+			for effect in resonance_effects:
+				if effect.type=="followup" and target_exists and roundi(base_hit*shield)>0 and _matches_target(effect,card) and group_counts[typ]>=int(effect.get("own_groups",0)) and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
+					var extra=roundi(base_hit*float(effect.fraction))
+					hit+=extra
+					resonance_followup+=roundi(extra*shield)
+			hit=roundi(hit*shield) if target_exists else 0
 			if multi:
 				enemy_hp=maxi(0,enemy_hp-hit)
 				newly_enraged=_phase_check() or newly_enraged
@@ -686,7 +786,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				var blocked=mini(overguard,incoming)
 				overguard-=blocked
 				absorbed+=blocked
-				var hurt=mini(hp,incoming-blocked)
+				var resonance_blocked=mini(guard_remaining,incoming-blocked)
+				guard_remaining-=resonance_blocked
+				resonance_absorbed+=resonance_blocked
+				var hurt=mini(hp,incoming-blocked-resonance_blocked)
 				hp-=hurt
 				received+=hurt
 				counter_hits.append({"target":index,"damage":hurt})
@@ -714,5 +817,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for buff in buffs:
 		buff.turns=int(buff.turns)-1
 	buffs=buffs.filter(func(buff): return int(buff.turns)>0)
-	last={"overheal_absorbed":absorbed,"charge_burst":charge_burst,"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
+	if resonance_guard>0:
+		_resonance_feedback("護盾 %d／吸收 %d" % [resonance_guard,resonance_absorbed])
+	if resonance_followup>0:
+		_resonance_feedback("追打 %d" % resonance_followup)
+	last={"resonance_event":resonance_event,"resonance_absorbed":resonance_absorbed,"resonance_guard":resonance_guard,"resonance_followup":resonance_followup,"natural_combo":valid_combos,"natural_matched":matched,"overheal_absorbed":absorbed,"charge_burst":charge_burst,"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
 	return last

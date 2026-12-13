@@ -6,9 +6,22 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon"]:
+	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW") in ["team_resonance","team_resonance_detail"]:
+		var ids=["CE01","ME01","W001","F001","G001","L001"]
+		for id in ids:
+			if not id in scene.profile.owned:
+				scene.profile.owned.append(id)
+		scene.profile.team_ids.assign(ids)
+		scene.profile.leader_id="CE01"
+		scene.profile.choose_resonance("tide")
+		scene._load_team()
+		scene._press(scene.HOME_BAG.get_center(),0)
+		scene._press(scene.TEAM_BUTTON.get_center(),0)
+		if OS.get_environment("RELIC_VIEW")=="team_resonance_detail":
+			scene._press(scene._team_rule(7).get_center(),0)
 	if OS.get_environment("RELIC_VIEW")=="expansion_summon":
 		scene._press(scene.HOME_SUMMON.get_center(),0)
 		scene._press(scene._summon_pool_rect(12).get_center(),0)

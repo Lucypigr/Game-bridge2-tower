@@ -197,7 +197,7 @@ func _initialize() -> void:
 	var migrant=Profile.new()
 	migrant.setup(raw.cards)
 	assert(migrant.restore(legacy) and migrant.gold==profile.gold and migrant.team_ids==profile.team_ids)
-	assert(migrant.state_for("W001").level==1 and migrant.snapshot().version==2)
+	assert(migrant.state_for("W001").level==1 and migrant.snapshot().version==3)
 	var grow=Profile.new()
 	grow.setup(raw.cards)
 	assert(not grow.train("W001") and not grow.evolve("W001") and not grow.train("W003"))

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Resonance=preload("res://scripts/resonance.gd")
 const Stages=preload("res://scripts/stages.gd")
 const STARTERS=["W001","F001","G001","L001","D001","W002"]
 const SAVE_PATH="user://astral_relics_profile.json"
@@ -9,6 +10,10 @@ var catalog: Dictionary={}
 var owned: Array[String]=[]
 var team_ids: Array[String]=[]
 var leader_id="W001"
+var resonance_id=""
+var presets: Array[Dictionary]=[]
+var preset_index=0
+var resonance_notice=""
 var gold=0
 var clears=0
 var free_summon_used=false
@@ -34,6 +39,10 @@ func setup(cards: Array) -> void:
 	owned.assign(STARTERS)
 	team_ids.assign(STARTERS)
 	leader_id=team_ids[0]
+	resonance_id=""
+	preset_index=0
+	presets=_default_presets(team_ids,leader_id)
+	resonance_notice=""
 	gold=0
 	clears=0
 	free_summon_used=false
@@ -148,11 +157,69 @@ func upgrade_skill(id: String) -> bool:
 	skill_levels[id]=skill_level(id)+1
 	return true
 
+func team_members(ids: Array=[]) -> Array:
+	if ids.is_empty():
+		ids=team_ids
+	var result=[]
+	for id in ids:
+		if catalog.has(id):
+			result.append(catalog[id])
+	return result
+
+func _default_presets(ids: Array, leader: String) -> Array[Dictionary]:
+	var result: Array[Dictionary]=[]
+	for i in range(5):
+		var members: Array[String]=[]
+		members.assign(ids if i==0 else STARTERS)
+		result.append({"name":"隊伍 %d" % (i+1),"team":members,"leader":leader if i==0 else STARTERS[0],"resonance":""})
+	return result
+
+func _sync_preset() -> void:
+	if presets.size()==5:
+		presets[preset_index].team=team_ids.duplicate()
+		presets[preset_index].leader=leader_id
+		presets[preset_index].resonance=resonance_id
+
+func recheck_resonance() -> void:
+	if not resonance_id.is_empty() and not Resonance.eligible(resonance_id,team_members()):
+		resonance_notice=Resonance.get_rule(resonance_id).get("name","共鳴")+" 已停用：條件不足"
+		resonance_id=""
+	_sync_preset()
+
+func choose_resonance(id: String) -> bool:
+	if not id.is_empty() and not Resonance.eligible(id,team_members()):
+		return false
+	resonance_id=id
+	resonance_notice=""
+	_sync_preset()
+	return true
+
+func switch_preset(index: int) -> bool:
+	if index<0 or index>=presets.size():
+		return false
+	_sync_preset()
+	preset_index=index
+	var selected_preset=presets[index]
+	team_ids.assign(selected_preset.team)
+	leader_id=selected_preset.leader
+	resonance_id=selected_preset.resonance
+	resonance_notice=""
+	recheck_resonance()
+	return true
+
+func rename_preset(name_text: String) -> bool:
+	var cleaned=name_text.strip_edges().substr(0,16)
+	if cleaned.is_empty():
+		return false
+	presets[preset_index].name=cleaned
+	return true
+
 func snapshot() -> Dictionary:
-	return {"version":2,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
+	recheck_resonance()
+	return {"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
 
 func restore(raw) -> bool:
-	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2):
+	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2 and raw.get("version",0)!=3):
 		return false
 	if not raw.get("owned") is Array or not raw.get("team") is Array:
 		return false
@@ -202,7 +269,7 @@ func restore(raw) -> bool:
 		return false
 	for id in new_owned:
 		var state=default_growth()
-		if int(raw.version)==2:
+		if int(raw.version)>=2:
 			if not saved.has(id) or not saved[id] is Dictionary:
 				return false
 			var value: Dictionary=saved[id]
@@ -226,6 +293,35 @@ func restore(raw) -> bool:
 		if not id in new_owned or not (level is int or level is float) or int(level)!=level or level<1 or level>mini(SKILL_MAX,int(catalog[id].active_skill.cooldown_turns)):
 			return false
 		new_skills[id]=int(level)
+	var new_presets=_default_presets(new_team,new_leader)
+	var new_index=0
+	if int(raw.version)==3:
+		var saved_presets=raw.get("presets",[])
+		var saved_index=raw.get("preset_index",-1)
+		if not saved_presets is Array or saved_presets.size()!=5 or not (saved_index is int or saved_index is float) or int(saved_index)!=saved_index or saved_index<0 or saved_index>=5:
+			return false
+		new_index=int(saved_index)
+		for i in range(5):
+			var entry=saved_presets[i]
+			if not entry is Dictionary or not entry.get("team") is Array or entry.team.size()!=6 or not entry.get("name") is String or entry.name.strip_edges().is_empty() or entry.name.length()>16 or not entry.get("resonance","") is String:
+				return false
+			var members: Array[String]=[]
+			for id in entry.team:
+				if not id in new_owned or id in members:
+					return false
+				members.append(id)
+			if not entry.get("leader","") in members:
+				return false
+			var rid: String=entry.get("resonance","")
+			if not rid.is_empty() and not Resonance.eligible(rid,team_members(members)):
+				rid=""
+			new_presets[i]={"name":entry.name,"team":members,"leader":entry.leader,"resonance":rid}
+		if new_presets[new_index].team!=new_team or new_presets[new_index].leader!=new_leader:
+			return false
+	presets=new_presets
+	preset_index=new_index
+	resonance_id=presets[preset_index].resonance
+	resonance_notice=""
 	skill_levels=new_skills
 	owned.assign(new_owned)
 	growth=new_growth
@@ -241,6 +337,7 @@ func choose_leader(id: String) -> bool:
 	if not id in team_ids or leader_id==id:
 		return false
 	leader_id=id
+	_sync_preset()
 	return true
 
 func equip(slot: int, id: String) -> bool:
@@ -256,6 +353,7 @@ func equip(slot: int, id: String) -> bool:
 		if leader_id==previous:
 			leader_id=id
 	team_ids[slot]=id
+	recheck_resonance()
 	return true
 
 func series_for(id: String) -> String:

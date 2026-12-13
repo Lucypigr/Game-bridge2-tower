@@ -206,3 +206,6 @@ License: https://creativecommons.org/licenses/by-sa/3.0/. Each adaptation is sep
 - WB05 — Wilhelm Kuhnert, [Liegender Fuchs](https://commons.wikimedia.org/wiki/File:Kuhnert_Liegender_Fuchs.jpg), public-domain painting reproduction, resized/cropped.
 
 Font: Noto Sans CJK TC, subset and renamed Astral Mythic UI (assets/visual/astral_mythic.otf); SIL OFL 1.1, see assets/visual/FONT_LICENSE.txt.
+
+### V1.11.0 — Team resonance
+- `assets/visual/astral_resonance.otf`: renamed Traditional Chinese glyph subset of Noto Sans CJK TC Regular (Noto project authors, SIL OFL 1.1; see bundled `assets/visual/FONT_LICENSE.txt`); no new character art.

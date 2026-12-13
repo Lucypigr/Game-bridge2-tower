@@ -37,3 +37,10 @@ V1.8 advanced combat:
 - 20 張各異的真人歷史繪畫／早期開放授權奇幻插畫，20 張縮圖及完整來源構圖。素材逐一列於 ASSET_CREDITS.md；新版未擴用 JewelSaviorFREE，舊通報失效尚待處理。來源與既有日系美術存在風格差異。
 - 回歸測試與新技能測試：Godot 4.4.1 本地驗證；CI/Pages 結果待遠端執行。
 - 遠端驗證補記：GitHub main 程式提交 f22a5fd0dc4fd824e729b9ea611c46f9ac7455cd；[Actions 49076832786](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49076832786) build / deploy 均 success。本機及雲端 Godot 4.4.1 匯入、board_test、interaction_test、advanced_test 全過；16 張 540×960 畫面、Web 匯出均成功。正式 [version.json](https://lucypigr.github.io/Game-bridge2-tower/version.json) 已核對 1.10.0 與 f22a5fd0dc4f；檢視 [圖鑑](https://lucypigr.github.io/Game-bridge2-tower/releases/f22a5fd0dc4f/expansion_inventory-preview.png)、[機械卡詳情](https://lucypigr.github.io/Game-bridge2-tower/releases/f22a5fd0dc4f/expansion_detail-preview.png)、[召喚](https://lucypigr.github.io/Game-bridge2-tower/releases/f22a5fd0dc4f/expansion_summon-preview.png)、[能量](https://lucypigr.github.io/Game-bridge2-tower/releases/f22a5fd0dc4f/expansion_energy-preview.png)及篩選畫面，未見明顯溢出。iPhone 真機尚未操作；既有資源釋放警告不影響退出碼，實戰長期平衡待觀察；舊 JewelSaviorFREE 通報仍未履行。永久入口 https://lucypigr.github.io/Game-bridge2-tower/ 。
+
+## 2026-12-13 — V1.11.0 隊伍技能與流派深化
+- 80 張卡及原卡面、ID、技能、數值保持不變。新增規則表 7 種隊伍共鳴、4 種角色 ID 組合；每隊選擇至多一項、資格重驗與安全停用。神聖契約進關及新樓層減 CD（初始 CD 本來為 0）。
+- 通用兼具讀取原始符石力量、來源目標重疊取最高，支援心珠攻擊及屬性回復，不增加自然消除、蓄能、Combo 或解盾。共鳴追擊取單次原始普攻，不遞迴；護盾只在同回合敵方反擊生效。
+- 背包新增隊伍編成入口：五組命名預設、隊長、隊員、屬性種族、隊伍數值、共鳴資格／詳細條件；觸發資訊沿用戰鬥狀態列。實際開始結算或成功施技後鎖定配置直到戰鬥結束。
+- 存檔升級 v3，舊 v1/v2 隊伍遷移第一組，收藏、養成、金幣、試煉保留。新字型補字使用 Noto Sans CJK TC（OFL），沒有新立繪。
+- Godot 4.4.1 本地匯入、既有三套回歸、共鳴測試 68 項斷言通過；CI 將再跑全套及 18 張 540×960 預覽、Web 匯出／Pages 部署。遠端驗證待補記，iPhone 真機未驗。

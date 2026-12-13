@@ -3,6 +3,7 @@ extends Node2D
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
 const Stages=preload("res://scripts/stages.gd")
+const Resonance=preload("res://scripts/resonance.gd")
 const Profile = preload("res://scripts/profile.gd")
 var profile=Profile.new()
 var catalog_cards: Array=[]
@@ -10,6 +11,20 @@ var save_enabled=true
 var save_failed=false
 var rewarded_run=false
 var inventory_open=false
+var team_open=false
+var resonance_detail=""
+var name_editor: LineEdit
+var team_summary: Battle
+var resonance_feedback=""
+var resonance_feedback_until=0.0
+const TEAM_BUTTON=Rect2(24,81,492,30)
+const TEAM_RENAME=Rect2(398,141,118,40)
+const TEAM_BACK=Rect2(24,898,240,48)
+const TEAM_NONE=Rect2(276,898,240,48)
+const TEAM_DETAIL_APPLY=Rect2(276,696,204,54)
+const TEAM_DETAIL_CLOSE=Rect2(60,696,204,54)
+const TEAM_NAME_SAVE=Rect2(276,540,204,54)
+const TEAM_NAME_CANCEL=Rect2(60,540,204,54)
 var inventory_slot=0
 var inventory_card=""
 var inventory_page=0
@@ -323,7 +338,17 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf")]
+	name_editor=LineEdit.new()
+	name_editor.position=Vector2(60,470)
+	name_editor.size=Vector2(420,54)
+	name_editor.max_length=16
+	name_editor.add_theme_font_override("font",UI_FONT)
+	name_editor.add_theme_font_size_override("font_size",22)
+	name_editor.z_index=20
+	name_editor.text_submitted.connect(func(_value): _finish_rename())
+	add_child(name_editor)
+	name_editor.hide()
 	asset_panel.assets=custom_assets
 	add_child(asset_panel)
 	model.reset()
@@ -552,6 +577,9 @@ func _summon_press(pos: Vector2) -> void:
 
 func _open_inventory() -> void:
 	inventory_open=true
+	team_open=false
+	resonance_detail=""
+	name_editor.hide()
 	filters=[0,0,0,0,0]
 	filter_open=false
 	inventory_slot=0
@@ -566,6 +594,8 @@ func _reset_run() -> void:
 	model.reset()
 	_load_team()
 	battle.entry_marks(model)
+	resonance_feedback=""
+	_show_resonance_feedback(battle.resonance_event)
 	black_fx_until=0.0
 	rewarded_run=false
 	floor_banner=""
@@ -589,7 +619,7 @@ func _reset_run() -> void:
 
 func _load_team() -> void:
 	battle.leader_enabled=true
-	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth,profile.skill_levels)
+	battle.setup(catalog_cards,profile.team_ids,Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS,profile.growth,profile.skill_levels,profile.resonance_id)
 	battle.set_leader(profile.team_ids.find(profile.leader_id))
 
 func _save_profile() -> void:
@@ -679,6 +709,13 @@ func _can_equip() -> bool:
 	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
 
 func _inventory_press(pos: Vector2) -> void:
+	if team_open:
+		_team_press(pos)
+		return
+	if not filter_open and not growth_open and TEAM_BUTTON.has_point(pos):
+		team_open=true
+		_refresh_team_summary()
+		return
 	if filter_open:
 		_filter_press(pos)
 		return
@@ -956,8 +993,169 @@ func _draw_card_detail() -> void:
 	var leader_label="目前隊長" if detail_card==profile.leader_id else ("設為隊長" if enabled else ("戰鬥中不可更換" if _growth_locked() else "先編入隊伍"))
 	_center_text(leader_label,DETAIL_LEADER.get_center()+Vector2(0,6),18,GOLD if enabled or detail_card==profile.leader_id else Color("#abb8c8"))
 
+func _show_resonance_feedback(message: String) -> void:
+	if not message.is_empty():
+		resonance_feedback=message
+		resonance_feedback_until=time_clock+6.0
+
+func _refresh_team_summary() -> void:
+	team_summary=Battle.new()
+	team_summary.setup(catalog_cards,profile.team_ids,Battle.ENCOUNTERS,profile.growth,profile.skill_levels,profile.resonance_id)
+	team_summary.set_leader(profile.team_ids.find(profile.leader_id))
+
+func _apply_team_change() -> void:
+	if not _growth_locked() and battle.outcome=="active":
+		_load_team()
+		_sync_display()
+	_refresh_team_summary()
+	_save_profile()
+
+func _team_tab(i: int) -> Rect2:
+	return Rect2(24+i*99,84,96,48)
+
+func _team_card(i: int) -> Rect2:
+	return Rect2(24+i*82,190,76,82)
+
+func _team_rule(i: int) -> Rect2:
+	return Rect2(24,380+i*45,492,42)
+
+func _finish_rename() -> void:
+	if not _growth_locked() and profile.rename_preset(name_editor.text):
+		_save_profile()
+	name_editor.hide()
+	name_editor.release_focus()
+
+func _team_press(pos: Vector2) -> void:
+	if name_editor.visible:
+		if TEAM_NAME_SAVE.has_point(pos):
+			_finish_rename()
+		elif TEAM_NAME_CANCEL.has_point(pos):
+			name_editor.hide()
+			name_editor.release_focus()
+		return
+	if not resonance_detail.is_empty():
+		if TEAM_DETAIL_CLOSE.has_point(pos):
+			resonance_detail=""
+		elif TEAM_DETAIL_APPLY.has_point(pos) and not _growth_locked() and profile.choose_resonance(resonance_detail):
+			resonance_detail=""
+			_apply_team_change()
+		return
+	if TEAM_BACK.has_point(pos):
+		team_open=false
+		return
+	if TEAM_NONE.has_point(pos) and not _growth_locked():
+		profile.choose_resonance("")
+		_apply_team_change()
+		return
+	if TEAM_RENAME.has_point(pos) and not _growth_locked():
+		name_editor.text=str(profile.presets[profile.preset_index].name)
+		name_editor.show()
+		name_editor.grab_focus()
+		name_editor.select_all()
+		return
+	for i in range(5):
+		if _team_tab(i).has_point(pos):
+			if not _growth_locked() and profile.switch_preset(i):
+				inventory_slot=0
+				inventory_card=profile.team_ids[0]
+				_apply_team_change()
+			return
+	for i in range(6):
+		if _team_card(i).has_point(pos):
+			if pos.y>=248:
+				if not _growth_locked() and profile.choose_leader(profile.team_ids[i]):
+					_apply_team_change()
+			else:
+				team_open=false
+				inventory_slot=i
+				inventory_card=profile.team_ids[i]
+				filters=[0,0,0,0,0]
+				for j in range(catalog_cards.size()):
+					if catalog_cards[j].id==inventory_card:
+						inventory_page=j/PAGE_SIZE
+						break
+			return
+	for i in range(Resonance.RULES.size()):
+		if _team_rule(i).has_point(pos):
+			resonance_detail=Resonance.RULES[i].id
+			return
+
+func _draw_team_editor() -> void:
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.25,0.30,0.42))
+	draw_rect(Rect2(0,0,540,960),Color(0.035,0.065,0.11,0.88))
+	_plate(Rect2(14,12,512,62),Color("#192e42"),GOLD,true)
+	_center_text("隊伍編成 · 共鳴",Vector2(270,52),27,GOLD)
+	for i in range(5):
+		var tab=_team_tab(i)
+		_plate(tab,Color("#285a56") if i==profile.preset_index else Color("#192938"),GOLD,i==profile.preset_index)
+		_center_text("隊伍 %d" % (i+1),tab.get_center()+Vector2(0,5),17)
+	_detail_fit_text(str(profile.presets[profile.preset_index].name),28,167,350,24,GOLD)
+	_plate(TEAM_RENAME,Color("#294361"),GOLD)
+	_center_text("改名",TEAM_RENAME.get_center()+Vector2(0,5),17)
+	for i in range(6):
+		var rect=_team_card(i)
+		var card: Dictionary=profile.catalog[profile.team_ids[i]]
+		var element=Battle.ELEMENTS.find(card.element)
+		_plate(rect,Color("#182c40"),GOLD if card.id==profile.leader_id else COLORS[element],card.id==profile.leader_id)
+		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(68,55)))
+		_center_text("隊長" if card.id==profile.leader_id else "設隊長",rect.position+Vector2(38,75),13,GOLD)
+	_center_text("點立繪更換隊員 · 點下方設隊長",Vector2(270,288),14)
+	var attack=0
+	for card in team_summary.team:
+		attack+=card.attack
+	_center_text("生命 %d  基礎攻擊 %d  回復 %d" % [team_summary.max_hp,attack,team_summary.recovery],Vector2(270,312),17,GOLD)
+	var comp=Resonance.composition(profile.team_members())
+	var elements=[]
+	var races=[]
+	for e in Resonance.ELEMENTS:
+		elements.append(Resonance.ELEMENT_NAMES[Resonance.ELEMENTS.find(e)]+str(comp.elements.get(e,0)))
+	for race in comp.races:
+		races.append(Resonance.RACES.get(race,race)+str(comp.races[race]))
+	_center_text("屬性："+ " · ".join(elements),Vector2(270,334),15)
+	_detail_fit_text("種族："+" · ".join(races),28,355,484,15)
+	for i in range(Resonance.RULES.size()):
+		var rule: Dictionary=Resonance.RULES[i]
+		var rect=_team_rule(i)
+		var missing=Resonance.missing(rule,profile.team_members())
+		var active=profile.resonance_id==rule.id
+		_plate(rect,Color("#285a56") if active else Color("#1d3043"),GOLD if missing.is_empty() else Color("#667187"),active)
+		_text(rule.name,36,rect.position.y+27,19,GOLD if missing.is_empty() else Color("#c6cdd6"))
+		_detail_fit_text("已啟用" if active else ("可選擇" if missing.is_empty() else missing),230,rect.position.y+27,276,16,Color("#b8dceb") if missing.is_empty() else Color("#abb8c8"))
+	_detail_fit_text("戰鬥中不可更換隊伍或共鳴" if _growth_locked() else (profile.resonance_notice if not profile.resonance_notice.is_empty() else "每組隊伍限選一種共鳴 · 設定自動保存"),28,884,484,15)
+	_plate(TEAM_BACK,Color("#294361"),GOLD)
+	_center_text("返回背包",TEAM_BACK.get_center()+Vector2(0,6),19)
+	_plate(TEAM_NONE,Color("#293143") if _growth_locked() else Color("#285a56"),GOLD)
+	_center_text("停用共鳴",TEAM_NONE.get_center()+Vector2(0,6),19)
+	if not resonance_detail.is_empty():
+		var rule=Resonance.get_rule(resonance_detail)
+		var missing=Resonance.missing(rule,profile.team_members())
+		draw_rect(Rect2(0,0,540,960),Color(0,0,0,0.73))
+		_plate(Rect2(40,280,460,490),Color("#1d3043"),GOLD,true)
+		_center_text(rule.name,Vector2(270,332),30,GOLD)
+		var desc=str(rule.description)
+		for i in range(0,desc.length(),18):
+			_text(desc.substr(i,18),66,396+30*floori(i/18.0),20)
+		_detail_fit_text("條件："+Resonance.requirement(rule),66,536,410,17)
+		_detail_fit_text("符合資格" if missing.is_empty() else missing,66,570,410,19,GOLD)
+		_center_text("獨立於隊長技 · 不與其他共鳴疊加",Vector2(270,635),17)
+		_plate(TEAM_DETAIL_CLOSE,Color("#294361"),GOLD)
+		_center_text("返回",TEAM_DETAIL_CLOSE.get_center()+Vector2(0,6),20)
+		_plate(TEAM_DETAIL_APPLY,Color("#285a56") if missing.is_empty() and not _growth_locked() else Color("#293143"),GOLD)
+		_center_text("啟用" if not _growth_locked() else "戰鬥中鎖定",TEAM_DETAIL_APPLY.get_center()+Vector2(0,6),20)
+	if name_editor.visible:
+		draw_rect(Rect2(0,0,540,960),Color(0,0,0,0.73))
+		_plate(Rect2(40,380,460,240),Color("#1d3043"),GOLD,true)
+		_center_text("修改隊伍名稱",Vector2(270,430),25,GOLD)
+		_plate(TEAM_NAME_CANCEL,Color("#294361"),GOLD)
+		_center_text("取消",TEAM_NAME_CANCEL.get_center()+Vector2(0,6),20)
+		_plate(TEAM_NAME_SAVE,Color("#285a56"),GOLD)
+		_center_text("保存",TEAM_NAME_SAVE.get_center()+Vector2(0,6),20)
+
 func _draw_inventory() -> void:
 	if not inventory_open:
+		return
+	if team_open:
+		_draw_team_editor()
 		return
 	if filter_open:
 		_draw_filters()
@@ -972,6 +1170,8 @@ func _draw_inventory() -> void:
 	_center_text("篩選 %d" % _filtered_cards().size(),FILTER_BUTTON.get_center()+Vector2(0,5),16,GOLD)
 	_glyph("coin",Vector2(422,42),GOLD)
 	_text(str(profile.gold),445,48,18,GOLD)
+	_plate(TEAM_BUTTON,Color("#285a56"),GOLD,true)
+	_center_text("隊伍編成 · "+str(profile.presets[profile.preset_index].name)+" · 共鳴",TEAM_BUTTON.get_center()+Vector2(0,5),15,GOLD)
 	for i in range(profile.team_ids.size()):
 		var rect=_inventory_team_rect(i)
 		var card: Dictionary=profile.catalog[profile.team_ids[i]]
@@ -980,7 +1180,7 @@ func _draw_inventory() -> void:
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(68,60)))
 		draw_rect(Rect2(rect.position+Vector2(4,61),Vector2(68,15)),Color("#122031"))
 		_center_text("隊長" if card.id==profile.leader_id else "隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if card.id==profile.leader_id or i==inventory_slot else Color("#c2cddd"))
-	_center_text("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
+	_center_text(profile.resonance_notice if not profile.resonance_notice.is_empty() else ("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍"),Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
 	for page in range(_page_count()):
 		var tab=_inventory_page_tab_rect(page)
@@ -1055,6 +1255,7 @@ func _activate_skill() -> void:
 	skill_flash_until=time_clock+0.6
 	_sync_display()
 	status=str(battle.team[i].skill.name)+"！"
+	_show_resonance_feedback(battle.resonance_event)
 	if profile.catalog[battle.team[i].id].get("black_gold",false):
 		black_fx_until=time_clock+1.2
 		black_fx_color=COLORS[battle.team[i].element]
@@ -1136,7 +1337,11 @@ func _skill_description(effect: Dictionary) -> String:
 		"leader_skyfall": return "消除%s珠後，前%d次落珠：%s珠權重 ×%s" % [ELEMENT_NAMES[Battle.ORBS.find(effect.element)],int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"skyfall_buff": return "%d回合前%d次落珠：%s珠權重 ×%s" % [int(effect.turns),int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"leader_rune_power": return "每顆強化%s珠額外增加 %d%% 基礎攻擊力" % [ELEMENT_NAMES[Battle.ELEMENTS.find(effect.element)],roundi(float(effect.bonus)*100)]
-		"leader_orb_echo": return "心符石兼具水符石 %d%% 攻擊效果" % roundi(float(effect.fraction)*100)
+		"leader_orb_echo":
+			var labels=["水","火","木","光","暗","心"]
+			var target=Battle.ORBS.find(effect.get("target_orb",effect.get("element","")))
+			var source=Battle.ORBS.find(effect.source_orb)
+			return "%s符石兼具%s %d%% %s效果" % [labels[source],labels[target],roundi(float(effect.fraction)*100),"回復" if target==5 else "攻擊"]
 		"leader_charge": return ("連續" if effect.get("consecutive",false) else "")+"消除火符石累積 1 能量；%d 次後火屬攻擊 ×%s" % [int(effect.needed),str(effect.multiplier)]
 		"leader_overheal_guard": return "溢出的回復抵擋本回合敵方攻擊，上限生命 %d%%" % roundi(float(effect.fraction)*100)
 		"leader_combo_bonus": return "消除至少 4 種攻擊符石，額外 %d Combo" % int(effect.amount)
@@ -1361,6 +1566,7 @@ func _resolve() -> void:
 	model.burn_touches=0
 	model.thaw()
 	battle.resolve(turn_groups,burn_damage)
+	_show_resonance_feedback(battle.resonance_event)
 	combo=int(battle.last.get("effective_combo",combo))
 	await _animate_combat()
 	await _finish_encounter()
@@ -1380,6 +1586,7 @@ func _finish_encounter() -> void:
 		status=floor_banner
 		await get_tree().create_timer(0.70).timeout
 		battle.advance_floor()
+		_show_resonance_feedback(battle.resonance_event)
 		battle.entry_marks(model)
 		_sync_display()
 		floor_banner="首領出現！" if battle.enemy.boss else "第 %d 層" % (battle.floor_index+1)
@@ -1759,7 +1966,7 @@ func _draw() -> void:
 			draw_line(touch_trail[j-1],touch_trail[j],Color(1,0.88,0.6,float(j)/touch_trail.size()*0.24),4,true)
 		_orb(visual_pos,model.cells[selected],39,true)
 		_draw_mark(visual_pos,model.mark_at(selected),39)
-	_center_text(status,Vector2(270,906),15,Color("#dce7fa"))
+	_center_text(resonance_feedback if time_clock<resonance_feedback_until and battle.outcome=="active" else status,Vector2(270,906),15,Color("#dce7fa"))
 	_plate(RESET_RECT,Color("#203c49"),GOLD)
 	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(HOME_RECT,Color("#203c49"),GOLD)
