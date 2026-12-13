@@ -213,3 +213,23 @@ Font: Noto Sans CJK TC, subset and renamed Astral Mythic UI (assets/visual/astra
 ### V1.12.0 — Adventure
 - Reuses the previously credited enemy illustrations, existing card portrait art, scenery, and audio; no new character or enemy illustration, no added AI art.
 - `assets/visual/astral_adventure.otf`: renamed Traditional Chinese glyph subset of Noto Sans CJK TC Regular (Noto project authors, SIL OFL 1.1; bundled `assets/visual/FONT_LICENSE.txt`). The previously recorded JewelSaviorFREE reporting form 404 remains unresolved; report remains outstanding.
+
+Font: Astral Legacy UI, subset of Noto Sans CJK TC (Noto authors, SIL OFL 1.1, assets/visual/FONT_LICENSE.txt).
+
+### V1.13.0 — Legacy sanctuaries
+Ten previously unused historical hand-illustrated portraits (source dates through April 2022); all portrait WebP adaptations (alpha trim/resize) and JPG thumbnails (fit and elemental background) retain the corresponding original license. No AI character art. Bosses reuse the matching card artwork. Era of Magic license and exceptions: [ART_LICENSE](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/ART_LICENSE), bundled EOMA_ART_LICENSE.txt; none of the portrait paths are exceptions. Wesnoth source: [credits](https://wiki.wesnoth.org/Credits), GPL text WESNOTH_GPL2.txt; preferred original PNG and WebP files included in assets/licenses. Existing JewelSaviorFREE report form 404 remains unresolved; no new JewelSavior material added.
+
+| ID | Source | Creator credit | License |
+|---|---|---|---|
+| SP01 | [summoners/jinn.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/jinn.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
+| SP02 | [summoners/efreet.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/efreet.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
+| SP03 | [elves/transparent/shyde.png](https://github.com/wesnoth/wesnoth/blob/1.12/data/core/images/portraits/elves/transparent/shyde.png) | Kathrin Polikeit (Kitty), The Battle for Wesnoth contributors | GPL-2.0-or-later; original PNG bundled |
+| SP04 | [elves/transparent/sylph.png](https://github.com/wesnoth/wesnoth/blob/1.12/data/core/images/portraits/elves/transparent/sylph.png) | Kathrin Polikeit (Kitty), The Battle for Wesnoth contributors | GPL-2.0-or-later; original PNG bundled |
+| SP05 | [destroyers/nightmare.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/destroyers/nightmare.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
+| OL01 | [fire-dragon.webp](https://github.com/wesnoth/wesnoth/blob/1.18.5/data/core/images/portraits/monsters/fire-dragon.webp) | Emilien Rotival (LordBob) | GPL-2.0-or-later; original WebP bundled; red-scale hue shifted to ocean blue |
+| OL02 | [summoners/greatefreeti.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/greatefreeti.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
+| OL03 | [bear.webp](https://github.com/wesnoth/wesnoth/blob/1.18.5/data/core/images/portraits/monsters/bear.webp) | doofus-01, The Battle for Wesnoth | CC BY-SA 4.0 |
+| OL04 | [summoners/mysticaljinn.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/mysticaljinn.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
+| OL05 | [tharis/masterofdarkness.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/tharis/masterofdarkness.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
+
+SP03/SP04 author credit: [Wesnoth project credits](https://wiki.wesnoth.org/Credits) and [Shyde historical attribution](https://commons.wikimedia.org/wiki/File:Wesnoth_Elvish_Shyde_Portrait.png). OL01 and OL03 exact source-path licenses/authors in [Wesnoth 1.18.5 copyright manifest](https://sources.debian.org/src/wesnoth-1.18/1%3A1.18.5-1/copyrights.csv) (fire-dragon and bear entries dated 2022-04-13). CC BY-SA 4.0 text: https://creativecommons.org/licenses/by-sa/4.0/legalcode.

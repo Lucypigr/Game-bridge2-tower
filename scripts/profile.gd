@@ -21,6 +21,10 @@ var free_summon_used=false
 var stage_clears: Dictionary={}
 var adventure_clears: Dictionary={}
 var adventure_goals: Dictionary={}
+var legacy_pity: Dictionary={}
+var adventure_serial=0
+var adventure_settled=0
+var adventure_pending=""
 var skill_levels: Dictionary={}
 const SKILL_MAX=5
 const SKILL_COST=80
@@ -52,6 +56,10 @@ func setup(cards: Array) -> void:
 	stage_clears.clear()
 	adventure_clears.clear()
 	adventure_goals.clear()
+	legacy_pity.clear()
+	adventure_serial=0
+	adventure_settled=0
+	adventure_pending=""
 	skill_levels.clear()
 	summon_rng.randomize()
 	growth.clear()
@@ -221,7 +229,7 @@ func rename_preset(name_text: String) -> bool:
 
 func snapshot() -> Dictionary:
 	recheck_resonance()
-	return {"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
+	return {"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"legacy_pity":legacy_pity.duplicate(true),"adventure_serial":adventure_serial,"adventure_settled":adventure_settled,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2 and raw.get("version",0)!=3):
@@ -330,7 +338,7 @@ func restore(raw) -> bool:
 	if not saved_adventure is Dictionary or not saved_goals is Dictionary: return false
 	for stage in Adventure.all():
 		if saved_adventure.has(stage.id):
-			if saved_adventure[stage.id]!=true or (stage.requires!="" and not new_adventure.has(stage.requires)): return false
+			if saved_adventure[stage.id]!=true or not Adventure.requirements_met(stage,new_adventure): return false
 			new_adventure[stage.id]=true
 		if saved_goals.has(stage.id):
 			if not new_adventure.has(stage.id) or not saved_goals[stage.id] is Array: return false
@@ -340,6 +348,21 @@ func restore(raw) -> bool:
 				goals.append(int(value))
 			new_goals[stage.id]=goals
 	if new_adventure.size()!=saved_adventure.size() or new_goals.size()!=saved_goals.size(): return false
+	var pity=raw.get("legacy_pity",{})
+	var serial=raw.get("adventure_serial",0)
+	var settled=raw.get("adventure_settled",0)
+	if not pity is Dictionary or not (serial is int or serial is float) or not (settled is int or settled is float) or int(serial)!=serial or int(settled)!=settled or settled<0 or serial<settled or serial>100000000: return false
+	var new_pity={}
+	for key in pity:
+		var stage=Adventure.get_stage(str(key))
+		var rule=stage.get("card_reward",{})
+		var count=pity[key]
+		if rule.is_empty() or not new_adventure.has(key) or not (count is int or count is float) or count!=int(count) or count<1 or count>=int(rule.pity) or rule.id in new_owned: return false
+		new_pity[key]=int(count)
+	legacy_pity=new_pity
+	adventure_serial=int(serial)
+	adventure_settled=int(settled)
+	adventure_pending=""
 	adventure_clears=new_adventure
 	adventure_goals=new_goals
 	presets=new_presets
@@ -384,6 +407,8 @@ func series_for(id: String) -> String:
 	return str(catalog[id].get("series","旅者"))
 
 func acquisition_for(id: String) -> String:
+	if catalog[id].has("adventure_exclusive"):
+		return "傳承秘境 · "+Adventure.get_stage(catalog[id].adventure_exclusive).name+" 限定"
 	if catalog[id].get("trial_exclusive",false):
 		return Stages.NAMES[Stages.ASCENSION_REWARDS.find(id)]+" 星界級首通"
 	if catalog[id].get("black_gold",false):
@@ -400,7 +425,7 @@ func summon_candidates(pool: String) -> Array[String]:
 	if not pool in SUMMON_POOLS:
 		return result
 	for id in catalog:
-		if not id in owned and not catalog[id].get("trial_exclusive",false) and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or series_for(id)==pool))):
+		if not id in owned and not catalog[id].get("trial_exclusive",false) and not catalog[id].has("adventure_exclusive") and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or series_for(id)==pool))):
 			result.append(id)
 	return result
 
@@ -433,7 +458,7 @@ func award_clear() -> String:
 	for id in team_ids:
 		add_xp(id,CLEAR_XP)
 	# Alternate the original collection and mythology pool, then exhaust remaining cards.
-	var candidates: Array=catalog.keys().filter(func(id): return not catalog[id].get("black_gold",false) and not catalog[id].get("trial_exclusive",false))
+	var candidates: Array=catalog.keys().filter(func(id): return not catalog[id].get("black_gold",false) and not catalog[id].get("trial_exclusive",false) and not catalog[id].has("adventure_exclusive"))
 	if clears%2==0:
 		candidates=candidates.filter(func(id): return catalog[id].has("series"))+candidates.filter(func(id): return not catalog[id].has("series"))
 	for id in candidates:
@@ -469,12 +494,25 @@ func award_stage(region: int,difficulty: int) -> Dictionary:
 
 func adventure_unlocked(id: String) -> bool:
 	var stage=Adventure.get_stage(id)
-	return not stage.is_empty() and (stage.requires=="" or adventure_clears.has(stage.requires))
+	return not stage.is_empty() and Adventure.requirements_met(stage,adventure_clears)
 
-func award_adventure(id: String, result: Dictionary) -> Dictionary:
+func begin_adventure(id: String) -> int:
+	if not adventure_unlocked(id): return 0
+	adventure_serial+=1
+	adventure_pending=id
+	return adventure_serial
+
+func award_adventure(id: String, result: Dictionary, run_id: int=0) -> Dictionary:
 	if not adventure_unlocked(id) or not result.get("won",false):
 		return {}
 	var stage=Adventure.get_stage(id)
+	var rule: Dictionary=stage.get("card_reward",{})
+	if run_id>0:
+		if run_id!=adventure_serial or run_id<=adventure_settled or adventure_pending!=id: return {}
+	elif not rule.is_empty(): return {}
+	if run_id>0:
+		adventure_settled=run_id
+		adventure_pending=""
 	var first=not adventure_clears.has(id)
 	var reward=stage.reward
 	var drops=Adventure.drops(stage)
@@ -492,7 +530,17 @@ func award_adventure(id: String, result: Dictionary) -> Dictionary:
 	clears+=1
 	for member in team_ids:
 		add_xp(member,int(drops.xp))
-	return {"first":first,"gold":money,"xp":int(drops.xp),"goals":newly}
+	var card=""
+	if not rule.is_empty() and not rule.id in owned:
+		var count=int(legacy_pity.get(id,0))+1
+		if count>=int(rule.pity) or summon_rng.randf()<float(rule.chance):
+			card=rule.id
+			owned.append(card)
+			growth[card]=default_growth()
+			legacy_pity.erase(id)
+		else:
+			legacy_pity[id]=count
+	return {"first":first,"gold":money,"xp":int(drops.xp),"goals":newly,"card":card,"pity":int(legacy_pity.get(id,0))}
 
 func load_progress(path: String=SAVE_PATH) -> bool:
 	var contents=""

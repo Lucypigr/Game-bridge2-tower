@@ -39,7 +39,7 @@ const FILTER_OPTIONS=[
 	["全部","已取得","未取得"],
 	["全部","水","火","木","光","暗"],
 	["全部","人類","獸族","精靈","機械","神族","魔族","龍族"],
-	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界","凱爾特","美索不達米亞","星界機械","荒野獸靈"],
+	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界","凱爾特","美索不達米亞","星界機械","荒野獸靈","遠古精靈","太古霸主"],
 	["全部","3★","4★","5★","6★","7★","8★"]
 ]
 const FILTER_RACES=["human","beast","spirit","construct","god","demon","dragon"]
@@ -93,10 +93,14 @@ const ADV_BACK=Rect2(24,898,236,48)
 const ADV_START=Rect2(276,898,240,48)
 const ADV_FLOOR_PREV=Rect2(28,596,80,40)
 const ADV_FLOOR_NEXT=Rect2(432,596,80,40)
-const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰"]
-const ADV_KEYS=["main","","resource","extreme"]
+const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境"]
+const ADV_KEYS=["main","","resource","extreme","legacy"]
 var adventure_open=false
 var adventure_category=0
+var legacy_page=0
+var adventure_run_id=0
+const LEGACY_CARD_RECT=Rect2(24,86,492,147)
+const DROP_DETAIL_RECT=Rect2(112,546,316,56)
 var adventure_chapter=0
 var adventure_detail=""
 var adventure_floor=0
@@ -158,6 +162,17 @@ const GEM_ART = [
 	preload("res://assets/visual/heal.webp")
 ]
 const HERO_ART = {
+	"SP01":preload("res://assets/visual/SP01.jpg"),
+	"SP02":preload("res://assets/visual/SP02.jpg"),
+	"SP03":preload("res://assets/visual/SP03.jpg"),
+	"SP04":preload("res://assets/visual/SP04.jpg"),
+	"SP05":preload("res://assets/visual/SP05.jpg"),
+	"OL01":preload("res://assets/visual/OL01.jpg"),
+	"OL02":preload("res://assets/visual/OL02.jpg"),
+	"OL03":preload("res://assets/visual/OL03.jpg"),
+	"OL04":preload("res://assets/visual/OL04.jpg"),
+	"OL05":preload("res://assets/visual/OL05.jpg"),
+
 	"W001":preload("res://assets/visual/W001.jpg"),
 	"F001":preload("res://assets/visual/F001.jpg"),
 	"G001":preload("res://assets/visual/G001.jpg"),
@@ -240,6 +255,17 @@ const HERO_ART = {
 	"WB05":preload("res://assets/visual/WB05.jpg"),
 }
 const FULL_HERO_ART = {
+	"SP01":preload("res://assets/visual/portraits/SP01.webp"),
+	"SP02":preload("res://assets/visual/portraits/SP02.webp"),
+	"SP03":preload("res://assets/visual/portraits/SP03.webp"),
+	"SP04":preload("res://assets/visual/portraits/SP04.webp"),
+	"SP05":preload("res://assets/visual/portraits/SP05.webp"),
+	"OL01":preload("res://assets/visual/portraits/OL01.webp"),
+	"OL02":preload("res://assets/visual/portraits/OL02.webp"),
+	"OL03":preload("res://assets/visual/portraits/OL03.webp"),
+	"OL04":preload("res://assets/visual/portraits/OL04.webp"),
+	"OL05":preload("res://assets/visual/portraits/OL05.webp"),
+
 	"D001":preload("res://assets/visual/portraits/D001.webp"),
 	"D002":preload("res://assets/visual/portraits/D002.webp"),
 	"D003":preload("res://assets/visual/portraits/D003.webp"),
@@ -355,7 +381,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -522,6 +548,9 @@ func _press(pos: Vector2, id: int) -> void:
 		elif SKILL_CAST.has_point(pos):
 			_activate_skill()
 		return
+	if battle.outcome=="won" and not adventure_reward.get("card","").is_empty() and DROP_DETAIL_RECT.has_point(pos):
+		_open_card_detail(adventure_reward.card)
+		return
 	if HOME_RECT.has_point(pos):
 		home_open=true
 		if not adventure_id.is_empty():
@@ -632,6 +661,8 @@ func _reset_run() -> void:
 	model.reset()
 	enemy_help=-1
 	adventure_reward={}
+	adventure_run_id=profile.begin_adventure(adventure_id) if not adventure_id.is_empty() else 0
+	if adventure_run_id>0: _save_profile()
 	_load_team()
 	battle.entry_marks(model)
 	resonance_feedback=""
@@ -692,10 +723,10 @@ func _filtered_cards() -> Array:
 	return result
 
 func _filter_option_rect(group: int,index: int) -> Rect2:
-	var y: int=[110,230,350,520,690][group]
+	var y: int=[110,230,350,508,727][group]
 	var columns=4 if group==2 else 5
 	var width=492.0/columns
-	return Rect2(24+(index%columns)*width,y+(index/columns)*48,width-5,43)
+	return Rect2(24+(index%columns)*width,y+(index/columns)*(43 if group==3 else 42),width-5,38)
 
 func _filter_press(pos: Vector2) -> void:
 	if FILTER_RESET.has_point(pos):
@@ -720,7 +751,7 @@ func _draw_filters() -> void:
 			var chosen=filters[group]==index
 			_plate(rect,Color("#345c66") if chosen else Color("#192938"),GOLD,chosen)
 			_center_text(FILTER_OPTIONS[group][index],rect.get_center()+Vector2(0,6),13 if FILTER_OPTIONS[group][index].length()>4 else 17,GOLD if chosen else Color.WHITE)
-	_center_text("符合 %d / %d 張" % [_filtered_cards().size(),catalog_cards.size()],Vector2(270,825),22,GOLD)
+	_center_text("符合 %d / %d 張" % [_filtered_cards().size(),catalog_cards.size()],Vector2(270,831),20,GOLD)
 	_plate(FILTER_RESET,Color("#253c50"),GOLD)
 	_center_text("清除篩選",FILTER_RESET.get_center()+Vector2(0,7),22)
 	_plate(FILTER_DONE,Color("#285a56"),GOLD,true)
@@ -1393,7 +1424,12 @@ func _skill_description(effect: Dictionary) -> String:
 		"leader_guard":
 			var condition=_condition_label(effect.get("condition",{}))
 			return (condition+"，" if not condition.is_empty() else "")+"全隊減傷 %d%%" % roundi(float(effect.fraction)*100)
-		"cleanse_marks": return "解除最多 %d 顆符石的鎖定、冰凍或燃燒" % int(effect.count)
+		"cleanse_marks":
+			var label="鎖定、冰凍或燃燒"
+			if effect.has("marks"): label="冰凍" if int(effect.marks[0])==3 else "燃燒" if int(effect.marks[0])==4 else label
+			return "解除最多 %d 顆符石的%s" % [int(effect.count),label]
+		"regen": return "%d回合每回合回復最大生命 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
+		"armor_break": return "%d回合敵方防禦降低 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
 		"enhance_orbs": return "強化最多 %d 顆%s符石" % [int(effect.count),ELEMENT_NAMES[Battle.ORBS.find(effect.element)]]
 		"convert_orbs":
 			return "%s符石 → %s符石（最多 %d 顆）" % [ELEMENT_NAMES[Battle.ORBS.find(effect.from)],ELEMENT_NAMES[Battle.ORBS.find(effect.to)],int(effect.count)]
@@ -1651,7 +1687,8 @@ func _finish_encounter() -> void:
 			rewarded_run=true
 			var reward=""
 			if not adventure_id.is_empty():
-				adventure_reward=profile.award_adventure(adventure_id,battle.run_result())
+				adventure_reward=profile.award_adventure(adventure_id,battle.run_result(),adventure_run_id)
+				reward=adventure_reward.get("card","")
 				status=("首次通關！" if adventure_reward.get("first",false) else "通關！")+"金幣 +%d  EXP +%d" % [adventure_reward.get("gold",0),adventure_reward.get("xp",0)]
 			elif stage_region>=0:
 				var earned=profile.award_stage(stage_region,stage_difficulty)
@@ -2177,7 +2214,7 @@ func stop_asset_sounds() -> void:
 		player.stream=null
 
 func _adv_cat_rect(i: int) -> Rect2:
-	return Rect2(22+i*124,82,120,48)
+	return Rect2(22+i*100,82,96,48)
 
 func _adv_chapter_rect(i: int) -> Rect2:
 	return Rect2(24+i*165,145,160,42)
@@ -2191,6 +2228,7 @@ func _adv_preset(i: int) -> Rect2:
 func _adv_list() -> Array:
 	var list=Adventure.by_category(ADV_KEYS[adventure_category])
 	if adventure_category==0: return list.slice(adventure_chapter*4,adventure_chapter*4+4)
+	if adventure_category==4: return list.slice(legacy_page*5,legacy_page*5+5)
 	return list
 
 func _adventure_press(pos: Vector2) -> void:
@@ -2202,13 +2240,18 @@ func _adventure_press(pos: Vector2) -> void:
 			adventure_open=false
 		return
 	if adventure_detail.is_empty():
-		for i in range(4):
+		for i in range(ADV_CATS.size()):
 			if _adv_cat_rect(i).has_point(pos):
 				adventure_category=i
 				if i==1:
 					trial_open=true
 					adventure_category=0
 				return
+		if adventure_category==4:
+			for i in range(2):
+				if _adv_chapter_rect(i).has_point(pos):
+					legacy_page=i
+					return
 		if adventure_category==0:
 			for i in range(3):
 				if _adv_chapter_rect(i).has_point(pos):
@@ -2223,6 +2266,9 @@ func _adventure_press(pos: Vector2) -> void:
 				return
 	else:
 		var stage=Adventure.get_stage(adventure_detail)
+		if stage.has("card_reward") and LEGACY_CARD_RECT.has_point(pos):
+			_open_card_detail(stage.card_reward.id)
+			return
 		if ADV_FLOOR_PREV.has_point(pos):
 			adventure_floor=maxi(0,adventure_floor-1)
 			return
@@ -2257,15 +2303,20 @@ func _draw_adventure() -> void:
 	_plate(Rect2(14,12,512,62),Color("#192e42"),GOLD,true)
 	if adventure_detail.is_empty():
 		_center_text("星痕冒險",Vector2(270,52),28,GOLD)
-		for i in range(4):
+		for i in range(ADV_CATS.size()):
 			var r=_adv_cat_rect(i)
 			_plate(r,Color("#285a56") if i==adventure_category else Color("#192938"),GOLD,i==adventure_category)
-			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),17)
+			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),16)
 		if adventure_category==0:
 			for i in range(3):
 				var r=_adv_chapter_rect(i)
 				_plate(r,Color("#285a56") if adventure_chapter==i else Color("#192938"),GOLD,adventure_chapter==i)
 				_center_text(["星痕邊境","破碎王國","神代遺跡"][i],r.get_center()+Vector2(0,5),18)
+		elif adventure_category==4:
+			for i in range(2):
+				var r=_adv_chapter_rect(i)
+				_plate(r,Color("#285a56") if legacy_page==i else Color("#192938"),GOLD)
+				_center_text(["遠古精靈","太古霸主"][i],r.get_center()+Vector2(0,5),18)
 		else:
 			_center_text("永久開放 · 可重複挑戰",Vector2(270,174),19,GOLD)
 		var list=_adv_list()
@@ -2274,20 +2325,26 @@ func _draw_adventure() -> void:
 			var r=_adv_row(i)
 			var unlocked=profile.adventure_unlocked(stage.id)
 			_plate(r,Color("#1d3043"),GOLD if unlocked else Color("#68748a"))
-			_crop_texture(STAGE_ART[int(stage.background)],Rect2(r.position+Vector2(5,5),Vector2(126,110)))
+			_crop_texture(HERO_ART[stage.card_reward.id] if stage.has("card_reward") else STAGE_ART[int(stage.background)],Rect2(r.position+Vector2(5,5),Vector2(126,110)))
 			_text(("%d-%d " % [adventure_chapter+1,i+1] if adventure_category==0 else "")+stage.name,166,r.position.y+30,21,GOLD if unlocked else Color("#9ca9b7"))
 			_text("%d★ · %d層 · 推薦 Lv.%d" % [int(stage.stars),stage.floors.size(),int(stage.recommended)],166,r.position.y+56,16)
 			var labels=Adventure.stage_labels(stage)
 			_detail_fit_text(" · ".join(labels.slice(0,3)) if not labels.is_empty() else "基礎戰鬥",166,r.position.y+81,334,14)
 			_text("已通關" if profile.adventure_clears.has(stage.id) else ("可挑戰" if unlocked else "尚未解鎖"),166,r.position.y+104,15,Color("#adddcc") if unlocked else Color("#a5aabb"))
-			_text("首通 +%d金幣" % int(stage.reward.first_gold),341,r.position.y+104,14,GOLD)
+			_detail_fit_text(_legacy_drop_label(stage) if stage.has("card_reward") else "首通 +%d金幣" % int(stage.reward.first_gold),300,r.position.y+104,205,14,GOLD)
 	else:
 		var stage=Adventure.get_stage(adventure_detail)
 		_center_text(stage.name,Vector2(270,52),27,GOLD)
 		_crop_texture(STAGE_ART[int(stage.background)],Rect2(24,85,492,155))
+		if stage.has("card_reward"):
+			var art=FULL_HERO_ART[stage.card_reward.id]
+			var sz=art.get_size()*minf(195.0/art.get_width(),110.0/art.get_height())
+			draw_texture_rect(art,Rect2(Vector2(155,141)-sz/2,sz),false)
+			_crop_texture(HERO_ART[stage.card_reward.id],Rect2(286,92,98,98))
+			_text("查看角色",391,154,17,GOLD)
 		_plate(Rect2(30,201,480,38),Color("#192e42"),GOLD)
 		_center_text("%s · %d★ · %d層 · 推薦 Lv.%d" % [stage.chapter,int(stage.stars),stage.floors.size(),int(stage.recommended)],Vector2(270,226),17,GOLD)
-		_detail_fit_text(stage.story,28,263,484,17)
+		_detail_fit_text(_legacy_drop_label(stage) if stage.has("card_reward") else stage.story,28,263,484,17,GOLD)
 		_text("重複：金幣 %d · EXP %d／隊員" % [int(stage.reward.gold),int(stage.reward.xp)],28,291,18)
 		_text("首通額外 +%d金幣 · %s" % [int(stage.reward.first_gold),"已領取" if profile.adventure_clears.has(stage.id) else "未領取"],28,318,17,GOLD)
 		_text("額外挑戰（每項一次 +%d金幣）" % int(stage.reward.objective_gold),28,350,17,GOLD)
@@ -2326,7 +2383,7 @@ func _draw_adventure() -> void:
 		_plate(ADV_START,Color("#285a56") if profile.adventure_unlocked(stage.id) else Color("#344052"),GOLD)
 		_center_text("再次確認切換" if adventure_confirm else ("進入關卡" if profile.adventure_unlocked(stage.id) else "尚未解鎖"),ADV_START.get_center()+Vector2(0,6),20,GOLD)
 		if not profile.adventure_unlocked(stage.id):
-			_center_text("先通關 "+Adventure.get_stage(stage.requires).name,Vector2(270,877),15)
+			_center_text("先通關 "+Adventure.missing_requirements(stage,profile.adventure_clears),Vector2(270,877),15)
 		elif adventure_confirm: _center_text("切換會放棄目前戰鬥",Vector2(270,877),15)
 	_plate(ADV_BACK,Color("#294361"),GOLD)
 	_center_text("返回主塔" if adventure_detail.is_empty() else "返回關卡",ADV_BACK.get_center()+Vector2(0,6),20)
@@ -2358,6 +2415,12 @@ func _draw_enemy_help() -> void:
 	_plate(Rect2(110,655,320,48),Color("#294361"),GOLD)
 	_center_text("點擊關閉",Vector2(270,685),20,GOLD)
 
+func _legacy_drop_label(stage: Dictionary) -> String:
+	var rule: Dictionary=stage.card_reward
+	if rule.id in profile.owned: return "限定角色已取得"
+	if int(rule.pity)==1: return "首次通關保證掉落"
+	return "掉落35% · 保底 %d/3" % int(profile.legacy_pity.get(stage.id,0))
+
 func _draw_adventure_result() -> void:
 	if adventure_id.is_empty() or battle.outcome=="active" or battle.outcome=="floor_clear" or resolving: return
 	_plate(Rect2(54,220,432,132),Color("#192e42"),GOLD,true)
@@ -2365,6 +2428,19 @@ func _draw_adventure_result() -> void:
 	if battle.outcome=="won":
 		_center_text("金幣 +%d · EXP +%d" % [adventure_reward.get("gold",0),adventure_reward.get("xp",0)],Vector2(270,287),19)
 		_center_text("新達成目標 %d 項" % adventure_reward.get("goals",[]).size(),Vector2(270,319),17)
+		if not adventure_reward.get("card","").is_empty():
+			var card: Dictionary=profile.catalog[adventure_reward.card]
+			var typ=Battle.ELEMENTS.find(card.element)
+			_plate(Rect2(88,348,364,270),Color("#192e42"),GOLD,true)
+			var glow=0.5+0.25*sin(time_clock*4.0)
+			draw_circle(Vector2(270,435),74,Color(0.9,0.72,0.3,glow))
+			_crop_texture(HERO_ART[card.id],Rect2(209,374,122,122))
+			_center_text("限定角色掉落！",Vector2(270,369),17,GOLD)
+			_center_text("%s · %s屬 · %d★" % [card.name,ELEMENT_NAMES[typ],int(card.rarity)],Vector2(270,530),22,GOLD)
+			_plate(DROP_DETAIL_RECT,Color("#285a56"),GOLD)
+			_center_text("查看完整技能與立繪",DROP_DETAIL_RECT.get_center()+Vector2(0,6),19)
+		elif Adventure.get_stage(adventure_id).has("card_reward"):
+			_center_text(_legacy_drop_label(Adventure.get_stage(adventure_id)),Vector2(270,343),15,GOLD)
 	else:
 		_center_text("可重新挑戰或返回冒險",Vector2(270,302),18)
 

@@ -55,3 +55,11 @@ V1.8 advanced combat:
 - `profile.gd` 在 v3 加入獨立冒險通關／成就欄位，v1/v2/v3 舊存檔預設空白，原收藏與試煉首通不覆蓋；全關成功一次結算敵人掉落（既有金幣及上陣 XP），首通及各三成就僅一次，普通重複獎勵不限次數。
 - 官方 Godot 4.4.1 本機匯入、四套既有回歸與新 adventure_test 240 斷言；全部 20 關／96 層及資料欄位、新敵技、首批／天降、主動直傷、階段鎖、多敵、獎勵遷移、實際選單觸控，30 隨機盤凍珠解除。受控合法盤面進行各關 Battle 模型驗證：初始 Lv1 M01/M02、Lv3 M03/M04 和資源副本，純水、五色、神族、黑金與機械／獸族策略；五高難各兩路線（不需黑金）全過，X05 機械 20 回合、獸族 17 回合（Lv90）。此為受控自動化盤面，不代表真人解盤效率或全隨機實機平衡；2–5 分鐘副本時長與 iPhone 真機待實測。
 - 遠端驗證補記：main 程式提交 e03fbdf490ec6521918ffc35df1828f6837da0cd；[Actions 49088155314](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49088155314) build / deploy 均 completed / success。Godot 4.4.1 匯入、五套測試、22 張 540×960 擷取、Web 匯出及 Pages 完成。正式 [version.json](https://lucypigr.github.io/Game-bridge2-tower/version.json) 核對 1.12.0 與程式 SHA；永久入口及 release HTML HTTP 200。目視檢查 [冒險列表](https://lucypigr.github.io/Game-bridge2-tower/releases/e03fbdf490ec/adventure_list-preview.png)、[關卡詳情](https://lucypigr.github.io/Game-bridge2-tower/releases/e03fbdf490ec/adventure_detail-preview.png)、[戰鬥](https://lucypigr.github.io/Game-bridge2-tower/releases/e03fbdf490ec/adventure_battle-preview.png)、[敵技說明](https://lucypigr.github.io/Game-bridge2-tower/releases/e03fbdf490ec/adventure_enemy-preview.png)，無明顯溢出。額外本機合法拖珠搜尋，初始 Lv1 M01 在三組隨機種子 7/42/117 分別 3/5/5 回合通關。雲端 Chrome 正常重導新版本但缺 WebGL2、未能實際操作 Web 遊戲；iPhone 真機、資源副本真人時長及長期平衡尚待確認。既有資源清理警告不影響退出碼。
+
+## 2026-12-13 — V1.13.0 限定角色副本與 Boss 掉卡
+- 新增傳承秘境兩類共 10 關 50 層，總計 30 個冒險關卡／146 層。SP01–05 初始 5★ 可依既有機制進化 6★；OL01–05 初始 6★，三圍均不全面優於對應黑金。原 80 卡及 20 關資料逐物件比較相同。原 11 共鳴、5 預設、試煉、既有養成及操作保留。
+- SP：冰凍／燃燒定向淨化、局部轉珠及強化、持續回復、延時、延遲及護甲削弱。OL：追擊、血契爆發、回復及持續增益、強化與護盾、延遲削弱暗屬爆發。沿用原有效果，通用擴充定向淨化、定時回復及實際防禦削弱（同類取最高、樓層解除護甲削弱）。
+- L01–05 完成 M04 解鎖；L06–10 需 M12 及對應精靈關通關。每次成功 35%／第三次必得精靈；霸主首通必得。已擁有不再掉落；無關召喚／灰岩送卡排除。v3 相容新增保底、冒險嘗試序號與已結算序號，勝利事件只結算一次；重載不接受舊事件。
+- UI：傳承秘境分類、精靈和霸主分頁，Boss 立繪／卡面、掉落機率與保底、未解鎖條件、掉卡演出與查看技能入口、圖鑑系列篩選及專屬取得方式。掉落後立即入收藏。
+- 十張真人手繪來源：Era of Magic 6 張（2021，CC BY-SA 4.0）、Wesnoth 4 張（Kitty 兩張、LordBob 藍色改作龍、doofus-01 棕熊，GPL 或 CC BY-SA 4.0），逐一詳見 ASSET_CREDITS.md；原 GPL 來源與授權附於 assets/licenses，未新增 AI 或 JewelSaviorFREE 新素材，既有通報 404 仍未解決。補字 Noto TC SIL OFL 1.1。
+- 本機 Godot 4.4.1 匯入與六套自動化測試，新增 legacy 451 項斷言（50 層、保底、無關來源排除、重複勝利、存檔、全部新卡實際主動／隊長／被動、養成進化、觸控與掉落詳情）。受控合法盤面：初始 Lv16 五精靈全通，Lv65 機械及獸族各通五霸主（7–12 回合）；非真人隨機盤平衡。CI 27 張實際擷取與 Web 匯出、Pages 待遠端驗證；iPhone 真機未測。

@@ -87,8 +87,8 @@ func simulate(stage: Dictionary,ids: Array,level: int,rid: String,label: String)
 
 func _run():
 	cards=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json")).cards
-	var all=A.all()
-	check(all.size()==20 and cards.size()==80,"20 stages and 80 cards")
+	var all=A.all().filter(func(stage): return stage.category!="legacy")
+	check(all.size()==20 and cards.size()==90,"20 original stages and 90 cards")
 	var floor_total=0
 	var ids={}
 	var enemy_ids={}

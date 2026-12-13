@@ -75,3 +75,18 @@ static func achieved(obj: Dictionary, result: Dictionary) -> bool:
 		"hp": return float(result.get("hp_fraction",0))>=float(obj.value)
 		"combo": return int(result.get("max_combo",0))>=int(obj.value)
 	return false
+
+static func requirements_met(stage: Dictionary, clears: Dictionary) -> bool:
+	if stage.requires!="" and not clears.has(stage.requires): return false
+	for id in stage.get("requires_extra",[]):
+		if not clears.has(id): return false
+	return true
+
+static func missing_requirements(stage: Dictionary, clears: Dictionary) -> String:
+	var ids=[]
+	if stage.requires!="" and not clears.has(stage.requires): ids.append(stage.requires)
+	for id in stage.get("requires_extra",[]):
+		if not clears.has(id): ids.append(id)
+	var names=[]
+	for id in ids: names.append(get_stage(id).name)
+	return "、".join(names)

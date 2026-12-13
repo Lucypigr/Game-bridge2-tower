@@ -269,7 +269,7 @@ func _load_floor(index: int) -> void:
 	phase_event=""
 	pending_skills.clear()
 	enemy_skill_pending=false
-	buffs=buffs.filter(func(buff): return buff.type!="enemy_defense_reduction")
+	buffs=buffs.filter(func(buff): return not buff.type in ["enemy_defense_reduction","armor_break"])
 
 # Independent health bars. The triggering attack cannot spill into a later bar.
 # Further damage in the same turn is blocked until the new phase has acted.
@@ -337,7 +337,10 @@ func _defended_damage(amount: int, source: String, data: Dictionary={}) -> int:
 	if amount<=0: return 0
 	var reduced=roundi(amount*_adventure_shield(source,data))
 	if reduced<=0: return 0
-	return maxi(1,reduced-int(enemy.get("defense",0)))
+	var armor_fraction=0.0
+	for buff in buffs:
+		if buff.type=="armor_break": armor_fraction=maxf(armor_fraction,float(buff.fraction))
+	return maxi(1,reduced-roundi(float(enemy.get("defense",0))*(1.0-clampf(armor_fraction,0,1))))
 
 func _entry_interference() -> void:
 	var increase=0
@@ -621,7 +624,7 @@ func skill_reason(index: int, board) -> String:
 					if i!=index and skill_cd[i]>0:
 						useful=true
 			"cleanse_marks":
-				if range(board.cells.size()).any(func(i): return board.mark_at(i) in [Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]):
+				if range(board.cells.size()).any(func(i): return effect.get("marks",[Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]).any(func(mark): return int(mark)==board.mark_at(i))):
 					useful=true
 				else:
 					reason="無異常符石"
@@ -637,7 +640,7 @@ func skill_reason(index: int, board) -> String:
 			"blood_pact":
 				if hp>maxi(1,roundi(max_hp*float(effect.fraction))):
 					useful=true
-			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce":
+			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce","regen","armor_break":
 				useful=true
 			_:
 				return "尚未開放"
@@ -675,7 +678,7 @@ func cast_skill(index: int, board) -> Dictionary:
 			"cleanse_marks","enhance_orbs":
 				var choices: Array[int]=[]
 				for i in range(board.cells.size()):
-					if effect.type=="cleanse_marks" and board.mark_at(i) in [Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]:
+					if effect.type=="cleanse_marks" and effect.get("marks",[Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]).any(func(mark): return int(mark)==board.mark_at(i)):
 						choices.append(i)
 					elif effect.type=="enhance_orbs" and board.cells[i]==ORBS.find(effect.element) and board.mark_at(i)==Board.Mark.NORMAL:
 						choices.append(i)
@@ -719,7 +722,7 @@ func cast_skill(index: int, board) -> Dictionary:
 				for i in range(skill_cd.size()):
 					if i!=index:
 						skill_cd[i]=maxi(0,skill_cd[i]-int(effect.amount))
-			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce":
+			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce","regen","armor_break":
 				var buff: Dictionary=effect.duplicate(true)
 				buff.source=index
 				buffs.append(buff)
@@ -885,6 +888,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		if buff.type=="recovery_buff":
 			recovery_bonus*=float(buff.multiplier)
 	var raw_heal=roundi(recovery*powers[5]*multiplier*recovery_bonus)
+	var regen_fraction=0.0
+	for buff in buffs:
+		if buff.type=="regen": regen_fraction=maxf(regen_fraction,float(buff.fraction))
+	raw_heal+=roundi(max_hp*clampf(regen_fraction,0,1))
 	var heal=mini(max_hp-hp,raw_heal)
 	var overguard=0
 	for effect in leader_effects():

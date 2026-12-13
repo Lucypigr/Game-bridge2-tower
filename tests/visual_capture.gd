@@ -6,9 +6,31 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
+	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW").begins_with("legacy_"):
+		var view=OS.get_environment("RELIC_VIEW")
+		for i in range(1,13):
+			scene.profile.award_adventure("M%02d"%i,{"won":true})
+		scene._press(scene.HOME_ADVENTURE.get_center(),0)
+		scene._press(scene._adv_cat_rect(4).get_center(),0)
+		if view=="legacy_boss":
+			scene.profile.award_adventure("L01",{"won":true},scene.profile.begin_adventure("L01"))
+			scene._press(scene._adv_chapter_rect(1).get_center(),0)
+		if view!="legacy_list":
+			scene._press(scene._adv_row(0).get_center(),0)
+			if view=="legacy_codex":
+				scene._press(scene.LEGACY_CARD_RECT.get_center(),0)
+			elif view in ["legacy_boss","legacy_drop"]:
+				scene._press(scene.ADV_START.get_center(),0)
+				scene.battle._load_floor(scene.battle.encounters.size()-1)
+				scene.battle.entry_marks(scene.model)
+				scene._sync_display()
+				if view=="legacy_drop":
+					scene.profile.legacy_pity["L01"]=2
+					scene.battle.outcome="won"
+					await scene._finish_encounter()
 	if OS.get_environment("RELIC_VIEW") in ["adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_ADVENTURE.get_center(),0)
 		if OS.get_environment("RELIC_VIEW")!="adventure_list":

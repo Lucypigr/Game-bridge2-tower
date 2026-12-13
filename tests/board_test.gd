@@ -761,12 +761,12 @@ func _initialize() -> void:
 
 
 func _expansion(cards: Array) -> void:
-	assert(cards.size()==80)
+	assert(cards.size()==90)
 	var test=Battle.new()
 	var dummy=[{"id":"dummy","name":"Dummy","hp":99999999,"attack":100,"period":99,"element":0,"skill":"","boss":false}]
 	var b=Board.new()
 	var ids=[]
-	for card in cards.slice(60):
+	for card in cards.slice(60,80):
 		assert(not card.id in ids and card.rarity==6 and card.max_level==99)
 		ids.append(card.id)
 		test.setup(cards,[card.id,"W001"],dummy)

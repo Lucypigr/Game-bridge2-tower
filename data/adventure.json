@@ -134,5 +134,1817 @@
 {"id":"X05_F08","name":"空寂泉靈","hp":32000,"attack":180,"period":4,"element":0,"boss":false,"art":"MY02","fixed_stats":true,"guards":[],"defense":0,"skill":"","entry_mark":0,"hazard":1,"entry_enhanced":true,"entry_cd":0,"skill_limit":0,"drop":{"gold":68,"xp":82}},
 {"id":"X05_F09","name":"虛空門將","hp":69000,"attack":5200,"period":2,"element":4,"boss":false,"art":"DM02","fixed_stats":true,"guards":[{"type":"natural","value":5},{"type":"colors","value":3}],"defense":0,"skill":"","entry_mark":0,"hazard":0,"entry_enhanced":false,"entry_cd":0,"skill_limit":0,"drop":{"gold":68,"xp":81}},
 {"id":"X05_F10","name":"虛空神座","hp":85000,"attack":5600,"period":3,"element":4,"boss":true,"art":"DR05","fixed_stats":true,"guards":[{"type":"first","value":4}],"defense":0,"skill":"","entry_mark":0,"hazard":0,"entry_enhanced":false,"entry_cd":0,"skill_limit":2,"phases":[{"hp":102000,"attack":6200,"period":3,"element":0,"art":"DR01","guards":[{"type":"colors","value":4}],"defense":0,"skill":"shift","entry_mark":0,"hazard":2,"entry_enhanced":false,"entry_cd":0,"skill_limit":2},{"hp":124000,"attack":7200,"period":2,"element":3,"art":"DR04","guards":[{"type":"enhanced","value":2}],"defense":0,"skill":"drain","entry_mark":0,"hazard":1,"entry_enhanced":true,"entry_cd":0,"skill_limit":2}],"drop":{"gold":68,"xp":81}}
-]}
-]}
+]},
+    {
+      "id": "L01",
+      "name": "潮聲之森",
+      "category": "legacy",
+      "chapter": "遠古精靈",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 2,
+      "background": 0,
+      "requires": "M04",
+      "requires_extra": [],
+      "recommended": 12,
+      "card_reward": {
+        "id": "SP01",
+        "chance": 0.35,
+        "pity": 3
+      },
+      "reward": {
+        "gold": 140,
+        "xp": 220,
+        "first_gold": 200,
+        "objective_gold": 55
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 25
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 4
+        }
+      ],
+      "floors": [
+        {
+          "id": "L01_F01",
+          "name": "潮池守衛",
+          "hp": 1900,
+          "attack": 110,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "MY02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L01_F02",
+          "name": "冰霧哨兵",
+          "hp": 2500,
+          "attack": 150,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "CE01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L01_F03",
+          "name": "霜泉護靈",
+          "hp": 3200,
+          "attack": 175,
+          "period": 2,
+          "element": 0,
+          "boss": false,
+          "art": "ME01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 3,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L01_F04",
+          "name": "潮汐精靈",
+          "hp": 5200,
+          "attack": 240,
+          "period": 3,
+          "element": 0,
+          "boss": true,
+          "art": "SP01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 3,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "name": "炎羽祭壇",
+      "category": "legacy",
+      "chapter": "遠古精靈",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 2,
+      "background": 1,
+      "requires": "M04",
+      "requires_extra": [],
+      "recommended": 12,
+      "card_reward": {
+        "id": "SP02",
+        "chance": 0.35,
+        "pity": 3
+      },
+      "reward": {
+        "gold": 140,
+        "xp": 220,
+        "first_gold": 200,
+        "objective_gold": 55
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 25
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 4
+        }
+      ],
+      "floors": [
+        {
+          "id": "L02_F01",
+          "name": "灰燼哨兵",
+          "hp": 2000,
+          "attack": 120,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "CE02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L02_F02",
+          "name": "熾火祭衛",
+          "hp": 2700,
+          "attack": 160,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "DM01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 4,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L02_F03",
+          "name": "炎壇護靈",
+          "hp": 3400,
+          "attack": 190,
+          "period": 2,
+          "element": 1,
+          "boss": false,
+          "art": "MY03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 4,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L02_F04",
+          "name": "炎羽精靈",
+          "hp": 5300,
+          "attack": 250,
+          "period": 3,
+          "element": 1,
+          "boss": true,
+          "art": "SP02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 1,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "name": "古木低語",
+      "category": "legacy",
+      "chapter": "遠古精靈",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 2,
+      "background": 2,
+      "requires": "M04",
+      "requires_extra": [],
+      "recommended": 12,
+      "card_reward": {
+        "id": "SP03",
+        "chance": 0.35,
+        "pity": 3
+      },
+      "reward": {
+        "gold": 140,
+        "xp": 220,
+        "first_gold": 200,
+        "objective_gold": 55
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 25
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 4
+        }
+      ],
+      "floors": [
+        {
+          "id": "L03_F01",
+          "name": "林道守衛",
+          "hp": 2100,
+          "attack": 110,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "CE03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L03_F02",
+          "name": "樹根守靈",
+          "hp": 2800,
+          "attack": 150,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "MC03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 55,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L03_F03",
+          "name": "長生祭衛",
+          "hp": 3500,
+          "attack": 170,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "MY08",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L03_F04",
+          "name": "森語精靈",
+          "hp": 5600,
+          "attack": 230,
+          "period": 3,
+          "element": 2,
+          "boss": true,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "name": "晨光聖所",
+      "category": "legacy",
+      "chapter": "遠古精靈",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 3,
+      "background": 3,
+      "requires": "M04",
+      "requires_extra": [],
+      "recommended": 12,
+      "card_reward": {
+        "id": "SP04",
+        "chance": 0.35,
+        "pity": 3
+      },
+      "reward": {
+        "gold": 140,
+        "xp": 220,
+        "first_gold": 200,
+        "objective_gold": 55
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 25
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 4
+        }
+      ],
+      "floors": [
+        {
+          "id": "L04_F01",
+          "name": "晨光守門",
+          "hp": 2600,
+          "attack": 150,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "CE04",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L04_F02",
+          "name": "光紋使者",
+          "hp": 3200,
+          "attack": 180,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "ME04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L04_F03",
+          "name": "星光護衛",
+          "hp": 4100,
+          "attack": 220,
+          "period": 2,
+          "element": 3,
+          "boss": false,
+          "art": "MY04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L04_F04",
+          "name": "晨曦精靈",
+          "hp": 6500,
+          "attack": 300,
+          "period": 3,
+          "element": 3,
+          "boss": true,
+          "art": "SP04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 1,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "name": "無月之境",
+      "category": "legacy",
+      "chapter": "遠古精靈",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 3,
+      "background": 4,
+      "requires": "M04",
+      "requires_extra": [],
+      "recommended": 12,
+      "card_reward": {
+        "id": "SP05",
+        "chance": 0.35,
+        "pity": 3
+      },
+      "reward": {
+        "gold": 140,
+        "xp": 220,
+        "first_gold": 200,
+        "objective_gold": 55
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 25
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 4
+        }
+      ],
+      "floors": [
+        {
+          "id": "L05_F01",
+          "name": "夜路行者",
+          "hp": 2700,
+          "attack": 160,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "CE05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L05_F02",
+          "name": "幽鎖衛士",
+          "hp": 3500,
+          "attack": 200,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "ME05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 2,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L05_F03",
+          "name": "暗影術士",
+          "hp": 4400,
+          "attack": 250,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "DM02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 1,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        },
+        {
+          "id": "L05_F04",
+          "name": "夜幕精靈",
+          "hp": 6800,
+          "attack": 330,
+          "period": 3,
+          "element": 4,
+          "boss": true,
+          "art": "SP05",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 2,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 35,
+            "xp": 55
+          }
+        }
+      ]
+    },
+    {
+      "id": "L06",
+      "name": "深海王座",
+      "category": "legacy",
+      "chapter": "太古霸主",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 5,
+      "background": 0,
+      "requires": "M12",
+      "requires_extra": [
+        "L01"
+      ],
+      "recommended": 65,
+      "card_reward": {
+        "id": "OL01",
+        "chance": 1.0,
+        "pity": 1
+      },
+      "reward": {
+        "gold": 390,
+        "xp": 600,
+        "first_gold": 600,
+        "objective_gold": 150
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 45
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "L06_F01",
+          "name": "潮底巡守",
+          "hp": 17700,
+          "attack": 1000,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "ME01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L06_F02",
+          "name": "霜牙護衛",
+          "hp": 24200,
+          "attack": 1350,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "DR01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 480,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L06_F03",
+          "name": "深淵關門",
+          "hp": 27100,
+          "attack": 1600,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "CE01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 3,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L06_F04",
+          "name": "靜水泉靈",
+          "hp": 13000,
+          "attack": 140,
+          "period": 4,
+          "element": 0,
+          "boss": false,
+          "art": "SP01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L06_F05",
+          "name": "海淵巨衛",
+          "hp": 34200,
+          "attack": 1900,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "DR01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "element",
+              "value": 0
+            }
+          ],
+          "defense": 650,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L06_F06",
+          "name": "深海霸龍",
+          "hp": 60900,
+          "attack": 2350,
+          "period": 3,
+          "element": 0,
+          "boss": true,
+          "art": "OL01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 3,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          },
+          "phases": [
+            {
+              "hp": 69600,
+              "attack": 2650,
+              "period": 3,
+              "element": 4,
+              "guards": [
+                {
+                  "type": "element",
+                  "value": 0
+                }
+              ],
+              "defense": 0,
+              "skill": "",
+              "entry_mark": 0,
+              "hazard": 3,
+              "entry_enhanced": false,
+              "entry_cd": 0,
+              "skill_limit": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L07",
+      "name": "焚世魔宮",
+      "category": "legacy",
+      "chapter": "太古霸主",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 5,
+      "background": 1,
+      "requires": "M12",
+      "requires_extra": [
+        "L02"
+      ],
+      "recommended": 65,
+      "card_reward": {
+        "id": "OL02",
+        "chance": 1.0,
+        "pity": 1
+      },
+      "reward": {
+        "gold": 390,
+        "xp": 600,
+        "first_gold": 600,
+        "objective_gold": 150
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 45
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "L07_F01",
+          "name": "灰燼騎衛",
+          "hp": 18900,
+          "attack": 1050,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "DM01",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 4,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L07_F02",
+          "name": "燃火祭司",
+          "hp": 24800,
+          "attack": 1400,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "CE02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "forbid",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 4,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L07_F03",
+          "name": "魔宮雙衛",
+          "hp": 27700,
+          "attack": 1750,
+          "period": 2,
+          "element": 1,
+          "boss": false,
+          "art": "DR02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L07_F04",
+          "name": "熄火之池",
+          "hp": 14000,
+          "attack": 160,
+          "period": 4,
+          "element": 2,
+          "boss": false,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L07_F05",
+          "name": "烈焰門將",
+          "hp": 36600,
+          "attack": 1950,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "DM01",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 2
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L07_F06",
+          "name": "焚世魔皇",
+          "hp": 71000,
+          "attack": 2550,
+          "period": 3,
+          "element": 1,
+          "boss": true,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "forbid",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          },
+          "half_transition": true,
+          "phases": [
+            {
+              "hp": 63800,
+              "attack": 2750,
+              "period": 3,
+              "element": 1,
+              "guards": [
+                {
+                  "type": "enhanced",
+                  "value": 2
+                }
+              ],
+              "defense": 0,
+              "skill": "",
+              "entry_mark": 0,
+              "hazard": 1,
+              "entry_enhanced": true,
+              "entry_cd": 0,
+              "skill_limit": 0,
+              "phase_rage": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L08",
+      "name": "萬獸禁林",
+      "category": "legacy",
+      "chapter": "太古霸主",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 5,
+      "background": 2,
+      "requires": "M12",
+      "requires_extra": [
+        "L03"
+      ],
+      "recommended": 65,
+      "card_reward": {
+        "id": "OL03",
+        "chance": 1.0,
+        "pity": 1
+      },
+      "reward": {
+        "gold": 460,
+        "xp": 710,
+        "first_gold": 600,
+        "objective_gold": 150
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 45
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "L08_F01",
+          "name": "雙牙巡衛",
+          "hp": 19500,
+          "attack": 1100,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "WB03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          },
+          "allies": [
+            {
+              "id": "L08_F01_B",
+              "name": "古林護獸",
+              "hp": 9000,
+              "attack": 650,
+              "period": 3,
+              "element": 2,
+              "boss": false,
+              "art": "WB03",
+              "fixed_stats": true,
+              "guards": [],
+              "defense": 0,
+              "skill": "",
+              "entry_mark": 0,
+              "hazard": 0,
+              "entry_enhanced": false,
+              "entry_cd": 0,
+              "skill_limit": 0,
+              "drop": {
+                "gold": 35,
+                "xp": 55
+              }
+            }
+          ]
+        },
+        {
+          "id": "L08_F02",
+          "name": "林冠巨衛",
+          "hp": 26600,
+          "attack": 1500,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "MC03",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L08_F03",
+          "name": "樹心祭靈",
+          "hp": 30100,
+          "attack": 1750,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "CE03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L08_F04",
+          "name": "清泉鹿靈",
+          "hp": 16000,
+          "attack": 160,
+          "period": 4,
+          "element": 2,
+          "boss": false,
+          "art": "SP03",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L08_F05",
+          "name": "獸王雙衛",
+          "hp": 38400,
+          "attack": 1950,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "WB02",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 5
+            }
+          ],
+          "defense": 0,
+          "skill": "drain",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          },
+          "allies": [
+            {
+              "id": "L08_F05_B",
+              "name": "古林護獸",
+              "hp": 14000,
+              "attack": 900,
+              "period": 3,
+              "element": 2,
+              "boss": false,
+              "art": "WB03",
+              "fixed_stats": true,
+              "guards": [],
+              "defense": 0,
+              "skill": "",
+              "entry_mark": 0,
+              "hazard": 0,
+              "entry_enhanced": false,
+              "entry_cd": 0,
+              "skill_limit": 0,
+              "drop": {
+                "gold": 35,
+                "xp": 55
+              }
+            }
+          ]
+        },
+        {
+          "id": "L08_F06",
+          "name": "萬古巨獸",
+          "hp": 79800,
+          "attack": 2450,
+          "period": 3,
+          "element": 2,
+          "boss": true,
+          "art": "OL03",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          },
+          "phases": [
+            {
+              "hp": 88400,
+              "attack": 2800,
+              "period": 3,
+              "element": 2,
+              "guards": [
+                {
+                  "type": "natural",
+                  "value": 5
+                }
+              ],
+              "defense": 0,
+              "skill": "drain",
+              "entry_mark": 0,
+              "hazard": 0,
+              "entry_enhanced": false,
+              "entry_cd": 0,
+              "skill_limit": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L09",
+      "name": "蒼穹神殿",
+      "category": "legacy",
+      "chapter": "太古霸主",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 6,
+      "background": 3,
+      "requires": "M12",
+      "requires_extra": [
+        "L04"
+      ],
+      "recommended": 65,
+      "card_reward": {
+        "id": "OL04",
+        "chance": 1.0,
+        "pity": 1
+      },
+      "reward": {
+        "gold": 390,
+        "xp": 600,
+        "first_gold": 600,
+        "objective_gold": 150
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 45
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "L09_F01",
+          "name": "日輪護衛",
+          "hp": 22400,
+          "attack": 1350,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "ME04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "colors",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L09_F02",
+          "name": "禁術侍衛",
+          "hp": 27100,
+          "attack": 1700,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "CE04",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 2,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L09_F03",
+          "name": "曜晶衛士",
+          "hp": 32400,
+          "attack": 1900,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "MY04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 2
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 1,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L09_F04",
+          "name": "晨曦泉靈",
+          "hp": 16000,
+          "attack": 180,
+          "period": 4,
+          "element": 3,
+          "boss": false,
+          "art": "SP04",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L09_F05",
+          "name": "聖門使徒",
+          "hp": 41300,
+          "attack": 2300,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "CE04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "colors",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 2,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L09_F06",
+          "name": "天穹審判者",
+          "hp": 91400,
+          "attack": 2900,
+          "period": 3,
+          "element": 3,
+          "boss": true,
+          "art": "OL04",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "colors",
+              "value": 3
+            },
+            {
+              "type": "enhanced",
+              "value": 2
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 1,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 2,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "name": "冥界終門",
+      "category": "legacy",
+      "chapter": "太古霸主",
+      "story": "擊敗守護者，尋回傳承契約。",
+      "stars": 6,
+      "background": 4,
+      "requires": "M12",
+      "requires_extra": [
+        "L05"
+      ],
+      "recommended": 65,
+      "card_reward": {
+        "id": "OL05",
+        "chance": 1.0,
+        "pity": 1
+      },
+      "reward": {
+        "gold": 390,
+        "xp": 600,
+        "first_gold": 600,
+        "objective_gold": 150
+      },
+      "objectives": [
+        {
+          "type": "turns",
+          "value": 45
+        },
+        {
+          "type": "hp",
+          "value": 0.5
+        },
+        {
+          "type": "combo",
+          "value": 5
+        }
+      ],
+      "floors": [
+        {
+          "id": "L10_F01",
+          "name": "冥門守衛",
+          "hp": 22400,
+          "attack": 1400,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "DM02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 2,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L10_F02",
+          "name": "幽冥使者",
+          "hp": 30700,
+          "attack": 1800,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "ME05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 2,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L10_F03",
+          "name": "暗影關將",
+          "hp": 34800,
+          "attack": 2050,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "CE05",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first_element",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 2,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L10_F04",
+          "name": "夜泉靈影",
+          "hp": 16000,
+          "attack": 180,
+          "period": 4,
+          "element": 4,
+          "boss": false,
+          "art": "SP05",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L10_F05",
+          "name": "幽界魔將",
+          "hp": 43100,
+          "attack": 2400,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "DM05",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "natural",
+              "value": 4
+            },
+            {
+              "type": "colors",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          }
+        },
+        {
+          "id": "L10_F06",
+          "name": "虛界冥王",
+          "hp": 88400,
+          "attack": 2950,
+          "period": 3,
+          "element": 4,
+          "boss": true,
+          "art": "OL05",
+          "fixed_stats": true,
+          "guards": [
+            {
+              "type": "first_element",
+              "value": 4
+            },
+            {
+              "type": "first",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 65,
+            "xp": 100
+          },
+          "phases": [
+            {
+              "hp": 98600,
+              "attack": 3200,
+              "period": 3,
+              "element": 3,
+              "guards": [
+                {
+                  "type": "colors",
+                  "value": 3
+                },
+                {
+                  "type": "natural",
+                  "value": 5
+                }
+              ],
+              "defense": 0,
+              "skill": "",
+              "entry_mark": 0,
+              "hazard": 2,
+              "entry_enhanced": false,
+              "entry_cd": 0,
+              "skill_limit": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]}

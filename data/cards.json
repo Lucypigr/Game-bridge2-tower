@@ -6438,7 +6438,884 @@
           }
         ]
       }
+    },
+    {
+      "id": "SP01",
+      "name": "潮汐精靈",
+      "element": "water",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 70,
+      "stats": {
+        "level_1": {
+          "hp": 280,
+          "attack": 112,
+          "recovery": 45
+        },
+        "max_level": {
+          "hp": 1960,
+          "attack": 896,
+          "recovery": 270
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/SP01.jpg",
+        "icon": "res://assets/visual/SP01.jpg",
+        "custom_asset_key": "SP01"
+      },
+      "series": "遠古精靈",
+      "adventure_exclusive": "L01",
+      "active_skill": {
+        "id": "SP01_A",
+        "name": "潮汐淨流",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "cleanse_marks",
+            "count": 30,
+            "marks": [
+              3
+            ]
+          },
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 6
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "SP01_L",
+        "name": "潮汐精靈之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "water"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "SP01_P",
+        "name": "潮聲庇護",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.1,
+            "condition": {
+              "min_groups": {
+                "water": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SP02",
+      "name": "炎羽精靈",
+      "element": "fire",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 70,
+      "stats": {
+        "level_1": {
+          "hp": 240,
+          "attack": 132,
+          "recovery": 34
+        },
+        "max_level": {
+          "hp": 1680,
+          "attack": 1056,
+          "recovery": 204
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/SP02.jpg",
+        "icon": "res://assets/visual/SP02.jpg",
+        "custom_asset_key": "SP02"
+      },
+      "series": "遠古精靈",
+      "adventure_exclusive": "L02",
+      "active_skill": {
+        "id": "SP02_A",
+        "name": "炎羽重燃",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "cleanse_marks",
+            "count": 30,
+            "marks": [
+              4
+            ]
+          },
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 6
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "fire",
+            "count": 8
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "SP02_L",
+        "name": "炎羽精靈之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "SP02_P",
+        "name": "炎翼振鳴",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.25,
+            "condition": {
+              "min_groups": {
+                "fire": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "SP03",
+      "name": "森語精靈",
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 70,
+      "stats": {
+        "level_1": {
+          "hp": 285,
+          "attack": 100,
+          "recovery": 68
+        },
+        "max_level": {
+          "hp": 1995,
+          "attack": 800,
+          "recovery": 408
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/SP03.jpg",
+        "icon": "res://assets/visual/SP03.jpg",
+        "custom_asset_key": "SP03"
+      },
+      "series": "遠古精靈",
+      "adventure_exclusive": "L03",
+      "active_skill": {
+        "id": "SP03_A",
+        "name": "古林生息",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 5
+          },
+          {
+            "type": "regen",
+            "fraction": 0.12,
+            "turns": 3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "SP03_L",
+        "name": "森語精靈之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": {
+              "element": "wood"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "SP03_P",
+        "name": "森之恩惠",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "id": "SP04",
+      "name": "晨曦精靈",
+      "element": "light",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 70,
+      "stats": {
+        "level_1": {
+          "hp": 250,
+          "attack": 120,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 1750,
+          "attack": 960,
+          "recovery": 288
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/SP04.jpg",
+        "icon": "res://assets/visual/SP04.jpg",
+        "custom_asset_key": "SP04"
+      },
+      "series": "遠古精靈",
+      "adventure_exclusive": "L04",
+      "active_skill": {
+        "id": "SP04_A",
+        "name": "曙光耀印",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 8
+          },
+          {
+            "type": "extend_move_time",
+            "seconds": 2,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "SP04_L",
+        "name": "晨曦精靈之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "light"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "light"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "SP04_P",
+        "name": "曙光引路",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "SP05",
+      "name": "夜幕精靈",
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 5,
+      "max_level": 70,
+      "stats": {
+        "level_1": {
+          "hp": 252,
+          "attack": 125,
+          "recovery": 42
+        },
+        "max_level": {
+          "hp": 1764,
+          "attack": 1000,
+          "recovery": 252
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/SP05.jpg",
+        "icon": "res://assets/visual/SP05.jpg",
+        "custom_asset_key": "SP05"
+      },
+      "series": "遠古精靈",
+      "adventure_exclusive": "L05",
+      "active_skill": {
+        "id": "SP05_A",
+        "name": "夜影封印",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "turns": 2
+          },
+          {
+            "type": "armor_break",
+            "fraction": 0.5,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "SP05_L",
+        "name": "夜幕精靈之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.65
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.25
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "SP05_P",
+        "name": "夜影追蹤",
+        "effects": [
+          {
+            "type": "passive_followup",
+            "multiplier": 0.3,
+            "hits": 1,
+            "condition": {
+              "min_groups": {
+                "dark": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "OL01",
+      "name": "深海霸龍",
+      "element": "water",
+      "race": "dragon",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 405,
+          "attack": 160,
+          "recovery": 42
+        },
+        "max_level": {
+          "hp": 3240,
+          "attack": 1440,
+          "recovery": 252
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/OL01.jpg",
+        "icon": "res://assets/visual/OL01.jpg",
+        "custom_asset_key": "OL01"
+      },
+      "series": "太古霸主",
+      "adventure_exclusive": "L06",
+      "active_skill": {
+        "id": "OL01_A",
+        "name": "深海怒潮",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 7
+          },
+          {
+            "type": "extra_attack",
+            "multiplier": 0.7,
+            "hits": 1,
+            "turns": 2,
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "OL01_L",
+        "name": "深海霸龍之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 2.05
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "dragon"
+            },
+            "multiplier": 1.25,
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "OL01_P",
+        "name": "浪潮連擊",
+        "effects": [
+          {
+            "type": "passive_followup",
+            "multiplier": 0.45,
+            "hits": 1,
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "OL02",
+      "name": "焚世魔皇",
+      "element": "fire",
+      "race": "demon",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 320,
+          "attack": 185,
+          "recovery": 32
+        },
+        "max_level": {
+          "hp": 2560,
+          "attack": 1665,
+          "recovery": 192
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/OL02.jpg",
+        "icon": "res://assets/visual/OL02.jpg",
+        "custom_asset_key": "OL02"
+      },
+      "series": "太古霸主",
+      "adventure_exclusive": "L07",
+      "active_skill": {
+        "id": "OL02_A",
+        "name": "焚魂誓約",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "blood_pact",
+            "fraction": 0.35
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 2.0,
+            "turns": 2,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          },
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 7
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "OL02_L",
+        "name": "焚世魔皇之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 2.05
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "fire"
+            },
+            "multiplier": 1.25,
+            "condition": {
+              "min_groups": {
+                "fire": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "OL02_P",
+        "name": "血焰怒意",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.4,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "OL03",
+      "name": "萬古巨獸",
+      "element": "wood",
+      "race": "beast",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 445,
+          "attack": 145,
+          "recovery": 65
+        },
+        "max_level": {
+          "hp": 3560,
+          "attack": 1305,
+          "recovery": 390
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/OL03.jpg",
+        "icon": "res://assets/visual/OL03.jpg",
+        "custom_asset_key": "OL03"
+      },
+      "series": "太古霸主",
+      "adventure_exclusive": "L08",
+      "active_skill": {
+        "id": "OL03_A",
+        "name": "萬獸生息",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "regen",
+            "fraction": 0.1,
+            "turns": 3
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "race": "beast"
+            },
+            "multiplier": 1.5,
+            "turns": 3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "OL03_L",
+        "name": "萬古巨獸之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "beast"
+            },
+            "multiplier": 2.05
+          },
+          {
+            "type": "recovery_multiplier",
+            "target": {
+              "race": "beast"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "beast"
+            },
+            "multiplier": 1.25,
+            "condition": {
+              "min_groups": {
+                "wood": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "OL03_P",
+        "name": "巨獸生機",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.25
+          }
+        ]
+      }
+    },
+    {
+      "id": "OL04",
+      "name": "天穹審判者",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 350,
+          "attack": 172,
+          "recovery": 50
+        },
+        "max_level": {
+          "hp": 2800,
+          "attack": 1548,
+          "recovery": 300
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/OL04.jpg",
+        "icon": "res://assets/visual/OL04.jpg",
+        "custom_asset_key": "OL04"
+      },
+      "series": "太古霸主",
+      "adventure_exclusive": "L09",
+      "active_skill": {
+        "id": "OL04_A",
+        "name": "天穹裁決",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 6
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 10
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.4,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "OL04_L",
+        "name": "天穹審判者之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "race": "god"
+            },
+            "multiplier": 2.05
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "race": "god"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "race": "god"
+            },
+            "multiplier": 1.25,
+            "condition": {
+              "min_groups": {
+                "light": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "OL04_P",
+        "name": "天光護佑",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.18,
+            "condition": {
+              "min_groups": {
+                "light": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "OL05",
+      "name": "虛界冥王",
+      "element": "dark",
+      "race": "demon",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 320,
+          "attack": 180,
+          "recovery": 46
+        },
+        "max_level": {
+          "hp": 2560,
+          "attack": 1620,
+          "recovery": 276
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/OL05.jpg",
+        "icon": "res://assets/visual/OL05.jpg",
+        "custom_asset_key": "OL05"
+      },
+      "series": "太古霸主",
+      "adventure_exclusive": "L10",
+      "active_skill": {
+        "id": "OL05_A",
+        "name": "幽冥震懾",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "turns": 2
+          },
+          {
+            "type": "armor_break",
+            "fraction": 0.65,
+            "turns": 2
+          },
+          {
+            "type": "attack_buff",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.65,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "OL05_L",
+        "name": "虛界冥王之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 2.05
+          },
+          {
+            "type": "hp_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": {
+              "element": "dark"
+            },
+            "multiplier": 1.25,
+            "condition": {
+              "min_groups": {
+                "dark": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "OL05_P",
+        "name": "冥王暗襲",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_groups": {
+                "dark": 2
+              }
+            }
+          }
+        ]
+      }
     }
-
   ]
 }
