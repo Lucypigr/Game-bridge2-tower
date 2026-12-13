@@ -1,0 +1,264 @@
+{
+  "artifacts": [
+    {
+      "id": "AR01",
+      "name": "潮汐之心",
+      "cost": 6,
+      "description": "生成最多5粒水符石",
+      "unlock": "M04",
+      "tier": 0,
+      "icon": 0,
+      "effects": [
+        {
+          "type": "create_orbs",
+          "element": "water",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "AR02",
+      "name": "熾焰聖杯",
+      "cost": 6,
+      "description": "火屬成員攻擊+40%・1回合",
+      "unlock": "M04",
+      "tier": 0,
+      "icon": 1,
+      "effects": [
+        {
+          "type": "attack_buff",
+          "target": {
+            "element": "fire"
+          },
+          "multiplier": 1.4,
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "AR03",
+      "name": "生命之種",
+      "cost": 6,
+      "description": "回復最大生命25%",
+      "unlock": "M04",
+      "tier": 0,
+      "icon": 2,
+      "effects": [
+        {
+          "type": "heal",
+          "fraction": 0.25
+        }
+      ]
+    },
+    {
+      "id": "AR04",
+      "name": "晨星之鏡",
+      "cost": 6,
+      "description": "強化最多8粒光符石",
+      "unlock": "M04",
+      "tier": 0,
+      "icon": 3,
+      "effects": [
+        {
+          "type": "enhance_orbs",
+          "element": "light",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "AR05",
+      "name": "暗月吊墜",
+      "cost": 6,
+      "description": "生成最多5粒暗符石",
+      "unlock": "M04",
+      "tier": 0,
+      "icon": 4,
+      "effects": [
+        {
+          "type": "create_orbs",
+          "element": "dark",
+          "count": 5
+        }
+      ]
+    },
+    {
+      "id": "AR06",
+      "name": "海神法典",
+      "cost": 8,
+      "description": "解除冰凍・生成最多4粒水珠",
+      "unlock": "water:2",
+      "tier": 1,
+      "icon": 5,
+      "effects": [
+        {
+          "type": "cleanse_marks",
+          "marks": [
+            3
+          ],
+          "count": 30
+        },
+        {
+          "type": "create_orbs",
+          "element": "water",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "AR07",
+      "name": "炎獄戰旗",
+      "cost": 8,
+      "description": "解除燃燒・火屬攻擊+50% 1回合",
+      "unlock": "fire:2",
+      "tier": 1,
+      "icon": 6,
+      "effects": [
+        {
+          "type": "cleanse_marks",
+          "marks": [
+            4
+          ],
+          "count": 30
+        },
+        {
+          "type": "attack_buff",
+          "target": {
+            "element": "fire"
+          },
+          "multiplier": 1.5,
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "AR08",
+      "name": "世界樹枝",
+      "cost": 8,
+      "description": "每回合回復最大生命10%・3回合",
+      "unlock": "wood:2",
+      "tier": 1,
+      "icon": 7,
+      "effects": [
+        {
+          "type": "regen",
+          "fraction": 0.1,
+          "turns": 3
+        }
+      ]
+    },
+    {
+      "id": "AR09",
+      "name": "天穹神盾",
+      "cost": 8,
+      "description": "所受傷害降低50%・1回合",
+      "unlock": "light:2",
+      "tier": 1,
+      "icon": 8,
+      "effects": [
+        {
+          "type": "damage_reduction",
+          "fraction": 0.5,
+          "turns": 1
+        }
+      ]
+    },
+    {
+      "id": "AR10",
+      "name": "幽冥權杖",
+      "cost": 8,
+      "description": "全部可控制的在場敵人延遲1回合",
+      "unlock": "dark:2",
+      "tier": 1,
+      "icon": 9,
+      "effects": [
+        {
+          "type": "enemy_delay",
+          "turns": 1,
+          "all_enemies": true
+        }
+      ]
+    },
+    {
+      "id": "AR11",
+      "name": "時序沙漏",
+      "cost": 10,
+      "description": "全隊主動技能冷卻減少2回合",
+      "unlock": "X01",
+      "tier": 2,
+      "icon": 10,
+      "effects": [
+        {
+          "type": "recharge_allies",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "AR12",
+      "name": "虛空寶珠",
+      "cost": 10,
+      "description": "解除鎖定、冰凍與燃燒標記",
+      "unlock": "X03",
+      "tier": 2,
+      "icon": 11,
+      "effects": [
+        {
+          "type": "cleanse_marks",
+          "marks": [
+            2,
+            3,
+            4
+          ],
+          "count": 30
+        }
+      ]
+    },
+    {
+      "id": "AR13",
+      "name": "星辰羅盤",
+      "cost": 10,
+      "description": "強化最多12粒普通符石",
+      "unlock": "X02",
+      "tier": 2,
+      "icon": 12,
+      "effects": [
+        {
+          "type": "enhance_orbs",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "id": "AR14",
+      "name": "創世魔方",
+      "cost": 10,
+      "description": "重整所有可變更符石・保留標記",
+      "unlock": "X04",
+      "tier": 2,
+      "icon": 13,
+      "effects": [
+        {
+          "type": "shuffle_orbs"
+        }
+      ]
+    },
+    {
+      "id": "AR15",
+      "name": "終焉神核",
+      "cost": 10,
+      "description": "全隊攻擊+70%・1回合",
+      "unlock": "X05",
+      "tier": 2,
+      "icon": 14,
+      "effects": [
+        {
+          "type": "attack_buff",
+          "target": "team",
+          "multiplier": 1.7,
+          "turns": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,9 @@
 extends RefCounted
+const Artifact=preload("res://scripts/artifact.gd")
+var artifact: Dictionary={}
+var artifact_energy=0
+var artifact_used=false
+var artifact_shield=false
 const Growth=preload("res://scripts/growth.gd")
 const Resonance=preload("res://scripts/resonance.gd")
 const CardProfile=preload("res://scripts/profile.gd")
@@ -60,7 +65,8 @@ var phase_event=""
 var phase_changed=false
 const ORBS=["water","fire","wood","light","dark","heal"]
 
-func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}, skill_levels: Dictionary={}, selected_resonance: String="") -> void:
+func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}, skill_levels: Dictionary={}, selected_resonance: String="", selected_artifact: Dictionary={}) -> void:
+	artifact=selected_artifact.duplicate(true)
 	encounters=stages.duplicate(true) if not stages.is_empty() else ENCOUNTERS.duplicate(true)
 	team.clear()
 	leader_index=0
@@ -453,6 +459,9 @@ func apply_enemy_skill(board) -> Array[int]:
 	return changed
 
 func reset() -> void:
+	artifact_energy=0
+	artifact_used=false
+	artifact_shield=false
 	_recalculate_stats()
 	encounter_started=false
 	hp=max_hp
@@ -671,77 +680,7 @@ func cast_skill(index: int, board) -> Dictionary:
 	var skill: Dictionary=team[index].skill
 	var result={"changed":[],"heal":0,"shield":0,"damage":0,"target":target_index,"sacrifice":0}
 	for effect in skill.effects:
-		match effect.type:
-			"convert_orbs":
-				var candidates: Array[int]=[]
-				for i in range(board.cells.size()):
-					if board.cells[i]==ORBS.find(effect.from) and board.can_convert(i):
-						candidates.append(i)
-				for j in range(mini(int(effect.count),candidates.size())):
-					var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
-					board.cells[cell]=ORBS.find(effect.to)
-					result.changed.append(cell)
-			"create_orbs":
-				var typ=ORBS.find(effect.element)
-				var choices: Array[int]=[]
-				for i in range(board.cells.size()):
-					if board.cells[i]!=typ and board.can_convert(i):
-						choices.append(i)
-				for j in range(mini(int(effect.count),choices.size())):
-					var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
-					board.cells[cell]=typ
-					result.changed.append(cell)
-			"cleanse_marks","enhance_orbs":
-				var choices: Array[int]=[]
-				for i in range(board.cells.size()):
-					if effect.type=="cleanse_marks" and effect.get("marks",[Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]).any(func(mark): return int(mark)==board.mark_at(i)):
-						choices.append(i)
-					elif effect.type=="enhance_orbs" and board.cells[i]==ORBS.find(effect.element) and board.mark_at(i)==Board.Mark.NORMAL:
-						choices.append(i)
-				for j in range(mini(int(effect.count),choices.size())):
-					var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
-					board.set_mark(cell,Board.Mark.NORMAL if effect.type=="cleanse_marks" else Board.Mark.ENHANCED)
-					if not cell in result.changed:
-						result.changed.append(cell)
-			"pattern_board":
-				if effect.layout.size()==board.cells.size():
-					for cell in range(board.cells.size()):
-						var typ=ORBS.find(effect.layout[cell])
-						if typ>=0 and board.can_convert(cell) and board.cells[cell]!=typ:
-							board.cells[cell]=typ
-							result.changed.append(cell)
-			"blood_pact":
-				var new_hp=mini(hp,maxi(1,int(floor(max_hp*float(effect.fraction)))))
-				result.sacrifice+=hp-new_hp
-				hp=new_hp
-			"heal":
-				var gain=mini(max_hp-hp,roundi(max_hp*float(effect.fraction)))
-				hp+=gain
-				result.heal+=gain
-			"damage_reduction":
-				if shield_turns==0:
-					shield_fraction=clampf(float(effect.fraction),0,1)
-					shield_turns=int(effect.turns)
-					result.shield=shield_turns
-			"enemy_delay":
-				cooldown+=int(effect.turns)
-			"direct_damage":
-				var typ=ELEMENTS.find(effect.element)
-				var shield=_pierced_shield(_shield_multiplier(typ,0,true),float(effect.get("pierce_fraction",0.0)))
-				var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(typ,int(enemy.element))*_vulnerability()*shield)
-				if enemy.get("fixed_stats",false):
-					hit=_apply_damage(_defended_damage(hit,"active"))
-				else:
-					enemy_hp=maxi(0,enemy_hp-hit)
-				result.damage+=hit
-			"recharge_allies":
-				for i in range(skill_cd.size()):
-					if i!=index:
-						skill_cd[i]=maxi(0,skill_cd[i]-int(effect.amount))
-			"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce","regen","armor_break":
-				var buff: Dictionary=effect.duplicate(true)
-				buff.source=index
-				buffs.append(buff)
+		_apply_player_effect(effect,board,result,index)
 	if team[index].get("asc_ability","")=="orb" and not result.changed.is_empty() and skill.effects.any(func(e): return e.type in ["convert_orbs","create_orbs","enhance_orbs","pattern_board"]):
 		var enhanced=0
 		for cell in range(board.cells.size()):
@@ -769,6 +708,144 @@ func cast_skill(index: int, board) -> Dictionary:
 	_save_target()
 	return result
 
+# Shared player effect executor: artifacts pass source -1 and never call
+# character cast hooks or modify a character cooldown (except explicit recharge).
+func _apply_player_effect(effect: Dictionary, board, result: Dictionary, index: int) -> void:
+	match effect.type:
+		"convert_orbs":
+			var candidates: Array[int]=[]
+			for i in range(board.cells.size()):
+				if board.cells[i]==ORBS.find(effect.from) and board.can_convert(i):
+					candidates.append(i)
+			for j in range(mini(int(effect.count),candidates.size())):
+				var cell: int=candidates.pop_at(board.rng.randi_range(0,candidates.size()-1))
+				board.cells[cell]=ORBS.find(effect.to)
+				result.changed.append(cell)
+		"create_orbs":
+			var typ=ORBS.find(effect.element)
+			var choices: Array[int]=[]
+			for i in range(board.cells.size()):
+				if board.cells[i]!=typ and board.can_convert(i):
+					choices.append(i)
+			for j in range(mini(int(effect.count),choices.size())):
+				var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
+				board.cells[cell]=typ
+				result.changed.append(cell)
+		"cleanse_marks","enhance_orbs":
+			var choices: Array[int]=[]
+			for i in range(board.cells.size()):
+				if effect.type=="cleanse_marks" and effect.get("marks",[Board.Mark.LOCKED,Board.Mark.FROZEN,Board.Mark.BURNING]).any(func(mark): return int(mark)==board.mark_at(i)):
+					choices.append(i)
+				elif effect.type=="enhance_orbs" and (not effect.has("element") or board.cells[i]==ORBS.find(effect.element)) and board.cells[i]>=0 and board.mark_at(i)==Board.Mark.NORMAL:
+					choices.append(i)
+			for j in range(mini(int(effect.count),choices.size())):
+				var cell: int=choices.pop_at(board.rng.randi_range(0,choices.size()-1))
+				board.set_mark(cell,Board.Mark.NORMAL if effect.type=="cleanse_marks" else Board.Mark.ENHANCED)
+				if not cell in result.changed:
+					result.changed.append(cell)
+		"pattern_board":
+			if effect.layout.size()==board.cells.size():
+				for cell in range(board.cells.size()):
+					var typ=ORBS.find(effect.layout[cell])
+					if typ>=0 and board.can_convert(cell) and board.cells[cell]!=typ:
+						board.cells[cell]=typ
+						result.changed.append(cell)
+		"blood_pact":
+			var new_hp=mini(hp,maxi(1,int(floor(max_hp*float(effect.fraction)))))
+			result.sacrifice+=hp-new_hp
+			hp=new_hp
+		"heal":
+			var gain=mini(max_hp-hp,roundi(max_hp*float(effect.fraction)))
+			hp+=gain
+			result.heal+=gain
+		"damage_reduction":
+			if shield_turns==0:
+				shield_fraction=clampf(float(effect.fraction),0,1)
+				shield_turns=int(effect.turns)
+				result.shield=shield_turns
+				artifact_shield=index<0
+		"enemy_delay":
+			if effect.get("all_enemies",false):
+				_save_target()
+				var saved_target=target_index
+				for i in range(enemies.size()):
+					_use_target(i)
+					if _artifact_delay_target(enemies[i]): cooldown+=int(effect.turns)
+					_save_target()
+				_use_target(saved_target)
+			else:
+				cooldown+=int(effect.turns)
+		"shuffle_orbs":
+			for cell in range(board.cells.size()):
+				if board.cells[cell]>=0 and board.can_convert(cell):
+					# Select a different type deterministically via the board RNG.
+					board.cells[cell]=(board.cells[cell]+board.rng.randi_range(1,5))%6
+					result.changed.append(cell)
+		"direct_damage":
+			var typ=ELEMENTS.find(effect.element)
+			var shield=_pierced_shield(_shield_multiplier(typ,0,true),float(effect.get("pierce_fraction",0.0)))
+			var hit=roundi(team[index].attack*float(effect.multiplier)*affinity(typ,int(enemy.element))*_vulnerability()*shield)
+			if enemy.get("fixed_stats",false):
+				hit=_apply_damage(_defended_damage(hit,"active"))
+			else:
+				enemy_hp=maxi(0,enemy_hp-hit)
+			result.damage+=hit
+		"recharge_allies":
+			for i in range(skill_cd.size()):
+				if i!=index:
+					skill_cd[i]=maxi(0,skill_cd[i]-int(effect.amount))
+		"recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce","regen","armor_break":
+			var buff: Dictionary=effect.duplicate(true)
+			buff.source=index
+			buffs.append(buff)
+
+func _artifact_delay_target(state: Dictionary) -> bool:
+	return int(state.hp)>0 and not state.data.get("delay_immune",false) and not state.data.get("control_immune",false) and not state.data.get("phase_locked",false)
+
+func artifact_reason(board) -> String:
+	if artifact.is_empty() or outcome!="active" or not board.is_full(): return "不可使用"
+	if artifact_used: return "本回合已使用"
+	if casts_this_turn>=active_limit(): return "本回合技能次數已滿"
+	if artifact_energy<int(artifact.cost): return "能量不足"
+	for effect in artifact.effects:
+		match str(effect.type):
+			"create_orbs":
+				if range(board.cells.size()).any(func(i): return board.cells[i]!=ORBS.find(effect.element) and board.can_convert(i)): return ""
+			"enhance_orbs":
+				if range(board.cells.size()).any(func(i): return board.cells[i]>=0 and board.mark_at(i)==Board.Mark.NORMAL and (not effect.has("element") or board.cells[i]==ORBS.find(effect.element))): return ""
+			"cleanse_marks":
+				if range(board.cells.size()).any(func(i): return effect.marks.any(func(mark): return int(mark)==board.mark_at(i))): return ""
+			"heal":
+				if hp<max_hp: return ""
+			"regen":
+				if not buffs.any(func(buff): return buff.type=="regen" and float(buff.fraction)>=float(effect.fraction) and int(buff.turns)>=int(effect.turns)): return ""
+			"attack_buff":
+				if team.any(func(m): return _matches_target(effect,m)): return ""
+			"damage_reduction":
+				if shield_turns==0: return ""
+			"enemy_delay":
+				if enemy_states().any(func(state): return _artifact_delay_target(state)): return ""
+			"recharge_allies":
+				if skill_cd.any(func(cd): return cd>0): return ""
+			"shuffle_orbs":
+				if range(board.cells.size()).any(func(i): return board.can_convert(i)): return ""
+	return "無合法目標或效果已存在"
+
+func cast_artifact(board) -> Dictionary:
+	if not artifact_reason(board).is_empty(): return {}
+	var result={"changed":[],"heal":0,"shield":0,"damage":0,"sacrifice":0}
+	for effect in artifact.effects:
+		# A fire cleanse is still useful without a fire member; do not create
+		# an irrelevant attack buff when the target set is empty.
+		if effect.type=="attack_buff" and not team.any(func(m): return _matches_target(effect,m)): continue
+		_apply_player_effect(effect,board,result,-1)
+	artifact_energy-=int(artifact.cost)
+	artifact_used=true
+	casts_this_turn+=1
+	encounter_started=true
+	_save_target()
+	return result
+
 static func affinity(attacker: int, defender: int) -> float:
 	if (attacker==0 and defender==1) or (attacker==1 and defender==2) or (attacker==2 and defender==0) or (attacker==3 and defender==4) or (attacker==4 and defender==3):
 		return 1.5
@@ -785,6 +862,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	run_turns+=1
 	turn_data=summarize_turn(groups,casts_this_turn)
 	run_max_combo=maxi(run_max_combo,int(turn_data.natural_combo))
+	if not artifact.is_empty() and int(turn_data.natural_combo)>0:
+		artifact_energy=mini(Artifact.CAP,artifact_energy+(2 if int(turn_data.natural_combo)>=5 else 1))
 	var matched: Array[int]=[0,0,0,0,0,0]
 	var valid_combos=0
 	var group_counts: Array[int]=[0,0,0,0,0,0]
@@ -962,7 +1041,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		enemy_hp=maxi(0,enemy_hp-damage)
 		newly_enraged=_phase_check()
 	_save_target()
-	var burn_received=mini(hp,maxi(0,burn_damage))
+	var burn_received=mini(hp,maxi(0,roundi(burn_damage*(1.0-shield_fraction)) if artifact_shield else burn_damage))
 	var received=burn_received
 	hp-=received
 	var enemy_heal=0
@@ -1031,12 +1110,14 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		state.data.erase("phase_locked")
 	_use_target(target_index)
 	growth_barrier=0
+	artifact_used=false
 	casts_this_turn=0
 	for i in range(skill_cd.size()):
 		skill_cd[i]=maxi(0,skill_cd[i]-1)
 	shield_turns=maxi(0,shield_turns-1)
 	if shield_turns==0:
 		shield_fraction=0.0
+		artifact_shield=false
 	for buff in buffs:
 		buff.turns=int(buff.turns)-1
 	buffs=buffs.filter(func(buff): return int(buff.turns)>0)

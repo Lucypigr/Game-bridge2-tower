@@ -1,5 +1,17 @@
 extends Node2D
 
+const Artifact=preload("res://scripts/artifact.gd")
+const ARTIFACT_ICONS=preload("res://assets/visual/artifact_icons.png")
+const TEAM_ARTIFACT=Rect2(24,365,492,42)
+const ARTIFACT_BACK=Rect2(24,898,240,48)
+const ARTIFACT_NONE=Rect2(276,898,240,48)
+const ARTIFACT_EQUIP=Rect2(48,838,444,49)
+const ARTIFACT_BUTTON=Rect2(354,324,162,40)
+const ARTIFACT_CANCEL=Rect2(58,619,202,54)
+const ARTIFACT_CAST=Rect2(280,619,202,54)
+var artifact_open=false
+var artifact_selection="AR01"
+var artifact_confirm=false
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
 const LongChallenge=preload("res://scripts/challenge.gd")
@@ -393,7 +405,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -579,6 +591,10 @@ func _press(pos: Vector2, id: int) -> void:
 			return
 		if RESET_RECT.has_point(pos) or INVENTORY_RECT.has_point(pos):
 			return
+	if artifact_confirm:
+		if ARTIFACT_CANCEL.has_point(pos): artifact_confirm=false
+		elif ARTIFACT_CAST.has_point(pos): _activate_artifact()
+		return
 	if enemy_help>=0:
 		enemy_help=-1
 		return
@@ -609,6 +625,9 @@ func _press(pos: Vector2, id: int) -> void:
 		_reset_run()
 		return
 	if battle.outcome!="active":
+		return
+	if not battle.artifact.is_empty() and ARTIFACT_BUTTON.has_point(pos):
+		artifact_confirm=true
 		return
 	for i in range(battle.team.size()):
 		if Rect2(24+i*82,367,76,72).has_point(pos):
@@ -685,6 +704,7 @@ func _summon_press(pos: Vector2) -> void:
 		play_asset_sound("victory")
 
 func _open_inventory() -> void:
+	artifact_open=false
 	inventory_open=true
 	team_open=false
 	resonance_detail=""
@@ -700,6 +720,7 @@ func _open_inventory() -> void:
 			break
 
 func _reset_run() -> void:
+	artifact_confirm=false
 	model.reset()
 	enemy_help=-1
 	adventure_reward={}
@@ -734,7 +755,7 @@ func _reset_run() -> void:
 func _load_team() -> void:
 	battle.leader_enabled=true
 	var stages=Adventure.get_stage(adventure_id).floors if not adventure_id.is_empty() else (Stages.encounters(stage_region,stage_difficulty) if stage_region>=0 else Battle.ENCOUNTERS)
-	battle.setup(catalog_cards,profile.team_ids,stages,profile.growth,profile.skill_levels,profile.resonance_id)
+	battle.setup(catalog_cards,profile.team_ids,stages,profile.growth,profile.skill_levels,profile.resonance_id,Artifact.get_rule(profile.equipped_artifact()))
 	battle.set_leader(profile.team_ids.find(profile.leader_id))
 
 func _save_profile() -> void:
@@ -888,7 +909,7 @@ func _inventory_press(pos: Vector2) -> void:
 			return
 
 func _growth_locked() -> bool:
-	return not profile.challenge_run.is_empty() or (battle.encounter_started and battle.outcome=="active")
+	return not long_mode.is_empty() or (battle.encounter_started and battle.outcome=="active")
 
 func _training_locked() -> bool:
 	return not long_mode.is_empty() or (battle.encounter_started and battle.outcome=="active")
@@ -1194,7 +1215,7 @@ func _team_card(i: int) -> Rect2:
 	return Rect2(24+i*82,190,76,82)
 
 func _team_rule(i: int) -> Rect2:
-	return Rect2(24,380+i*45,492,42)
+	return Rect2(24,414+i*41,492,38)
 
 func _finish_rename() -> void:
 	if not _growth_locked() and profile.rename_preset(name_editor.text):
@@ -1203,6 +1224,9 @@ func _finish_rename() -> void:
 	name_editor.release_focus()
 
 func _team_press(pos: Vector2) -> void:
+	if artifact_open:
+		_artifact_catalog_press(pos)
+		return
 	if name_editor.visible:
 		if TEAM_NAME_SAVE.has_point(pos):
 			_finish_rename()
@@ -1216,6 +1240,10 @@ func _team_press(pos: Vector2) -> void:
 		elif TEAM_DETAIL_APPLY.has_point(pos) and not _growth_locked() and profile.choose_resonance(resonance_detail):
 			resonance_detail=""
 			_apply_team_change()
+		return
+	if TEAM_ARTIFACT.has_point(pos):
+		artifact_open=true
+		artifact_selection=profile.equipped_artifact() if not profile.equipped_artifact().is_empty() else "AR01"
 		return
 	if TEAM_BACK.has_point(pos):
 		team_open=false
@@ -1258,6 +1286,9 @@ func _team_press(pos: Vector2) -> void:
 			return
 
 func _draw_team_editor() -> void:
+	if artifact_open:
+		_draw_artifact_catalog()
+		return
 	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.25,0.30,0.42))
 	draw_rect(Rect2(0,0,540,960),Color(0.035,0.065,0.11,0.88))
 	_plate(Rect2(14,12,512,62),Color("#192e42"),GOLD,true)
@@ -1290,6 +1321,11 @@ func _draw_team_editor() -> void:
 		races.append(Resonance.RACES.get(race,race)+str(comp.races[race]))
 	_center_text("屬性："+ " · ".join(elements),Vector2(270,334),15)
 	_detail_fit_text("種族："+" · ".join(races),28,355,484,15)
+	var equipped=Artifact.get_rule(profile.equipped_artifact())
+	_plate(TEAM_ARTIFACT,Color("#285a56"),GOLD,true)
+	if not equipped.is_empty(): _draw_artifact_icon(equipped,Rect2(30,368,36,36))
+	_detail_fit_text("星痕神器 · "+str(equipped.get("name","未裝備")),74,391,308,17,GOLD)
+	_text("圖鑑 %d/15" % profile.artifact_owned.size(),411,391,14)
 	for i in range(Resonance.RULES.size()):
 		var rule: Dictionary=Resonance.RULES[i]
 		var rect=_team_rule(i)
@@ -2174,6 +2210,7 @@ func _draw() -> void:
 	_plate(INVENTORY_RECT,Color("#203c49"),GOLD)
 	_center_text("隊伍鎖定" if not long_mode.is_empty() else "背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
+	_draw_artifact_modal()
 	_draw_enemy_help()
 	_draw_adventure_result()
 	_draw_long_overlay()
@@ -2264,6 +2301,8 @@ func _draw_battle() -> void:
 		states=battle.enemy_states()
 	for i in range(states.size()):
 		_draw_enemy(i,states[i])
+	if not battle.artifact.is_empty():
+		_draw_artifact_button()
 	# Six original, face-focused portraits with element markers and independent damage values.
 	for i in range(battle.team.size()):
 		var card: Dictionary=battle.team[i]
@@ -2526,8 +2565,8 @@ func _enemy_help_rect(i: int) -> Rect2:
 	sprite=FULL_HERO_ART.get(str(data.get("art","")),sprite)
 	var h=sprite.get_size()
 	var max_width=area.size.x-22 if battle.enemies.size()>1 else 410.0
-	var height=h.y*minf(max_width/h.x,278.0/h.y)
-	var head=maxf(39,343-height)
+	var height=h.y*minf(max_width/h.x,(244.0 if not battle.artifact.is_empty() else 278.0)/h.y)
+	var head=maxf(39,(309 if not battle.artifact.is_empty() else 343)-height)
 	return Rect2(area.get_center().x-75,head+31,150,32)
 
 func _draw_enemy_help() -> void:
@@ -2678,14 +2717,14 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 	sprite=FULL_HERO_ART.get(str(data.get("art","")),sprite)
 	var dimensions=sprite.get_size()
 	var max_width=area.size.x-22 if multi else 410.0
-	var size=dimensions*minf(max_width/dimensions.x,278.0/dimensions.y)
-	var pos=Vector2(x-size.x/2,350-size.y+sin(time_clock*2.2+index)*1.5)
+	var size=dimensions*minf(max_width/dimensions.x,(244.0 if not battle.artifact.is_empty() else 278.0)/dimensions.y)
+	var pos=Vector2(x-size.x/2,(316 if not battle.artifact.is_empty() else 350)-size.y+sin(time_clock*2.2+index)*1.5)
 	var tint=Color("#ffc3ca") if state.enraged else Color.WHITE
 	if fx_mode=="impact" and fx_target_index==index and time_clock-fx_start<0.15:
 		tint=Color(1.3,1.18,1.12)
 	if state.hp<=0:
 		tint.a=0.16
-	draw_set_transform(Vector2(x,343),0,Vector2(1,0.23))
+	draw_set_transform(Vector2(x,309 if not battle.artifact.is_empty() else 343),0,Vector2(1,0.23))
 	draw_circle(Vector2.ZERO,62 if multi else 76,Color(0.02,0.025,0.06,0.48))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
 	draw_texture_rect(sprite,Rect2(pos,size),false,tint)
@@ -2716,7 +2755,7 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 		var hint_text="第%d/%d階段" % [int(data.phase_index),int(data.phase_total)] if data.has("phase_index") else (str(labels[0]) if not labels.is_empty() else "普通")
 		_detail_fit_text("敵技 · "+hint_text,hint.position.x+5,hint.position.y+21,140,13,GOLD)
 	if multi and battle.target_index==index:
-		draw_arc(Vector2(x,344),34,0,TAU,36,Color(GOLD,0.9),2,true)
+		draw_arc(Vector2(x,310 if not battle.artifact.is_empty() else 344),34,0,TAU,36,Color(GOLD,0.9),2,true)
 
 func _draw_mark(pos: Vector2,kind: int,r: float) -> void:
 	if kind==Board.Mark.NORMAL:
@@ -2750,11 +2789,12 @@ func _load_long_battle(r: Dictionary) -> void:
 	adventure_id=""
 	stage_region=-1
 	battle.leader_enabled=true
-	battle.setup(catalog_cards,r.team,[r.config],r.growth,r.skills,r.resonance)
+	battle.setup(catalog_cards,r.team,[r.config],r.growth,r.skills,r.resonance,r.get("artifact",{}))
 	battle.set_leader(r.team.find(r.leader))
 	battle.encounter_started=true
 
 func _enter_long_display() -> void:
+	artifact_confirm=false
 	home_open=false
 	adventure_open=false
 	trial_open=false
@@ -2795,6 +2835,7 @@ func _resume_long() -> void:
 	_sync_display()
 
 func _suspend_long() -> void:
+	artifact_confirm=false
 	# Persisted snapshot is the floor-start checkpoint, not a partial turn.
 	home_open=true
 	adventure_open=false
@@ -2977,3 +3018,95 @@ func _draw_long_overlay() -> void:
 		for i in range(3):
 			_plate(LONG_REST[i],Color("#285a56"),GOLD,true)
 			_center_text(["回復最大生命 60%","全隊技能冷卻 -3","清除不利符石標記"][i],LONG_REST[i].get_center()+Vector2(0,6),21)
+
+func _draw_artifact_icon(rule: Dictionary, rect: Rect2) -> void:
+	var i=int(rule.icon)
+	draw_texture_rect_region(ARTIFACT_ICONS,rect,Rect2((i%5)*96,floori(i/5.0)*96,96,96))
+
+func _artifact_cell(i: int) -> Rect2:
+	return Rect2(24+(i%3)*166,128+floori(i/3.0)*112,160,106)
+
+func _artifact_catalog_press(pos: Vector2) -> void:
+	if ARTIFACT_BACK.has_point(pos):
+		artifact_open=false
+		return
+	if ARTIFACT_NONE.has_point(pos):
+		if not _growth_locked() and profile.equip_artifact(""): _apply_team_change()
+		return
+	if ARTIFACT_EQUIP.has_point(pos):
+		if not _growth_locked() and profile.equip_artifact(artifact_selection): _apply_team_change()
+		return
+	for i in range(Artifact.all().size()):
+		if _artifact_cell(i).has_point(pos):
+			artifact_selection=Artifact.all()[i].id
+			return
+
+func _draw_artifact_catalog() -> void:
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.25,0.30,0.42))
+	draw_rect(Rect2(0,0,540,960),Color(0.035,0.065,0.11,0.92))
+	_plate(Rect2(14,12,512,62),Color("#192e42"),GOLD,true)
+	_center_text("星痕神器 · 圖鑑",Vector2(270,52),28,GOLD)
+	_center_text("隊伍 %d · 收藏 %d/15 · 每隊限一件" % [profile.preset_index+1,profile.artifact_owned.size()],Vector2(270,101),17)
+	for i in range(Artifact.all().size()):
+		var rule=Artifact.all()[i]
+		var r=_artifact_cell(i)
+		var owned=rule.id in profile.artifact_owned
+		var equipped=rule.id==profile.equipped_artifact()
+		_plate(r,Color("#285a56") if equipped else Color("#1b3043"),GOLD if artifact_selection==rule.id else Color("#67788b"),artifact_selection==rule.id)
+		_draw_artifact_icon(rule,Rect2(r.get_center().x-26,r.position.y+3,52,52))
+		_center_text(str(rule.name),r.get_center()+Vector2(0,20),16,GOLD if owned else Color("#b8c4d0"))
+		_center_text(("已裝備" if equipped else ("已取得" if owned else "未取得"))+" · "+str(rule.cost)+"能",r.get_center()+Vector2(0,42),13)
+	var selected_rule=Artifact.get_rule(artifact_selection)
+	var selected_owned=artifact_selection in profile.artifact_owned
+	_plate(Rect2(24,700,492,130),Color("#162c40"),GOLD,true)
+	_text(str(selected_rule.name)+"  ·  "+["初階","高階","傳說"][int(selected_rule.tier)],42,730,21,GOLD)
+	_detail_fit_text(str(selected_rule.description),42,757,456,17)
+	_detail_fit_text("取得："+Artifact.unlock_label(selected_rule),42,785,456,17)
+	_detail_fit_text("消耗 %d / 10 能量 · 每回合一次" % int(selected_rule.cost),42,812,456,16)
+	var active=selected_owned and not _growth_locked()
+	_plate(ARTIFACT_EQUIP,Color("#285a56") if active else Color("#293143"),GOLD,active)
+	_center_text("戰鬥中鎖定" if _growth_locked() else ("已裝備" if profile.equipped_artifact()==artifact_selection else ("裝備所選神器" if selected_owned else "尚未取得")),ARTIFACT_EQUIP.get_center()+Vector2(0,6),20)
+	_plate(ARTIFACT_BACK,Color("#294361"),GOLD)
+	_center_text("返回隊伍",ARTIFACT_BACK.get_center()+Vector2(0,6),19)
+	_plate(ARTIFACT_NONE,Color("#293143") if _growth_locked() else Color("#285a56"),GOLD)
+	_center_text("卸下神器",ARTIFACT_NONE.get_center()+Vector2(0,6),19)
+	_center_text("Icons made by Lorc · CC BY 3.0",Vector2(270,957),10,Color("#b8c4d0"))
+
+func _draw_artifact_button() -> void:
+	var ready=battle.artifact_reason(model).is_empty() and selected<0 and not resolving
+	_plate(ARTIFACT_BUTTON,Color("#285a56") if ready else Color("#192e42"),GOLD if ready else Color("#66788b"),ready)
+	_draw_artifact_icon(battle.artifact,Rect2(358,327,32,32))
+	_detail_fit_text(str(battle.artifact.name),392,339,118,13,GOLD if ready else Color.WHITE)
+	_health_bar(Rect2(393,344,55,9),battle.artifact_energy,10,Color("#e1ba63"))
+	_text("%d/%d" % [battle.artifact_energy,int(battle.artifact.cost)],452,355,13,GOLD)
+
+func _draw_artifact_modal() -> void:
+	if not artifact_confirm or battle.artifact.is_empty(): return
+	draw_rect(Rect2(0,0,540,960),Color(0.02,0.03,0.08,0.78))
+	_plate(Rect2(36,268,468,430),Color("#192e42"),GOLD,true)
+	_draw_artifact_icon(battle.artifact,Rect2(218,288,104,104))
+	_center_text(str(battle.artifact.name),Vector2(270,424),29,GOLD)
+	_detail_fit_text(str(battle.artifact.description),57,461,426,20)
+	_center_text("能量 %d / 10 · 消耗 %d" % [battle.artifact_energy,int(battle.artifact.cost)],Vector2(270,497),20)
+	_center_text("每回合一次 · 計入技能次數限制",Vector2(270,530),17)
+	var reason=battle.artifact_reason(model)
+	_detail_fit_text("可以施放" if reason.is_empty() else reason,62,574,416,20,Color("#85e6b4") if reason.is_empty() else Color("#db9b87"))
+	_plate(ARTIFACT_CANCEL,Color("#294361"),GOLD)
+	_center_text("取消",ARTIFACT_CANCEL.get_center()+Vector2(0,6),20)
+	_plate(ARTIFACT_CAST,Color("#285a56") if reason.is_empty() else Color("#293143"),GOLD,reason.is_empty())
+	_center_text("施放神器",ARTIFACT_CAST.get_center()+Vector2(0,6),20)
+
+func _activate_artifact() -> void:
+	if resolving or selected>=0 or not artifact_confirm: return
+	var result=battle.cast_artifact(model)
+	if result.is_empty(): return
+	artifact_confirm=false
+	skill_flash=result.changed
+	skill_flash_until=time_clock+0.65
+	_sync_display()
+	status=str(battle.artifact.name)+"！"
+	if int(result.heal)>0:
+		_start_fx("heal",int(result.heal))
+		play_asset_sound("heal")
+	else: play_asset_sound("pick",0.85)
+	queue_redraw()

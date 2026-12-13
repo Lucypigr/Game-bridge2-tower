@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Artifact=preload("res://scripts/artifact.gd")
+var artifact_owned: Array[String]=[]
 const Growth=preload("res://scripts/growth.gd")
 const Challenge=preload("res://scripts/challenge.gd")
 var challenge_run: Dictionary={}
@@ -46,6 +48,7 @@ const EVOLVE_BONUS=1.20
 func setup(cards: Array) -> void:
 	challenge_run.clear()
 	challenge_records.clear()
+	artifact_owned.clear()
 	catalog.clear()
 	for card in cards:
 		catalog[str(card.id)]=card
@@ -191,7 +194,7 @@ func _default_presets(ids: Array, leader: String) -> Array[Dictionary]:
 	for i in range(5):
 		var members: Array[String]=[]
 		members.assign(ids if i==0 else STARTERS)
-		result.append({"name":"隊伍 %d" % (i+1),"team":members,"leader":leader if i==0 else STARTERS[0],"resonance":""})
+		result.append({"name":"隊伍 %d" % (i+1),"team":members,"leader":leader if i==0 else STARTERS[0],"resonance":"","artifact":""})
 	return result
 
 func _sync_preset() -> void:
@@ -236,7 +239,7 @@ func rename_preset(name_text: String) -> bool:
 
 func snapshot() -> Dictionary:
 	recheck_resonance()
-	return {"challenge_run":challenge_run.duplicate(true),"challenge_records":challenge_records.duplicate(true),"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"legacy_pity":legacy_pity.duplicate(true),"adventure_serial":adventure_serial,"adventure_settled":adventure_settled,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
+	return {"artifact_owned":artifact_owned.duplicate(),"challenge_run":challenge_run.duplicate(true),"challenge_records":challenge_records.duplicate(true),"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"legacy_pity":legacy_pity.duplicate(true),"adventure_serial":adventure_serial,"adventure_settled":adventure_settled,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2 and raw.get("version",0)!=3):
@@ -345,7 +348,7 @@ func restore(raw) -> bool:
 			var rid: String=entry.get("resonance","")
 			if not rid.is_empty() and not Resonance.eligible(rid,team_members(members)):
 				rid=""
-			new_presets[i]={"name":entry.name,"team":members,"leader":entry.leader,"resonance":rid}
+			new_presets[i]={"name":entry.name,"team":members,"leader":entry.leader,"resonance":rid,"artifact":str(entry.get("artifact",""))}
 		if new_presets[new_index].team!=new_team or new_presets[new_index].leader!=new_leader:
 			return false
 	var new_adventure={}
@@ -395,6 +398,9 @@ func restore(raw) -> bool:
 	clears=int(wins)
 	free_summon_used=free_used
 	stage_clears=valid_clears
+	refresh_artifacts()
+	for entry in presets:
+		if not str(entry.get("artifact","")) in artifact_owned: entry.artifact=""
 	var saved_records=raw.get("challenge_records",{})
 	challenge_records=Challenge.validated_records(saved_records)
 	var saved_run=raw.get("challenge_run",{})
@@ -508,6 +514,7 @@ func award_stage(region: int,difficulty: int) -> Dictionary:
 		growth[id]=default_growth()
 		drop=id
 	stage_clears[Stages.key(region,difficulty)]=true
+	refresh_artifacts()
 	gold+=money
 	clears+=1
 	for member in team_ids:
@@ -548,6 +555,7 @@ func award_adventure(id: String, result: Dictionary, run_id: int=0, members: Arr
 			newly.append(i)
 			money+=int(reward.objective_gold)
 	adventure_clears[id]=true
+	refresh_artifacts()
 	adventure_goals[id]=claimed
 	gold+=money
 	clears+=1
@@ -575,7 +583,11 @@ func load_progress(path: String=SAVE_PATH) -> bool:
 		contents=FileAccess.get_file_as_string(path)
 	if contents.is_empty():
 		return false
-	return restore(JSON.parse_string(contents))
+	var raw=JSON.parse_string(contents)
+	if not restore(raw): return false
+	# Persist legacy entitlement backfill once; never re-run rewards.
+	if raw.get("artifact_owned",[])!=artifact_owned and not artifact_owned.is_empty(): save_progress(path)
+	return true
 
 func save_progress(path: String=SAVE_PATH) -> bool:
 	var contents=JSON.stringify(snapshot())
@@ -600,6 +612,7 @@ func begin_long_challenge(mode: String, seed_value: int) -> bool:
 		locked_growth[id]=growth[id].duplicate(true)
 		locked_skills[id]=skill_level(id)
 	challenge_run={"mode":mode,"seed":str(seed_value),"floor":1,"cleared":0,"phase":"battle","team":team_ids.duplicate(),"leader":leader_id,"resonance":resonance_id,"growth":locked_growth,"skills":locked_skills,"rests":[],"gold":0,"xp":0,"pending_gold":0,"pending_xp":0,"record":false}
+	challenge_run.artifact=Artifact.get_rule(equipped_artifact())
 	challenge_run.config=Challenge.floor_config(mode,1,seed_value)
 	return true
 
@@ -720,3 +733,17 @@ func record_growth_clear(members: Array,trial_element: int=-1) -> void:
 		state.valid_clears=mini(10000000,int(state.get("valid_clears",0))+1)
 		if trial_element>=0 and int(member.get("element",-1))==trial_element and Growth.rules().branches.has(id) and int(member.get("ascension",0))==4 and bool(member.get("evolved",false)) and int(member.get("level",0))==level_cap(id):
 			state.awakened_trial=true
+
+# Ownership is the deterministic entitlement ledger. Recomputing is idempotent
+# and never calls reward functions (including during migration).
+func refresh_artifacts() -> void:
+	artifact_owned=Artifact.earned(stage_clears,adventure_clears)
+
+func equipped_artifact() -> String:
+	return str(presets[preset_index].get("artifact","")) if not presets.is_empty() else ""
+
+func equip_artifact(id: String) -> bool:
+	if not id.is_empty() and not id in artifact_owned: return false
+	if presets.is_empty(): return false
+	presets[preset_index].artifact=id
+	return true

@@ -243,3 +243,27 @@ SP03/SP04 author credit: [Wesnoth project credits](https://wiki.wesnoth.org/Cred
 - 保留所有90張卡面、既有敵人立繪與背景，覺醒聖域重用 SP/OL 系列已列名的素材。無新增角色插畫、無 AI 生成。
 - `assets/visual/astral_growth.otf`：Noto Sans CJK TC Regular（Noto project authors，https://github.com/notofonts/noto-cjk），Unicode 字元子集並改名 Astral Growth，SIL OFL 1.1，沿用 `assets/visual/FONT_LICENSE.txt`。
 - JewelSaviorFREE 原通報表單 404 的既有紀錄仍未解決，未宣稱完成通報。
+
+## V1.16.0 — 星痕神器
+- Icons made by Lorc (http://lorcblog.blogspot.com). Source: https://game-icons.net / https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc ; [license.txt](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Each icon modified by recoloring, removing black square background where present, rasterizing and arranging in the 5×3 atlas `assets/visual/artifact_icons.png`. No AI-generated art; vector fantasy icons, not hand-painted item portraits.
+
+| ID | Exact source (Lorc) |
+|---|---|
+| AR01 | [mineral-heart.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/mineral-heart.svg) |
+| AR02 | [jeweled-chalice.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/jeweled-chalice.svg) |
+| AR03 | [sprout-disc.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/sprout-disc.svg) |
+| AR04 | [mirror-mirror.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/mirror-mirror.svg) |
+| AR05 | [gem-pendant.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/gem-pendant.svg) |
+| AR06 | [book-aura.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/book-aura.svg) |
+| AR07 | [flying-flag.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/flying-flag.svg) |
+| AR08 | [tree-branch.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/tree-branch.svg) |
+| AR09 | [winged-shield.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/winged-shield.svg) |
+| AR10 | [crystal-wand.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crystal-wand.svg) |
+| AR11 | [hourglass.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/hourglass.svg) |
+| AR12 | [crystal-ball.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crystal-ball.svg) |
+| AR13 | [compass.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/compass.svg) |
+| AR14 | [cubeforce.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/cubeforce.svg) |
+| AR15 | [crystal-growth.svg](https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc/crystal-growth.svg) |
+
+Existing 90 portraits and licensing records unchanged; JewelSaviorFREE reporting form 404 remains unresolved.
+- `assets/visual/astral_artifact.otf`: Noto Sans CJK TC Regular, Noto project authors; renamed Unicode subset, SIL OFL 1.1 (FONT_LICENSE.txt).

@@ -42,7 +42,7 @@ static func floor_config(mode: String, floor: int, seed_value: int) -> Dictionar
 	return f
 static func capture(b, board) -> Dictionary:
 	var state={}
-	for key in ["hp","skill_cd","energy","shield_turns","shield_fraction","buffs","match_streaks","leader_charge","charge_burst","encounter_started","resonance_cast_used","run_turns","run_max_combo","casts_this_turn","growth_ward_used","growth_spent","growth_barrier"]:
+	for key in ["hp","skill_cd","energy","shield_turns","shield_fraction","buffs","match_streaks","leader_charge","charge_burst","encounter_started","resonance_cast_used","run_turns","run_max_combo","casts_this_turn","growth_ward_used","growth_spent","growth_barrier","artifact_energy","artifact_used","artifact_shield"]:
 		state[key]=b.get(key)
 	state=state.duplicate(true)
 	state.cells=board.cells.duplicate()
@@ -55,6 +55,9 @@ static func restore_state(b, board, state: Dictionary) -> void:
 	b.growth_ward_used=bool(state.get("growth_ward_used",false))
 	b.growth_spent.assign(state.get("growth_spent",[]))
 	b.growth_barrier=int(state.get("growth_barrier",0))
+	b.artifact_energy=clampi(int(state.get("artifact_energy",0)),0,10) if not b.artifact.is_empty() else 0
+	b.artifact_used=bool(state.get("artifact_used",false)) if not b.artifact.is_empty() else false
+	b.artifact_shield=bool(state.get("artifact_shield",false)) if not b.artifact.is_empty() else false
 	b.shield_fraction=float(state.shield_fraction)
 	b.skill_cd.assign(state.skill_cd)
 	b.energy.assign(state.energy)
@@ -89,6 +92,14 @@ static func valid_run(run: Dictionary, owned: Array) -> bool:
 		seen.append(id)
 	if not run.get("growth") is Dictionary or not run.get("skills") is Dictionary or not run.get("state") is Dictionary or not run.get("config") is Dictionary: return false
 	var s=run.state
+	var equipped=run.get("artifact",{})
+	if not equipped is Dictionary: return false
+	if not equipped.is_empty():
+		if not equipped.get("id","") in range(1,16).map(func(i): return "AR%02d"%i) or not int(equipped.get("cost",0)) in [6,8,10] or not equipped.get("effects") is Array: return false
+	var ae=s.get("artifact_energy",0)
+	if not (ae is int or ae is float) or int(ae)!=ae or ae<0 or ae>10: return false
+	for key in ["artifact_used","artifact_shield"]:
+		if not s.get(key,false) is bool: return false
 	for key in ["skill_cd","energy","match_streaks"]:
 		if not s.get(key) is Array or s[key].size()!=6: return false
 	for key in ["cells","marks"]:

@@ -9,9 +9,9 @@ import urllib.request
 from PIL import Image, ImageChops, ImageStat
 from playwright.sync_api import sync_playwright
 
-BASE = "https://lucypigr.github.io/Game-bridge2-tower/"
+BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.15.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.16.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -161,4 +161,71 @@ with sync_playwright() as pw:
     assert save()["growth"]["F001"]["level"] > 1 and save()["gold"] < 1800
     capture("training-batch")
     print("PASS: mobile-size growth, ascension, potential, branch and reload",flush=True)
+    # New synthetic old-save fixture: real UI equip, natural match charge,
+    # cancel/activate and deterministic checkpoint recovery on production Web.
+    artifact_fixture = save()
+    artifact_fixture["adventure_clears"] = {f"M{i:02}": True for i in range(1,9)}
+    artifact_fixture["challenge_run"] = {}
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(artifact_fixture))})")
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    assert len(save()["artifact_owned"]) == 5
+    tap(208,884)
+    tap(270,96)
+    tap(270,386)
+    capture("artifact-catalog")
+    tap(104,181)
+    tap(270,863)
+    assert save()["presets"][0]["artifact"] == "AR01"
+    tap(144,922)
+    capture("artifact-team")
+    tap(144,922)
+    tap(144,922)
+    tap(362,178)
+    tap(365,106)
+    tap(396,922)
+    page.wait_for_function(f"JSON.parse(localStorage.getItem({json.dumps(KEY)})).challenge_run?.artifact?.id === 'AR01'", timeout=15000)
+    artifact_start = save()
+    assert artifact_start["challenge_run"]["state"]["artifact_energy"] == 0
+    # Controlled floor-start fixture: exactly one more energy needed,
+    # legal adjacent swap creates a water group. High HP prevents floor transition.
+    run = artifact_start["challenge_run"]
+    run["state"]["artifact_energy"] = 5
+    run["state"]["cells"] = [(i%6 + i//6)%6 for i in range(30)]
+    run["state"]["cells"][:6] = [0,0,1,0,4,5]
+    run["state"]["marks"] = [0]*30
+    run["config"]["hp"] = 100000
+    run["config"]["period"] = 10
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(artifact_start))})")
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    tap(270,703)
+    start_view = capture("artifact-floor-start")
+    cdp = context.new_cdp_session(page)
+    x,y=position(229,511)
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":x,"y":y}]})
+    for px in (250,275,311):
+        x,y=position(px,511)
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x,"y":y}]})
+        page.wait_for_timeout(90)
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+    page.wait_for_timeout(4500)
+    charged=capture("artifact-charged")
+    tap(435,344)
+    capture("artifact-confirm")
+    tap(159,646)
+    cancelled=capture("artifact-cancelled")
+    tap(435,344)
+    tap(381,646)
+    page.wait_for_timeout(1000)
+    cast=capture("artifact-cast")
+    assert sum(ImageStat.Stat(ImageChops.difference(board(cancelled),board(cast))).mean)/3 > 0.5, "Artifact cast made no visible board change"
+    assert save()["challenge_run"] == run, "Artifact cast overwrote checkpoint"
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    tap(270,703)
+    restored_view=capture("artifact-restored")
+    assert sum(ImageStat.Stat(ImageChops.difference(board(start_view),board(restored_view))).mean)/3 < 1.0
+    assert save()["challenge_run"] == run
+    print("PASS: mobile artifact equip, natural-match charge, cancel, cast, reload",flush=True)
     browser.close()

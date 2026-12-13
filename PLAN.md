@@ -87,3 +87,11 @@ V1.8 advanced combat:
 - 資料：data/growth.json、data/awakening.json；實作：scripts/growth.gd、profile.gd、battle.gd、challenge.gd、main.gd、adventure.gd；測試：tests/growth_test.gd。
 
 - 發布：4090f52171a0840c42dc001f99452f3fd4ac1bdd，https://lucypigr.github.io/Game-bridge2-tower/ （version.json 實測 1.15.0）。Actions：https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49106306761 ；手機尺寸驗證：https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49106813365 。
+
+## V1.16.0｜星痕神器與戰鬥蓄能系統（2026-12-13）
+- 新增15件資料驅動神器（AR01–15），初階6能／高階8能／傳說10能，各隊伍預設獨立裝備且可共用；主線M04、五屬地獄級與X01–05首通解鎖。舊存檔依既有首通紀錄補發所有權，不重發角色、經驗或金幣。
+- 戰鬥能量上限10，實際消珠回合+1、5自然Combo以上+2；每回合一次，納入敵方技能次數限制。無合法目標不消耗。沿用既有效果執行器，不觸發角色施技共鳴及機械蓄能。攻擊倍率沿用原有結算，世界樹回血與原再生取最高值，天穹神盾不與既有減傷重疊；鎖凍珠不可被重整，燃燒標記保留。數值維持需求初始值。
+- 長期挑戰鎖定神器資料、能量、使用狀態及增益，使用原樓層檢查點，舊快照無神器可恢復。角色90張、11共鳴、5預設、昇華及原關卡資料不變。
+- 新增隊伍神器欄、15件圖鑑、戰鬥小型蓄能按鈕、確認取消與成功音效。15件獨立 Lorc CC BY 3.0 奇幻向量圖示（非AI；非手繪立繪），逐項來源見 ASSET_CREDITS.md；保留原素材授權未解決紀錄。
+- 本地 Godot 4.4.1 匯入、8套原回歸測試通過（包括挑戰834、昇華954）；新增175項神器檢查全過；受控盤面三種神器隊伍完成50層試煉塔，機械隊20層無限迴廊。Web 匯出成功；本機 Chrome 執行檔缺失，正式手機尺寸瀏覽器測試由 Actions 執行。iPhone真機及真人平衡試玩尚未驗證。
+- 位置：data/artifacts.json、scripts/artifact.gd、profile.gd、battle.gd、challenge.gd、main.gd、tests/artifact_test.gd；發布狀態：待 GitHub Actions／Pages 與正式 Web 驗證。
