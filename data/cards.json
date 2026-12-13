@@ -4369,6 +4369,401 @@
           }
         ]
       }
+    },
+    {
+      "id": "AS01",
+      "name": "滄潮星衛",
+      "series": "星界",
+      "trial_exclusive": true,
+      "element": "water",
+      "race": "human",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 380,
+          "attack": 165,
+          "recovery": 38
+        },
+        "max_level": {
+          "hp": 3040,
+          "attack": 1485,
+          "recovery": 228
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/AS01.jpg",
+        "icon": "res://assets/visual/AS01.jpg",
+        "custom_asset_key": "AS01"
+      },
+      "active_skill": {
+        "id": "AS01_A",
+        "name": "潮流之陣",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "cleanse_marks",
+            "count": 8
+          },
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 6
+          },
+          {
+            "type": "extend_move_time",
+            "seconds": 2,
+            "turns": 1
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "潮水之心",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 0.5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "AS01_L",
+        "name": "潮之守護",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.5
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            },
+            "multiplier": 1.85
+          }
+        ]
+      }
+    },
+    {
+      "id": "AS02",
+      "name": "烈焰星衛",
+      "series": "星界",
+      "trial_exclusive": true,
+      "element": "fire",
+      "race": "human",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 345,
+          "attack": 205,
+          "recovery": 25
+        },
+        "max_level": {
+          "hp": 2760,
+          "attack": 1845,
+          "recovery": 150
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/AS02.jpg",
+        "icon": "res://assets/visual/AS02.jpg",
+        "custom_asset_key": "AS02"
+      },
+      "active_skill": {
+        "id": "AS02_A",
+        "name": "赤焰之槍",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "guard_pierce",
+            "target": "team",
+            "fraction": 0.6,
+            "turns": 1
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "fire",
+            "count": 10
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "烈火之心",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.25,
+            "condition": {
+              "min_matched_orbs": {
+                "fire": 6
+              }
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "AS02_L",
+        "name": "炎之共鳴",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.55
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_enhanced": {
+                "fire": 3
+              }
+            },
+            "multiplier": 1.9
+          }
+        ]
+      }
+    },
+    {
+      "id": "AS03",
+      "name": "森靈星衛",
+      "series": "星界",
+      "trial_exclusive": true,
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 420,
+          "attack": 150,
+          "recovery": 46
+        },
+        "max_level": {
+          "hp": 3360,
+          "attack": 1350,
+          "recovery": 276
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/AS03.jpg",
+        "icon": "res://assets/visual/AS03.jpg",
+        "custom_asset_key": "AS03"
+      },
+      "active_skill": {
+        "id": "AS03_A",
+        "name": "森羅之息",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.32
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.5,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "生命之心",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "AS03_L",
+        "name": "木之生命",
+        "effects": [
+          {
+            "type": "hp_multiplier",
+            "target": "team",
+            "multiplier": 1.3
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_matched_orbs": {
+                "heal": 3,
+                "wood": 3
+              }
+            },
+            "multiplier": 2.2
+          }
+        ]
+      }
+    },
+    {
+      "id": "AS04",
+      "name": "星光神衛",
+      "series": "星界",
+      "trial_exclusive": true,
+      "element": "light",
+      "race": "construct",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 390,
+          "attack": 175,
+          "recovery": 33
+        },
+        "max_level": {
+          "hp": 3120,
+          "attack": 1575,
+          "recovery": 198
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/AS04.jpg",
+        "icon": "res://assets/visual/AS04.jpg",
+        "custom_asset_key": "AS04"
+      },
+      "active_skill": {
+        "id": "AS04_A",
+        "name": "星辰之力",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "recharge_allies",
+            "amount": 2
+          },
+          {
+            "type": "extra_combo",
+            "amount": 2,
+            "turns": 1
+          },
+          {
+            "type": "cleanse_marks",
+            "count": 5
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "星光之心",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.2,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "AS04_L",
+        "name": "星光之陣",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.5
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_natural_combo": 5
+            },
+            "multiplier": 1.9
+          }
+        ]
+      }
+    },
+    {
+      "id": "AS05",
+      "name": "幽月星衛",
+      "series": "星界",
+      "trial_exclusive": true,
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 370,
+          "attack": 190,
+          "recovery": 35
+        },
+        "max_level": {
+          "hp": 2960,
+          "attack": 1710,
+          "recovery": 210
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/AS05.jpg",
+        "icon": "res://assets/visual/AS05.jpg",
+        "custom_asset_key": "AS05"
+      },
+      "active_skill": {
+        "id": "AS05_A",
+        "name": "幽冥月影",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "enemy_delay",
+            "turns": 1
+          },
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.35,
+            "turns": 2
+          },
+          {
+            "type": "convert_orbs",
+            "from": "light",
+            "to": "dark",
+            "count": 8
+          }
+        ]
+      },
+      "passive_skill": {
+        "name": "幽月之心",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "AS05_L",
+        "name": "月影之契",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "target": "team",
+            "multiplier": 1.45
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "target": "team",
+            "condition": {
+              "min_distinct_matched_elements": 4
+            },
+            "multiplier": 2.0
+          }
+        ]
+      }
     }
   ]
 }

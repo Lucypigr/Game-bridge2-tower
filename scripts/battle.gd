@@ -253,8 +253,10 @@ func _phase_check() -> bool:
 		return true
 	return false
 
-func _shield_multiplier(typ: int, combos: int, direct: bool=false) -> float:
+func _shield_multiplier(typ: int, combos: int, direct: bool=false,natural_combo: int=-1) -> float:
 	if enemy.has("element_guard") and typ!=int(enemy.element_guard):
+		return 0.25
+	if enemy.has("natural_guard") and (direct or natural_combo<int(enemy.natural_guard)):
 		return 0.25
 	if not direct and enemy.skill=="combo_guard" and combos<4:
 		return 0.25
@@ -265,12 +267,12 @@ func _shield_multiplier(typ: int, combos: int, direct: bool=false) -> float:
 func _pierced_shield(base: float, fraction: float) -> float:
 	return base+(1.0-base)*clampf(fraction,0.0,0.8)
 
-func _normal_shield_multiplier(typ: int, combos: int, member: Dictionary) -> float:
+func _normal_shield_multiplier(typ: int, combos: int, member: Dictionary,natural_combo: int=-1) -> float:
 	var fraction=0.0
 	for buff in buffs:
 		if buff.type=="guard_pierce" and _matches_target(buff,member):
 			fraction=maxf(fraction,float(buff.fraction))
-	return _pierced_shield(_shield_multiplier(typ,combos),fraction)
+	return _pierced_shield(_shield_multiplier(typ,combos,false,natural_combo),fraction)
 
 func entry_marks(board) -> void:
 	var mark=int(encounters[floor_index].get("entry_mark",0))
@@ -591,7 +593,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			for buff in buffs:
 				if buff.type=="extra_attack" and buff.source==member_index:
 					hit+=roundi(base_hit*float(buff.multiplier))*int(buff.hits)
-			hit=roundi(hit*_normal_shield_multiplier(typ,effective_combo,card)) if target_exists else 0
+			hit=roundi(hit*_normal_shield_multiplier(typ,effective_combo,card,valid_combos)) if target_exists else 0
 			if multi:
 				enemy_hp=maxi(0,enemy_hp-hit)
 				newly_enraged=_phase_check() or newly_enraged

@@ -263,7 +263,7 @@ func summon_candidates(pool: String) -> Array[String]:
 	if not pool in SUMMON_POOLS:
 		return result
 	for id in catalog:
-		if not id in owned and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or catalog[id].get("series","")==pool))):
+		if not id in owned and not catalog[id].get("trial_exclusive",false) and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or catalog[id].get("series","")==pool))):
 			result.append(id)
 	return result
 
@@ -296,7 +296,7 @@ func award_clear() -> String:
 	for id in team_ids:
 		add_xp(id,CLEAR_XP)
 	# Alternate the original collection and mythology pool, then exhaust remaining cards.
-	var candidates: Array=catalog.keys().filter(func(id): return not catalog[id].get("black_gold",false))
+	var candidates: Array=catalog.keys().filter(func(id): return not catalog[id].get("black_gold",false) and not catalog[id].get("trial_exclusive",false))
 	if clears%2==0:
 		candidates=candidates.filter(func(id): return catalog[id].has("series"))+candidates.filter(func(id): return not catalog[id].has("series"))
 	for id in candidates:
@@ -317,7 +317,7 @@ func award_stage(region: int,difficulty: int) -> Dictionary:
 		return {}
 	var first=not stage_completed(region,difficulty)
 	var money: int=Stages.BASE_GOLD[difficulty]+(Stages.FIRST_BONUS[difficulty] if first else 0)
-	var id: String=Stages.BLACK_REWARDS[region] if difficulty==2 else Stages.REWARDS[region]
+	var id: String=Stages.reward_id(region,difficulty)
 	var drop=""
 	if first and catalog.has(id) and not id in owned:
 		owned.append(id)

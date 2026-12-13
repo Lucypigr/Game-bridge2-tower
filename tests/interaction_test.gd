@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	assert(scene.db_count==55)
+	assert(scene.db_count==60)
 	assert(scene.default_sounds.size()==14)
 	assert(scene.default_sounds.match is AudioStreamWAV)
 	assert(scene.default_sounds.match.data.size()>0)
@@ -19,7 +19,7 @@ func _run() -> void:
 	scene._press(scene.SETTINGS_CLOSE.get_center(),0)
 	assert(not scene.settings_open)
 	assert(scene.battle.team.size()==6)
-	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==55)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==60)
 	for tex in scene.GEM_ART:
 		assert(tex.get_width()>64)
 	for card in scene.catalog_cards:
@@ -115,6 +115,9 @@ func _run() -> void:
 	assert(scene.trial_open)
 	scene._press(scene._trial_region_rect(4).get_center(),0)
 	scene._press(scene._trial_difficulty_rect(2).get_center(),0)
+	scene._press(scene.TRIAL_START.get_center(),0)
+	assert(scene.trial_open and scene.home_open)
+	scene._press(scene._trial_difficulty_rect(3).get_center(),0)
 	scene._press(scene.TRIAL_START.get_center(),0)
 	assert(scene.trial_open and scene.home_open)
 	scene._press(scene._trial_difficulty_rect(0).get_center(),0)
@@ -428,6 +431,34 @@ func _run() -> void:
 	assert(not scene.resolving and scene.model.is_full())
 	assert(scene.model.matches().is_empty() and scene.drops.is_empty())
 	print("PASS: twelve empty cells restored before next turn")
+	# Open a new endgame stage through the UI and complete a playable five-floor
+	# run with controlled enemy HP; real combat settlement and rewards remain active.
+	for d in range(3):
+		scene.profile.award_stage(0,d)
+	scene.battle.outcome="lost"
+	scene.home_open=true
+	scene._press(scene.HOME_TRIALS.get_center(),0)
+	scene._press(scene._trial_region_rect(0).get_center(),0)
+	scene._press(scene._trial_difficulty_rect(3).get_center(),0)
+	scene._press(scene.TRIAL_START.get_center(),0)
+	assert(scene.stage_region==0 and scene.stage_difficulty==3 and scene.battle.encounters.size()==5)
+	for floor in range(5):
+		for enemy_index in range(scene.battle.enemies.size()):
+			scene.battle.select_target(enemy_index)
+			scene.battle.enemy_hp=1
+			scene.battle._save_target()
+		scene.model.reset(42)
+		scene.model.cells.assign([4,4,4,1,2,3,0,1,2,3,4,5,0,2,3,4,5,1,1,2,3,4,5,2,2,3,4,5,1,4])
+		scene._resolve()
+		var ticks=0
+		while scene.resolving and ticks<400:
+			await create_timer(0.025).timeout
+			ticks+=1
+		assert(not scene.resolving and scene.model.is_full() and scene.drops.is_empty())
+		if floor<4:
+			assert(scene.battle.floor_index==floor+1 and scene.battle.outcome=="active")
+	assert(scene.battle.outcome=="won" and "AS01" in scene.profile.owned and scene.profile.stage_completed(0,3))
+	print("PASS: Star trial UI, five real floor transitions, full board and exclusive reward")
 	scene.stop_asset_sounds()
 	scene.queue_free()
 	await process_frame

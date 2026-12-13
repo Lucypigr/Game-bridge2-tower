@@ -147,3 +147,8 @@ Same JewelSaviorFREE archive and terms as V1.3; original gameplay and fantasy in
 ## V1.7 — Elemental trials and black-gold cards
 - BG01/BG02/BG03/BG04/BG05: JewelSaviorFREE illustrations f181/f351/f362/f361/f166 respectively, cropped card art plus transparent full sprites. Same license/source and credit as above.
 - Five original stage environments generated for this project, split from one atlas: `assets/visual/stages/{water,fire,wood,light,dark}.jpg`.
+
+## V1.9 — Star Guardian original illustrations
+- AS01–AS05: original water, fire, wood, light and dark fantasy characters, generated with OpenAI image generation for this project (2026-12-13). One transparent atlas was split into five full-body WebP portraits and element-colored JPEG card tiles. No existing commercial game characters or reference images were used.
+- Locations: assets/visual/AS01.jpg through AS05.jpg, assets/visual/portraits/AS01.webp through AS05.webp.
+- astral_star.otf: subset of Noto Sans CJK TC Regular (SIL OFL 1.1, bundled FONT_LICENSE.txt), includes additional Traditional Chinese glyphs.

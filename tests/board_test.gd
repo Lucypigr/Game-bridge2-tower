@@ -676,12 +676,44 @@ func _initialize() -> void:
 				assert(reward.card==stages.BLACK_REWARDS[region])
 			assert(not trials.award_stage(region,difficulty).first and trials.award_stage(region,difficulty).card=="")
 	assert(trials.summon_candidates("黑金").is_empty())
+	# Star trials unlock only after Hell and award exclusive cards exactly once.
+	for region in range(5):
+		assert(trials.stage_unlocked(region,3))
+		var gauntlet: Array=stages.encounters(region,3)
+		assert(gauntlet.size()==5 and not gauntlet[3].boss and gauntlet[4].boss)
+		assert(gauntlet[0].natural_guard==4 and gauntlet[4].natural_guard==5)
+		assert(gauntlet[1].has("element_guard") and gauntlet[4].has("phase_art"))
+		var exclusive: String=stages.ASCENSION_REWARDS[region]
+		assert(not exclusive in trials.summon_candidates("全部"))
+		var clear=trials.award_stage(region,3)
+		assert(clear.first and clear.card==exclusive and clear.gold==1000)
+		assert(trials.award_stage(region,3).card=="")
+	print("PASS: five five-floor Star trials, exclusive one-time card rewards")
 	var stage_save=Profile.new()
 	stage_save.setup(raw.cards)
-	assert(stage_save.restore(trials.snapshot()) and stage_save.stage_completed(4,2))
+	assert(stage_save.restore(trials.snapshot()) and stage_save.stage_completed(4,3) and "AS05" in stage_save.owned)
 	stage_save.setup(raw.cards)
 	stage_save.gold=500
 	assert(stage_save.summon("黑金").begins_with("BG") and stage_save.gold==0 and not stage_save.free_summon_used)
+	assert(not stage_save.stage_unlocked(0,3) and stage_save.award_stage(0,3).is_empty())
+	var star=Battle.new()
+	star.leader_enabled=false
+	var shield_enemy=[{"id":"test","name":"test","hp":999999,"attack":1,"period":99,"element":2,"skill":"","natural_guard":5}]
+	star.setup(raw.cards,["AS04"],shield_enemy)
+	assert(star._shield_multiplier(3,7,false,4)==0.25)
+	assert(star._shield_multiplier(3,5,false,5)==1.0)
+	assert(star._shield_multiplier(3,0,true)==0.25)
+	b.reset(42)
+	assert(not star.cast_skill(0,b).is_empty())
+	var four=[{"type":3,"size":3},{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3}]
+	var fake_combo=star.resolve(four)
+	assert(fake_combo.effective_combo==6)
+	star.reset()
+	star.enemy.erase("natural_guard")
+	assert(not star.cast_skill(0,b).is_empty())
+	var full=star.resolve(four)
+	assert(abs(fake_combo.damage-roundi(full.damage*0.25))<=1)
+	print("PASS: natural shield cannot be bypassed with virtual combos, skills and direct hits")
 	var stage_battle=Battle.new()
 	stage_battle.leader_enabled=false
 	stage_battle.setup(raw.cards,["W001"],[stages.encounters(3,0)[2]])
