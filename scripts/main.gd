@@ -2096,7 +2096,7 @@ func _draw() -> void:
 	_plate(HOME_RECT,Color("#203c49"),GOLD)
 	_center_text("暫停／返回" if not long_mode.is_empty() else ("返回冒險" if not adventure_id.is_empty() else "返回主塔"),HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(INVENTORY_RECT,Color("#203c49"),GOLD)
-	_center_text("背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_center_text("隊伍鎖定" if not long_mode.is_empty() else "背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
 	_draw_enemy_help()
 	_draw_adventure_result()
@@ -2154,15 +2154,16 @@ func _draw_home() -> void:
 		var q=Vector2(392+j*19,712)
 		var c=GOLD if challenge_started and j<=battle.floor_index else Color("#58767c")
 		draw_colored_polygon(PackedVector2Array([q+Vector2(0,-7),q+Vector2(6,0),q+Vector2(0,7),q+Vector2(-6,0)]),c)
-	_plate(Rect2(24,772,492,45),Color(0.10,0.18,0.25,0.94),Color("#9b8563"))
-	for j in range(profile.team_ids.size()):
-		var id=profile.team_ids[j]
-		var c: Dictionary=profile.catalog[id]
-		var e=Battle.ELEMENTS.find(c.element)
-		_crop_texture(_card_texture(id,e),Rect2(35+j*40,779,32,32))
-		draw_rect(Rect2(35+j*40,779,32,32),COLORS[e],false,1.5)
-	_text("目前隊伍",295,798,16,Color("#dbe3de"))
-	_text("%d / 6" % profile.team_ids.size(),443,799,16,GOLD)
+	if profile.challenge_run.is_empty():
+		_plate(Rect2(24,772,492,45),Color(0.10,0.18,0.25,0.94),Color("#9b8563"))
+		for j in range(profile.team_ids.size()):
+			var id=profile.team_ids[j]
+			var c: Dictionary=profile.catalog[id]
+			var e=Battle.ELEMENTS.find(c.element)
+			_crop_texture(_card_texture(id,e),Rect2(35+j*40,779,32,32))
+			draw_rect(Rect2(35+j*40,779,32,32),COLORS[e],false,1.5)
+		_text("目前隊伍",295,798,16,Color("#dbe3de"))
+		_text("%d / 6" % profile.team_ids.size(),443,799,16,GOLD)
 	_nav_tile(HOME_NAV_TOWER,"tower","主塔",true)
 	_nav_tile(HOME_BAG,"cards","背包")
 	_nav_tile(HOME_SUMMON,"summon","召喚")
@@ -2275,6 +2276,7 @@ func _adv_list() -> Array:
 
 func _adventure_press(pos: Vector2) -> void:
 	if ADV_BACK.has_point(pos):
+		long_confirm=""
 		if not adventure_detail.is_empty():
 			adventure_detail=""
 			adventure_confirm=false
@@ -2355,7 +2357,7 @@ func _draw_adventure() -> void:
 		for i in range(ADV_CATS.size()):
 			var r=_adv_cat_rect(i)
 			_plate(r,Color("#285a56") if i==adventure_category else Color("#192938"),GOLD,i==adventure_category)
-			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),13)
+			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),12 if i==5 else 13)
 		if adventure_category>=5:
 			_draw_long_menu()
 			return
@@ -2847,15 +2849,15 @@ func _draw_long_menu() -> void:
 	if mode=="tower" and int(rec.get("highest",0))==50:
 		_detail_fit_text("完整通關",255,627,253,18,GOLD)
 	elif rec.has("team"):
-		_detail_fit_text("最佳隊長："+str(profile.catalog.get(rec.get("leader",""),{}).get("name",""))+" · "+str(rec.get("resonance","")),255,627,253,15,GOLD)
+		_detail_fit_text("最佳隊長："+str(profile.catalog.get(rec.get("leader",""),{}).get("name",""))+" · "+str(Resonance.get_rule(str(rec.get("resonance",""))).get("name","無")),255,627,253,15,GOLD)
 	var ids=profile.team_ids if r.is_empty() else r.team
-	_text("目前隊伍" if r.is_empty() else "挑戰隊伍已鎖定",30,639,19,GOLD)
+	_text("目前隊伍" if r.is_empty() else "挑戰隊伍已鎖定",30,653,19,GOLD)
 	for i in range(6):
 		var id=ids[i]
 		var card=profile.catalog[id]
 		var typ=Battle.ELEMENTS.find(card.element)
-		_crop_texture(_card_texture(id,typ),Rect2(24+i*82,654,76,76))
-		draw_rect(Rect2(24+i*82,654,76,76),GOLD if id==(profile.leader_id if r.is_empty() else r.leader) else COLORS[typ],false,2)
+		_crop_texture(_card_texture(id,typ),Rect2(24+i*82,662,76,76))
+		draw_rect(Rect2(24+i*82,662,76,76),GOLD if id==(profile.leader_id if r.is_empty() else r.leader) else COLORS[typ],false,2)
 	if not r.is_empty():
 		_center_text("%s · 第%d層" % [LongChallenge.title(r.mode),int(r.floor)],Vector2(270,750),17,GOLD)
 		_plate(LONG_ABANDON,Color("#55363b"),GOLD)

@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright
 BASE = "https://lucypigr.github.io/Game-bridge2-tower/"
 KEY = "astral-relics-game-bridge2-profile-v1"
 TARGET = os.environ.get("TARGET_VERSION", "1.14.0")
+TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
 # Deployment is a separate workflow; wait for the expected release, not the old site.
@@ -19,7 +20,7 @@ for _ in range(48):
     try:
         with urllib.request.urlopen(BASE + "version.json?smoke=" + str(time.time_ns()), timeout=15) as response:
             version = json.load(response)
-        if version["version"] == TARGET:
+        if version["version"] == TARGET and (not TARGET_SHA or version["commit"] == TARGET_SHA):
             break
     except Exception as error:
         print("Waiting for Pages:", error, flush=True)
@@ -47,7 +48,7 @@ with sync_playwright() as pw:
             if msg.type in ("error", "warning") else None)
 
     def ready():
-        page.locator("#status").wait_for(state="hidden", timeout=150_000)
+        page.locator("#status").wait_for(state="detached", timeout=150_000)
         page.wait_for_timeout(1700)
         assert page.locator("#canvas").is_visible(), "Godot canvas not visible"
 
