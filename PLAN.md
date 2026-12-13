@@ -29,3 +29,10 @@ V1.8 advanced combat:
 - [x] Godot 4.4.1 local import; board, interaction and advanced regression suites exit 0, including all 60 card touch routes, all filter options, combined filters, all summon pools and old save/reward checks. Fixed only typed empty array return in skyfall_weights for Godot 4.4.1 (no change to weights or drop logic). Existing resource cleanup warnings remain.
 - [x] GitHub Actions [49074282150](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49074282150): build/deploy succeeded, including Godot 4.4.1 import and tests, filter and Star detail 540×960 captures, Web export and Pages deployment. [Published build](https://github.com/Lucypigr/Game-bridge2-tower/commit/76361c9d89ce2d36fb43212ca89501343a902060); live version.json confirmed version 1.9.1 and this SHA. Physical iPhone interaction remains unverified.
 - [ ] JewelSaviorFREE public-use report: official form returned 404; alternate contact not verified, report remains outstanding.
+
+## 2026-12-13 — V1.10.0 大型卡池擴充
+- 以 V1.9.1 main 為基礎；保留原 60 張卡資料、ID、戰鬥盤面和既有存檔格式。新增 CE01–05、ME01–05、MC01–05、WB01–05，初始六星、99 級上限；合計 80 張、四個五屬性系列。
+- 凱爾特：潮汐控珠／延時、連火三回合爆發、溢補與淨化、多屬性充能、冥鴉延遲追擊。美索不達米亞：轉換強化、直傷爆發、心珠護盾、實際 Combo 增益、低血量爆發。機械：消除自身屬性每回合蓄 1、成功施放蓄 1，三能量上限；滿能普攻追擊後歸零，新戰鬥重置，樓層延續；純六人機械編隊加成。獸靈：兩組同屬追擊、高 Combo、低血量護盾，純六人獸族加成。
+- 四個普通召喚系列、圖鑑六頁和系列過濾、詳情、編隊、強化進化、存檔；黑金及星界首通保留原設定。
+- 20 張各異的真人歷史繪畫／早期開放授權奇幻插畫，20 張縮圖及完整來源構圖。素材逐一列於 ASSET_CREDITS.md；新版未擴用 JewelSaviorFREE，舊通報失效尚待處理。來源與既有日系美術存在風格差異。
+- 回歸測試與新技能測試：Godot 4.4.1 本地驗證；CI/Pages 結果待遠端執行。

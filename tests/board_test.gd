@@ -187,9 +187,9 @@ func _initialize() -> void:
 	invalid.team[0]="unknown"
 	assert(not reload.restore(invalid) and reload.clears==2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	for i in range(50-8):
+	for i in range(70-8):
 		profile.award_clear()
-	assert(profile.owned.size()==50 and profile.award_clear()=="" and profile.gold==4500)
+	assert(profile.owned.size()==70 and profile.award_clear()=="" and profile.gold==6500)
 	# Version-one saves retain ownership, formation and gold; new progress defaults to level one.
 	var legacy=profile.snapshot()
 	legacy.version=1
@@ -248,7 +248,7 @@ func _initialize() -> void:
 	# Mythology cards: all 15 cast a real skill, spend cooldown, and preserve board dimensions.
 	var myth=Battle.new()
 	myth.leader_enabled=false
-	for card in raw.cards.slice(15):
+	for card in raw.cards.slice(15,60):
 		myth.setup(raw.cards,[card.id])
 		myth.hp=myth.max_hp/2
 		b.cells.assign([0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5])
@@ -661,7 +661,7 @@ func _initialize() -> void:
 	var trials=Profile.new()
 	trials.setup(raw.cards)
 	assert(trials.summon_price("黑金")==500 and trials.summon_candidates("黑金").size()==5)
-	assert(trials.summon_candidates("全部").size()==44)
+	assert(trials.summon_candidates("全部").size()==64)
 	assert(trials.summon("黑金")=="" and not trials.free_summon_used)
 	for region in range(5):
 		assert(trials.stage_unlocked(region,0) and not trials.stage_unlocked(region,2))
@@ -756,5 +756,114 @@ func _initialize() -> void:
 	assets.clear()
 	assert(assets.portraits.is_empty() and assets.sounds.is_empty() and assets.names.is_empty())
 	print("PASS: local asset opt-in, PNG/WAV import, JSON atomicity, disable, clear")
+	_expansion(raw.cards)
 	quit()
 
+
+func _expansion(cards: Array) -> void:
+	assert(cards.size()==80)
+	var test=Battle.new()
+	var dummy=[{"id":"dummy","name":"Dummy","hp":99999999,"attack":100,"period":99,"element":0,"skill":"","boss":false}]
+	var b=Board.new()
+	var ids=[]
+	for card in cards.slice(60):
+		assert(not card.id in ids and card.rarity==6 and card.max_level==99)
+		ids.append(card.id)
+		test.setup(cards,[card.id,"W001"],dummy)
+		test.hp=roundi(test.max_hp*.35)
+		test.skill_cd[1]=4
+		b.reset(123)
+		b.cells.assign([0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5])
+		b.set_mark(0,Board.Mark.BURNING)
+		assert(test.skill_reason(0,b)=="")
+		var result=test.cast_skill(0,b)
+		assert(not result.is_empty() and test.skill_cd[0]==int(card.active_skill.cooldown_turns))
+		assert(not result.changed.is_empty() or result.heal>0 or result.damage>0 or result.shield>0 or not test.buffs.is_empty() or test.skill_cd[1]<4 or test.cooldown>99)
+		assert(test.cast_skill(0,b).is_empty())
+		var e=Battle.ELEMENTS.find(card.element)
+		var attack_groups=[{"type":e,"size":3,"enhanced":3},{"type":e,"size":3},{"type":(e+1)%5,"size":3},{"type":(e+2)%5,"size":3},{"type":5,"size":3}]
+		var damage=test.resolve(attack_groups)
+		assert(damage.member_hits[0]>0)
+		assert(test.skill_cd[0]==int(card.active_skill.cooldown_turns)-1)
+		test.setup(cards,[card.id,"W001"],dummy)
+		assert(test.set_leader(1) and test.leader_effects()==test.team[1].leader.effects)
+	# All new cards can be pulled, equipped, trained/evolved, and restored without migration.
+	var p=Profile.new()
+	p.setup(cards)
+	var legacy=p.snapshot()
+	for series in ["凱爾特","美索不達米亞","星界機械","荒野獸靈"]:
+		assert(p.summon_candidates(series).size()==5)
+		for i in range(5):
+			p.gold=100000
+			var id=p.summon(series)
+			assert(id in ids and p.series_for(id)==series and p.equip(0,id))
+			assert(p.train(id))
+			p.add_xp(id,9999999)
+			assert(p.state_for(id).level==99 and p.evolve(id) and p.rarity_for(id)==7)
+		assert(p.summon_candidates(series).is_empty())
+	var saved=p.snapshot()
+	assert(p.restore(legacy) and p.owned.size()==6)
+	assert(p.restore(saved) and p.owned.size()==26)
+	# Energy is independent, earned once per cast and own-element completed turn.
+	test.leader_enabled=false
+	test.setup(cards,["MC01","MC02"],dummy)
+	var water=[{"type":0,"size":3}]
+	b.reset(12)
+	assert(test.energy==[0,0])
+	assert(not test.cast_skill(0,b).is_empty() and test.energy==[1,0])
+	test.resolve([])
+	assert(test.energy==[1,0])
+	var base=test.resolve(water).member_hits[0]
+	assert(test.energy==[2,0])
+	var charged=test.resolve(water).member_hits[0]
+	assert(charged==base+roundi(base*.5) and test.energy==[0,0])
+	test.resolve([{"type":1,"size":3},{"type":1,"size":3}])
+	assert(test.energy==[0,1])
+	test.reset()
+	assert(test.energy==[0,0])
+	for id in ["MC01","MC02","MC03","MC04","MC05"]:
+		test.setup(cards,[id],dummy)
+		var cap=int(test.energy_effect(0).cap)
+		# Explicitly test cap in the isolated generic helper.
+		for j in range(cap+2):
+			test._charge_energy(0)
+		assert(test.energy[0]==cap)
+		test.resolve([])
+		assert(test.energy[0]==cap)
+		var e=int(test.team[0].element)
+		test.resolve([{"type":e,"size":3}])
+		assert(test.energy[0]==0)
+	# Exact threshold: two water groups yield one follow-up; one group does not.
+	test.setup(cards,["WB01"],dummy)
+	var single=test.resolve(water).member_hits[0]
+	var double=test.resolve([{"type":0,"size":3},{"type":0,"size":3}]).member_hits[0]
+	var raw=roundi(test.team[0].attack*2*1.2)
+	assert(single==test.team[0].attack and double==raw+roundi(raw*.5))
+	# Consecutive fire streak resets on missed turn, unlike legacy BG charge.
+	test.leader_enabled=true
+	test.setup(cards,["CE02"],dummy)
+	var fire=[{"type":1,"size":3}]
+	test.resolve(fire)
+	test.resolve(fire)
+	assert(test.leader_charge==2)
+	test.resolve([])
+	assert(test.leader_charge==0)
+	test.resolve(fire)
+	test.resolve(fire)
+	assert(test.resolve(fire).charge_burst and test.leader_charge==0)
+	# Pure race bonus requires exactly six, including existing eligible members.
+	for race_ids in [["MC01","MC02","MC03","MC04","MC05","AS04"],["WB01","WB02","WB03","WB04","WB05","W002"]]:
+		# Pick another same-race card from the actual catalog rather than assume old identities.
+		var race="construct" if race_ids[0]=="MC01" else "beast"
+		var existing=cards.slice(0,60).filter(func(c): return c.race==race)
+		assert(not existing.is_empty())
+		race_ids[5]=existing[0].id
+		test.setup(cards,race_ids,dummy)
+		var pure=test.resolve([{"type":0,"size":3}]).leader_multipliers[0]
+		assert(pure>2.0)
+		race_ids[5]="F001" if test.team[5].race!=cards[1].race else "W001"
+		if cards.filter(func(c):return c.id==race_ids[5])[0].race==race:
+			race_ids[5]="CE01"
+		test.setup(cards,race_ids,dummy)
+		assert(test.resolve([{"type":0,"size":3}]).leader_multipliers[0]<pure)
+	print("PASS: 20 expansion actives, cooldown, 4 pools/growth/save, energy cap and reset, follow-up, consecutive streak and pure race leadership")

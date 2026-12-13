@@ -168,3 +168,41 @@ Five previously unused character illustrations from the 2014-05-16 JewelSaviorFR
 Each source is alpha-trimmed and resized to a transparent WebP full illustration and cropped onto an element-colored JPEG card tile (existing paths unchanged). No generated or procedural character illustration is used.
 
 - astral_archive.otf: renamed subset of Noto Sans CJK TC Regular, SIL OFL 1.1 (FONT_LICENSE.txt), covering the added collection labels.
+
+## V1.10.0 — 20 new illustrated cards (2026-12-13)
+No new JewelSaviorFREE work is reused: the V1.9.1 reporting form returned 404 and reporting remains outstanding. No new AI-generated character illustrations, third-party commercial card frames or gameplay data are included. Each ID has a different pre-generative-AI-era human artwork. The project makes original fantasy interpretations of the named mythological figures. The card art is a resized/cropped copy; no visual endorsement is implied. The five beast spirits deliberately use historical animal painting/illustration and an older fantasy gryphon portrait rather than falsely labelling them as JewelSaviorFREE-style art.
+
+For each ID the game's derived files are `assets/visual/ID.jpg` (square crop, element background where applicable) and `assets/visual/portraits/ID.webp` (complete source character composition, resized without stretching). The adaptations of the Creative Commons art remain under the corresponding source license (CC BY-SA 4.0 or 3.0); the GPL art remains GPL-2.0 or later. The original game code and unrelated files are not relicensed by these separately distributed artwork files.
+
+### Era of Magic Resources — CC BY-SA 4.0
+Original drawings by inferno8 and Era of Magic contributors. Source: [2021-10-31 revision](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/tree/58825b3d485b52083113056475a0d2ffe611181e/images/portraits). The [source ART_LICENSE](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/ART_LICENSE) explicitly licenses original art CC BY-SA v4, and none of these portrait files occurs in its exception list. License: https://creativecommons.org/licenses/by-sa/4.0/; notice bundled at assets/licenses/EOMA_ART_LICENSE.txt. No report obligation beyond the applicable license. Alpha trim, resize, square crops and element backdrops only.
+
+| Card | Original source relative to images/portraits |
+|---|---|
+| CE01 | sky_kingdom/masterofwater.png |
+| CE02 | summoners/dharmarhami.png |
+| CE03 | darkblood/chosenofforest.png |
+| CE04 | kharos/masterofsun.png |
+| CE05 | tharis/matriarchofdarkness.png |
+| ME01 | summoners/watergod.png |
+| ME02 | barbarians/barbarian-lord.png |
+| ME03 | tharis/coldmatriarch.png |
+| ME04 | kharos/platinum-warrior.png |
+| ME05 | tharis/matriarchofemptiness.png |
+| MC01 | runemasters/steam-ulfserker.png |
+
+### OpenGameArt — CC BY-SA 3.0
+License: https://creativecommons.org/licenses/by-sa/3.0/. Each adaptation is separately licensed under CC BY-SA 3.0. Source pages and authors:
+- MC02 — [Vulcan 2D](https://opengameart.org/content/vulcan-2d-ancientbeastcom-creature), 2012: [Ancient Beast](https://ancientbeast.com/) (project), [David Revoy](https://www.davidrevoy.com/) (artwork), [Katarzyna Zalecka](https://kasia88.deviantart.com/) (concept). Source file Vulcan by Katarzyna Zalecka and David Revoy.png.
+- MC03 — Justin Nichol, [Arboreus / Assorted Creatures](https://opengameart.org/content/assorted-creatures), 2014, ArboreusFinal_S.jpg. Fantasy tree spirit reinterpreted as a living wood construct.
+- MC04 — Justin Nichol, [Charon Assault Mech](https://opengameart.org/content/charon-assault-mech), 2014, Charon.png; cropped the silhouette/title panel, preserving the drawn main character.
+- MC05 — Justin Nichol, [Sci-Fi Vehicles Collection](https://opengameart.org/content/sci-fi-vehicles-collection), 2014, ImpMech_S.png; cropped title band, preserved the painted main character.
+
+### Historical paintings and original game art
+- WB01 — George Jackson (1827–1900), historical [Arctic wolf illustration](https://commons.wikimedia.org/wiki/File:Dogs,_jackals,_wolves,_and_foxes_(Plate_III)_C._l._arctos_mod.jpg), public-domain source scan/modified plate as marked by Wikimedia Commons. Resize/crop.
+- WB02 — Wilhelm Kuhnert (1865–1926), [Resting Lion](https://commons.wikimedia.org/wiki/File:Wilhelm_Kuhnert_Resting_Lion.jpg), public-domain painting reproduction, resized/cropped.
+- WB03 — Rosa Bonheur (1822–1899), [A stag in a forest](https://commons.wikimedia.org/wiki/File:A_stag_in_a_forest_-_Rosa_Bonheur.jpg), 1883, public-domain painting reproduction, resized/cropped.
+- WB04 — [The Battle for Wesnoth contributors](https://wiki.wesnoth.org/Credits), [1.12 source gryphon portrait](https://github.com/wesnoth/wesnoth/blob/1.12/data/core/images/portraits/monsters/transparent/gryphon.png), GPL-2.0-or-later under the old 1.12 distribution. Original PNG (preferred source artwork) included at assets/licenses/WB04_source.png and license text assets/licenses/WESNOTH_GPL2.txt. Derived portrait and thumbnail remain GPL-2.0-or-later. Attribution and source are linked in game settings.
+- WB05 — Wilhelm Kuhnert, [Liegender Fuchs](https://commons.wikimedia.org/wiki/File:Kuhnert_Liegender_Fuchs.jpg), public-domain painting reproduction, resized/cropped.
+
+Font: Noto Sans CJK TC, subset and renamed Astral Mythic UI (assets/visual/astral_mythic.otf); SIL OFL 1.1, see assets/visual/FONT_LICENSE.txt.

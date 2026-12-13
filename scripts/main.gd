@@ -23,7 +23,7 @@ const FILTER_OPTIONS=[
 	["全部","已取得","未取得"],
 	["全部","水","火","木","光","暗"],
 	["全部","人類","獸族","精靈","機械","神族","魔族","龍族"],
-	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界"],
+	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界","凱爾特","美索不達米亞","星界機械","荒野獸靈"],
 	["全部","3★","4★","5★","6★","7★","8★"]
 ]
 const FILTER_RACES=["human","beast","spirit","construct","god","demon","dragon"]
@@ -66,7 +66,8 @@ var summon_pool=0
 var summon_card=""
 var summon_reveal_until=0.0
 var summon_notice=""
-const SETTINGS_CLOSE=Rect2(140,581,260,62)
+const CREDITS_RECT=Rect2(68,550,404,50)
+const SETTINGS_CLOSE=Rect2(140,610,260,49)
 const HOME_NAV_TOWER=Rect2(24,839,120,90)
 var settings_open=false
 const HOME_CHALLENGE=Rect2(64,666,412,89)
@@ -185,6 +186,26 @@ const HERO_ART = {
 	"AS03":preload("res://assets/visual/AS03.jpg"),
 	"AS04":preload("res://assets/visual/AS04.jpg"),
 	"AS05":preload("res://assets/visual/AS05.jpg"),
+	"CE01":preload("res://assets/visual/CE01.jpg"),
+	"CE02":preload("res://assets/visual/CE02.jpg"),
+	"CE03":preload("res://assets/visual/CE03.jpg"),
+	"CE04":preload("res://assets/visual/CE04.jpg"),
+	"CE05":preload("res://assets/visual/CE05.jpg"),
+	"ME01":preload("res://assets/visual/ME01.jpg"),
+	"ME02":preload("res://assets/visual/ME02.jpg"),
+	"ME03":preload("res://assets/visual/ME03.jpg"),
+	"ME04":preload("res://assets/visual/ME04.jpg"),
+	"ME05":preload("res://assets/visual/ME05.jpg"),
+	"MC01":preload("res://assets/visual/MC01.jpg"),
+	"MC02":preload("res://assets/visual/MC02.jpg"),
+	"MC03":preload("res://assets/visual/MC03.jpg"),
+	"MC04":preload("res://assets/visual/MC04.jpg"),
+	"MC05":preload("res://assets/visual/MC05.jpg"),
+	"WB01":preload("res://assets/visual/WB01.jpg"),
+	"WB02":preload("res://assets/visual/WB02.jpg"),
+	"WB03":preload("res://assets/visual/WB03.jpg"),
+	"WB04":preload("res://assets/visual/WB04.jpg"),
+	"WB05":preload("res://assets/visual/WB05.jpg"),
 }
 const FULL_HERO_ART = {
 	"D001":preload("res://assets/visual/portraits/D001.webp"),
@@ -247,6 +268,26 @@ const FULL_HERO_ART = {
 	"AS03":preload("res://assets/visual/portraits/AS03.webp"),
 	"AS04":preload("res://assets/visual/portraits/AS04.webp"),
 	"AS05":preload("res://assets/visual/portraits/AS05.webp"),
+	"CE01":preload("res://assets/visual/portraits/CE01.webp"),
+	"CE02":preload("res://assets/visual/portraits/CE02.webp"),
+	"CE03":preload("res://assets/visual/portraits/CE03.webp"),
+	"CE04":preload("res://assets/visual/portraits/CE04.webp"),
+	"CE05":preload("res://assets/visual/portraits/CE05.webp"),
+	"ME01":preload("res://assets/visual/portraits/ME01.webp"),
+	"ME02":preload("res://assets/visual/portraits/ME02.webp"),
+	"ME03":preload("res://assets/visual/portraits/ME03.webp"),
+	"ME04":preload("res://assets/visual/portraits/ME04.webp"),
+	"ME05":preload("res://assets/visual/portraits/ME05.webp"),
+	"MC01":preload("res://assets/visual/portraits/MC01.webp"),
+	"MC02":preload("res://assets/visual/portraits/MC02.webp"),
+	"MC03":preload("res://assets/visual/portraits/MC03.webp"),
+	"MC04":preload("res://assets/visual/portraits/MC04.webp"),
+	"MC05":preload("res://assets/visual/portraits/MC05.webp"),
+	"WB01":preload("res://assets/visual/portraits/WB01.webp"),
+	"WB02":preload("res://assets/visual/portraits/WB02.webp"),
+	"WB03":preload("res://assets/visual/portraits/WB03.webp"),
+	"WB04":preload("res://assets/visual/portraits/WB04.webp"),
+	"WB05":preload("res://assets/visual/portraits/WB05.webp"),
 }
 const STAGE_ART=[preload("res://assets/visual/stages/water.jpg"),preload("res://assets/visual/stages/fire.jpg"),preload("res://assets/visual/stages/wood.jpg"),preload("res://assets/visual/stages/light.jpg"),preload("res://assets/visual/stages/dark.jpg")]
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
@@ -282,7 +323,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf")]
 	asset_panel.assets=custom_assets
 	add_child(asset_panel)
 	model.reset()
@@ -386,6 +427,8 @@ func _press(pos: Vector2, id: int) -> void:
 					play_asset_sound("pick")
 				else:
 					stop_asset_sounds()
+			elif CREDITS_RECT.has_point(pos):
+				OS.shell_open("https://github.com/Lucypigr/Game-bridge2-tower/blob/main/ASSET_CREDITS.md")
 			elif ASSETS_RECT.has_point(pos):
 				asset_panel.show_panel()
 			return
@@ -465,7 +508,7 @@ func _press(pos: Vector2, id: int) -> void:
 		elapsed=0.0
 
 func _summon_pool_rect(index: int) -> Rect2:
-	return Rect2(20+(index%5)*100,150+(index/5)*49,94,44)
+	return Rect2(20+(index%5)*100,150+(index/5)*40,94,36)
 
 func _summon_press(pos: Vector2) -> void:
 	if time_clock<summon_reveal_until:
@@ -604,7 +647,7 @@ func _draw_filters() -> void:
 			var rect=_filter_option_rect(group,index)
 			var chosen=filters[group]==index
 			_plate(rect,Color("#345c66") if chosen else Color("#192938"),GOLD,chosen)
-			_center_text(FILTER_OPTIONS[group][index],rect.get_center()+Vector2(0,6),17,GOLD if chosen else Color.WHITE)
+			_center_text(FILTER_OPTIONS[group][index],rect.get_center()+Vector2(0,6),13 if FILTER_OPTIONS[group][index].length()>4 else 17,GOLD if chosen else Color.WHITE)
 	_center_text("符合 %d / %d 張" % [_filtered_cards().size(),catalog_cards.size()],Vector2(270,825),22,GOLD)
 	_plate(FILTER_RESET,Color("#253c50"),GOLD)
 	_center_text("清除篩選",FILTER_RESET.get_center()+Vector2(0,7),22)
@@ -615,7 +658,8 @@ func _page_count() -> int:
 	return maxi(1,ceili(float(_filtered_cards().size())/PAGE_SIZE))
 
 func _inventory_page_tab_rect(index: int) -> Rect2:
-	return Rect2(94+index*88,212,86,27)
+	var width=352.0/maxi(4,_page_count())
+	return Rect2(94+index*width,212,width-2,27)
 
 func _inventory_page_series(page: int) -> Array[String]:
 	var series: Array[String]=[]
@@ -678,11 +722,10 @@ func _inventory_press(pos: Vector2) -> void:
 	if INVENTORY_NEXT.has_point(pos):
 		_select_inventory_page(inventory_page+1)
 		return
-	if _page_count()<=4:
-		for page in range(_page_count()):
-			if _inventory_page_tab_rect(page).has_point(pos):
-				_select_inventory_page(page)
-				return
+	for page in range(_page_count()):
+		if _inventory_page_tab_rect(page).has_point(pos):
+			_select_inventory_page(page)
+			return
 	var visible_cards=_filtered_cards()
 	for i in range(mini(PAGE_SIZE,visible_cards.size()-inventory_page*PAGE_SIZE)):
 		if _inventory_card_rect(i).has_point(pos):
@@ -846,6 +889,7 @@ func _draw_card_detail() -> void:
 	var state: Dictionary=profile.state_for(detail_card)
 	var stats: Dictionary=profile.stats_for(detail_card)
 	var series: String=profile.series_for(detail_card)
+	series={"凱爾特":"凱爾特神話","美索不達米亞":"美索不達米亞神話","星界機械":"星界機械族","荒野獸靈":"荒野獸靈族"}.get(series,series)
 	var race: String=str(DETAIL_RACES.get(str(card.get("race","")),"未知"))
 	var black: bool=card.get("black_gold",false)
 	draw_rect(Rect2(0,0,540,960),Color("#0b1425"))
@@ -938,17 +982,14 @@ func _draw_inventory() -> void:
 		_center_text("隊長" if card.id==profile.leader_id else "隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if card.id==profile.leader_id or i==inventory_slot else Color("#c2cddd"))
 	_center_text("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
-	if _page_count()<=4:
-		for page in range(_page_count()):
-			var tab=_inventory_page_tab_rect(page)
-			var series=_inventory_page_series(page)
-			_plate(tab,Color("#345c66") if page==inventory_page else Color("#192938"),GOLD,page==inventory_page)
-			var first="·".join(series.slice(0,2))
-			var second="·".join(series.slice(2,4)) if series.size()>2 else "%d/%d" % [page+1,_page_count()]
-			_center_text(first,tab.get_center()+Vector2(0,-2),11,GOLD if page==inventory_page else Color("#d6e3ee"))
-			_center_text(second,tab.get_center()+Vector2(0,10),11,GOLD if page==inventory_page else Color("#d6e3ee"))
-	else:
-		_center_text("卡片圖鑑 %d/%d" % [inventory_page+1,_page_count()],Vector2(270,233),16,GOLD)
+	for page in range(_page_count()):
+		var tab=_inventory_page_tab_rect(page)
+		var series=_inventory_page_series(page)
+		_plate(tab,Color("#345c66") if page==inventory_page else Color("#192938"),GOLD,page==inventory_page)
+		var first="·".join(series.slice(0,2)) if _page_count()<=4 else "第%d頁" % (page+1)
+		var second="·".join(series.slice(2,4)) if series.size()>2 and _page_count()<=4 else "%d/%d" % [page+1,_page_count()]
+		_center_text(first,tab.get_center()+Vector2(0,-2),11,GOLD if page==inventory_page else Color("#d6e3ee"))
+		_center_text(second,tab.get_center()+Vector2(0,10),11,GOLD if page==inventory_page else Color("#d6e3ee"))
 	_plate(INVENTORY_PREV,Color("#294361") if inventory_page>0 else Color("#192938"),GOLD)
 	_plate(INVENTORY_NEXT,Color("#294361") if inventory_page<_page_count()-1 else Color("#192938"),GOLD)
 	_center_text("上一頁",INVENTORY_PREV.get_center()+Vector2(0,5),13)
@@ -1052,6 +1093,8 @@ func _target_label(target) -> String:
 
 func _condition_label(condition: Dictionary) -> String:
 	var parts: Array[String]=[]
+	if condition.has("all_team_race"):
+		parts.append("全隊6名"+str(DETAIL_RACES.get(condition.all_team_race,"")))
 	if condition.has("enemy_elements"):
 		var enemy_names: Array[String]=[]
 		for enemy_element in condition.enemy_elements:
@@ -1094,7 +1137,7 @@ func _skill_description(effect: Dictionary) -> String:
 		"skyfall_buff": return "%d回合前%d次落珠：%s珠權重 ×%s" % [int(effect.turns),int(effect.waves),ELEMENT_NAMES[Battle.ORBS.find(effect.element)],str(effect.weight)]
 		"leader_rune_power": return "每顆強化%s珠額外增加 %d%% 基礎攻擊力" % [ELEMENT_NAMES[Battle.ELEMENTS.find(effect.element)],roundi(float(effect.bonus)*100)]
 		"leader_orb_echo": return "心符石兼具水符石 %d%% 攻擊效果" % roundi(float(effect.fraction)*100)
-		"leader_charge": return "消除火符石累積 1 能量；%d 次後火屬攻擊 ×%s" % [int(effect.needed),str(effect.multiplier)]
+		"leader_charge": return ("連續" if effect.get("consecutive",false) else "")+"消除火符石累積 1 能量；%d 次後火屬攻擊 ×%s" % [int(effect.needed),str(effect.multiplier)]
 		"leader_overheal_guard": return "溢出的回復抵擋本回合敵方攻擊，上限生命 %d%%" % roundi(float(effect.fraction)*100)
 		"leader_combo_bonus": return "消除至少 4 種攻擊符石，額外 %d Combo" % int(effect.amount)
 		"pattern_board": return "排成六色三連符石陣（保留異常限制）"
@@ -1110,19 +1153,11 @@ func _skill_description(effect: Dictionary) -> String:
 		"recharge_allies": return "其他隊員技能冷卻減少 %d 回合" % int(effect.amount)
 		"recovery_buff": return "%d 回合隊伍回復 ×%s" % [int(effect.turns),str(effect.multiplier)]
 		"create_orbs": return "隨機將最多 %d 顆轉為%s符石" % [int(effect.count),ELEMENT_NAMES[Battle.ORBS.find(effect.element)]]
-		"passive_attack":
-			var c: Dictionary=effect.get("condition",{})
-			var prefix=""
-			if c.has("min_combo"):
-				prefix="%d Combo 以上" % int(c.min_combo)
-			elif c.has("min_matched_orbs"):
-				var e: String=c.min_matched_orbs.keys()[0]
-				prefix="消除 %d 顆%s符石" % [int(c.min_matched_orbs[e]),ELEMENT_NAMES[Battle.ORBS.find(e)]]
-			elif c.has("max_hp_fraction"):
-				prefix="生命不超過 50%"
-			return prefix+"，自身攻擊 ×"+str(effect.multiplier)
+		"passive_attack": return _condition_label(effect.get("condition",{}))+"，自身攻擊 ×"+str(effect.multiplier)
 		"passive_recovery": return "自身回復力 ×%s" % str(effect.multiplier)
-		"passive_guard": return "生命不超過 50%%，隊伍減傷 %d%%" % roundi(float(effect.fraction)*100)
+		"passive_guard": return _condition_label(effect.get("condition",{}))+"，隊伍減傷 %d%%" % roundi(float(effect.fraction)*100)
+		"passive_followup": return _condition_label(effect.condition)+"，自身追擊 %d 次 ×%s" % [int(effect.hits),str(effect.multiplier)]
+		"passive_energy": return "施技或消除自身屬性各蓄1能量（上限%d），滿能普攻追擊 ×%s 並清空；每次新戰鬥歸零" % [int(effect.cap),str(effect.multiplier)]
 		"passive_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"heal":
 			return "恢復隊伍最大生命的 %d%%" % roundi(float(effect.fraction)*100)
@@ -1140,7 +1175,7 @@ func _skill_description(effect: Dictionary) -> String:
 			return "%d 回合" % int(effect.turns)+(condition+"，" if not condition.is_empty() else "")+_target_label(effect.target)+"攻擊 ×"+str(effect.multiplier)
 		"extend_move_time": return "%d 回合轉珠時間 +%s 秒" % [int(effect.turns),str(effect.seconds)]
 		"extra_combo": return "%d 回合額外 %d Combo" % [int(effect.turns),int(effect.amount)]
-		"extra_attack": return "%d 回合自身追擊 %d 次 ×%s" % [int(effect.turns),int(effect.hits),str(effect.multiplier)]
+		"extra_attack": return "%d 回合" % int(effect.turns)+_condition_label(effect.get("condition",{}))+" 自身追擊 %d 次 ×%s" % [int(effect.hits),str(effect.multiplier)]
 		"enemy_defense_reduction": return "%d 回合敵方受到傷害 +%d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
 	return "尚未開放"
 
@@ -1176,7 +1211,11 @@ func _draw_skill() -> void:
 		_center_text("點立繪查看隊長與被動技能",Vector2(270,603),13)
 	elif not card.passive.is_empty():
 		_center_text("被動："+str(card.passive.name),Vector2(270,581),14,GOLD)
-		_center_text(_skill_description(card.passive.effects[0]),Vector2(270,603),13)
+		var passive_effect: Dictionary=card.passive.effects[0]
+		if passive_effect.type=="passive_energy":
+			_center_text("能量 %d/%d · 點立繪查看被動" % [battle.energy[skill_index],int(passive_effect.cap)],Vector2(270,603),13)
+		else:
+			_detail_fit_text(_skill_description(passive_effect),60,603,420,13,Color.WHITE)
 	_plate(SKILL_CLOSE,Color("#24374f"),GOLD)
 	_center_text("取消",SKILL_CLOSE.get_center()+Vector2(0,7),20)
 	_plate(SKILL_CAST,Color("#285a56") if reason.is_empty() else Color("#293143"),GOLD if reason.is_empty() else Color("#66728a"),reason.is_empty())
@@ -1581,13 +1620,13 @@ func _draw_summon() -> void:
 	for i in range(Profile.SUMMON_POOLS.size()):
 		var r=_summon_pool_rect(i)
 		_plate(r,Color("#4e3820") if i==summon_pool and Profile.SUMMON_POOLS[i]=="黑金" else (Color("#345c66") if i==summon_pool else Color("#182c42")),GOLD,i==summon_pool)
-		_center_text(Profile.SUMMON_POOLS[i],r.get_center()+Vector2(0,6),17,GOLD if i==summon_pool else Color("#c5d3e4"))
+		_center_text(Profile.SUMMON_POOLS[i],r.get_center()+Vector2(0,6),13 if Profile.SUMMON_POOLS[i].length()>4 else 17,GOLD if i==summon_pool else Color("#c5d3e4"))
 	var pool: String=Profile.SUMMON_POOLS[summon_pool]
 	var count=profile.summon_candidates(pool).size()
-	_center_text("尚有 %d 張未取得 · 不會重複" % count,Vector2(270,254),17,Color("#d5ddeb"))
-	_center_text("星界守衛：星界級首通限定" if pool!="黑金" else "黑金也可由地獄級首通取得",Vector2(270,278),14,GOLD)
+	_center_text("尚有 %d 張未取得 · 不會重複" % count,Vector2(270,284),17,Color("#d5ddeb"))
+	_center_text("星界守衛：星界級首通限定" if pool!="黑金" else "黑金也可由地獄級首通取得",Vector2(270,302),14,GOLD)
 	var pulse=0.6+0.22*sin(time_clock*2.5)
-	var center=Vector2(270,445)
+	var center=Vector2(270,475)
 	draw_circle(center,153,Color(0.12,0.32,0.42,0.30))
 	for r in [108.0,138.0,158.0]:
 		draw_arc(center,r,0,TAU,72,Color(GOLD,pulse*0.65),2,true)
@@ -1634,6 +1673,8 @@ func _draw_settings() -> void:
 	_center_text("音效：開" if sound_enabled else "音效：關",SOUND_RECT.get_center()+Vector2(0,7),22)
 	_plate(ASSETS_RECT,Color("#26384f"),GOLD)
 	_center_text("自訂素材："+("開" if custom_assets.enabled else "關"),ASSETS_RECT.get_center()+Vector2(0,7),22)
+	_plate(CREDITS_RECT,Color("#26384f"),GOLD)
+	_center_text("美術來源與授權",CREDITS_RECT.get_center()+Vector2(0,6),20,GOLD)
 	_plate(SETTINGS_CLOSE,Color("#254b50"),GOLD,true)
 	_center_text("返回主塔",SETTINGS_CLOSE.get_center()+Vector2(0,7),20,GOLD)
 
@@ -1790,7 +1831,8 @@ func _draw_home() -> void:
 	_nav_tile(HOME_BAG,"cards","背包")
 	_nav_tile(HOME_SUMMON,"summon","召喚")
 	_nav_tile(HOME_SETTINGS,"settings","設定")
-	_center_text("JewelSaviorFREE | http://www.jewel-s.jp/   ·   V"+str(ProjectSettings.get_setting("application/config/version","1.4.0")),Vector2(270,949),10,Color("#b5c1cf"))
+	_center_text("JewelSaviorFREE | http://www.jewel-s.jp/   ·   V"+str(ProjectSettings.get_setting("application/config/version","1.4.0")),Vector2(270,941),10,Color("#b5c1cf"))
+	_center_text("Era of Magic / OpenGameArt / Wesnoth / 歷史繪畫 · 設定內授權",Vector2(270,954),10,Color("#b5c1cf"))
 	_draw_settings()
 
 func _draw_battle() -> void:
@@ -1827,6 +1869,10 @@ func _draw_battle() -> void:
 				var charged: bool=int(progress.current)>=int(progress.needed)
 				_panel(Rect2(x+35,391,39,17),Color("#293d36") if charged else Color("#182637"),GOLD if charged else COLORS[int(progress.type)],3)
 				_center_text("%s%d/%d" % [ELEMENT_NAMES[int(progress.type)],int(progress.current),int(progress.needed)],Vector2(x+54,404),10,GOLD if charged else Color.WHITE)
+		var energy_info=battle.energy_effect(i)
+		if not energy_info.is_empty():
+			_panel(Rect2(x+34,391,40,17),Color("#142f48"),GOLD,4)
+			_center_text("能 %d/%d" % [battle.energy[i],int(energy_info.cap)],Vector2(x+54,404),10,GOLD)
 		var cd: int=battle.skill_cd[i]
 		_panel(Rect2(x+38,369,36,20),Color("#28624f") if cd==0 else Color("#263148"),GOLD if cd==0 else Color("#67768a"),4)
 		_center_text("OK" if cd==0 else str(cd),Vector2(x+56,384),12)

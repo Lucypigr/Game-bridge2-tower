@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	assert(scene.db_count==60)
+	assert(scene.db_count==80)
 	assert(scene.default_sounds.size()==14)
 	assert(scene.default_sounds.match is AudioStreamWAV)
 	assert(scene.default_sounds.match.data.size()>0)
@@ -19,7 +19,7 @@ func _run() -> void:
 	scene._press(scene.SETTINGS_CLOSE.get_center(),0)
 	assert(not scene.settings_open)
 	assert(scene.battle.team.size()==6)
-	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==60)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==80)
 	for tex in scene.GEM_ART:
 		assert(tex.get_width()>64)
 	for card in scene.catalog_cards:
@@ -86,13 +86,13 @@ func _run() -> void:
 	var seen=[]
 	for page in range(scene._page_count()):
 		scene._press(scene._inventory_page_tab_rect(page).get_center(),0)
-		for i in range(15):
+		for i in range(mini(15,scene.catalog_cards.size()-page*15)):
 			scene._press(scene._inventory_card_rect(i).get_center(),0)
 			assert(not scene.detail_card.is_empty() and not scene.detail_card in seen)
 			seen.append(scene.detail_card)
 			assert(not scene.profile.acquisition_for(scene.detail_card).is_empty())
 			scene._press(scene.DETAIL_CLOSE.get_center(),0)
-	assert(seen.size()==60)
+	assert(seen.size()==80)
 	# Apply each choice through the same touch hitboxes players use.
 	for group in range(scene.FILTER_OPTIONS.size()):
 		for index in range(1,scene.FILTER_OPTIONS[group].size()):
@@ -130,15 +130,15 @@ func _run() -> void:
 	scene._press(scene.FILTER_BUTTON.get_center(),0)
 	scene._press(scene.FILTER_RESET.get_center(),0)
 	scene._press(scene.FILTER_DONE.get_center(),0)
-	assert(scene._filtered_cards().size()==60)
-	print("PASS: all 60 card touch entries, every filter option, combined filters and empty results")
+	assert(scene._filtered_cards().size()==80)
+	print("PASS: all 80 card touch entries, every filter option, combined filters and empty results")
 
 	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
 
 	var before_summon=scene.profile.snapshot()
 	scene._press(scene.HOME_SUMMON.get_center(),0)
 	assert(scene.summon_open and scene.home_open)
-	for series in ["希臘","埃及","北歐","中國","日本","魔族","龍族","旅者","黑金"]:
+	for series in ["希臘","埃及","北歐","中國","日本","魔族","龍族","旅者","黑金","凱爾特","美索不達米亞","星界機械","荒野獸靈"]:
 		var pool_index=scene.profile.SUMMON_POOLS.find(series)
 		assert(pool_index>=0)
 		scene._press(scene._summon_pool_rect(pool_index).get_center(),0)

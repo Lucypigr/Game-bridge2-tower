@@ -31,6 +31,7 @@ var cooldown: int = ENEMY_PERIOD
 var outcome: String = "active"
 var last: Dictionary = {}
 var skill_cd: Array[int] = []
+var energy: Array[int]=[]
 var shield_turns=0
 var shield_fraction=0.0
 var buffs: Array[Dictionary]=[]
@@ -124,6 +125,9 @@ func _condition_met(condition: Dictionary, matched: Array[int], combos: int, pat
 				var typ=ORBS.find(element)
 				if typ<0 or typ>=counts.size() or int(counts[typ])<int(condition[key][element]):
 					return false
+	if condition.has("all_team_race"):
+		if team.size()!=6 or not team.all(func(member): return member.race==condition.all_team_race):
+			return false
 	if condition.has("min_team_elements"):
 		for element in condition.min_team_elements:
 			var typ=ELEMENTS.find(element)
@@ -320,14 +324,27 @@ func reset() -> void:
 	outcome="active"
 	last={}
 	skill_cd.clear()
+	energy.clear()
 	for card in team:
 		skill_cd.append(0)
+		energy.append(0)
 	shield_turns=0
 	shield_fraction=0.0
 	buffs.clear()
 	match_streaks.fill(0)
 	leader_charge=0
 	charge_burst=false
+
+func energy_effect(index: int) -> Dictionary:
+	for effect in team[index].passive.get("effects",[]):
+		if effect.type=="passive_energy":
+			return effect
+	return {}
+
+func _charge_energy(index: int) -> void:
+	var effect=energy_effect(index)
+	if not effect.is_empty():
+		energy[index]=mini(int(effect.cap),energy[index]+1)
 
 func move_limit() -> float:
 	var limit=5.0
@@ -511,6 +528,7 @@ func cast_skill(index: int, board) -> Dictionary:
 				buffs.append(buff)
 	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
+	_charge_energy(index)
 	if not _next_live():
 		outcome="won" if floor_index+1>=encounters.size() else "floor_clear"
 	else:
@@ -547,6 +565,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	# Count only actual clears once per completed turn, not each cascade or cast.
 	for typ in range(6):
 		match_streaks[typ]=mini(99,match_streaks[typ]+1) if matched[typ]>0 else 0
+	for i in range(team.size()):
+		var own_type: int=team[i].element
+		if own_type>=0 and matched[own_type]>0:
+			_charge_energy(i)
 	var pattern={"natural_combo":valid_combos,"min_groups":group_counts,"min_enhanced":enhanced_counts}
 	var effective_combo=valid_combos
 	charge_burst=false
@@ -560,6 +582,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 					if leader_charge>=int(effect.needed):
 						charge_burst=true
 						leader_charge=0
+				elif effect.get("consecutive",false):
+					leader_charge=0
 			"leader_combo_bonus":
 				if _condition_met(effect.condition,matched,valid_combos,pattern):
 					effective_combo+=int(effect.amount)
@@ -594,8 +618,14 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			var hit=roundi(card.attack*powers[typ]*multiplier*affinity(typ,int(enemy.element))*bonus*active_bonus*_vulnerability())
 			var base_hit=hit
 			for buff in buffs:
-				if buff.type=="extra_attack" and buff.source==member_index:
+				if buff.type=="extra_attack" and buff.source==member_index and _condition_met(buff.get("condition",{}),matched,effective_combo,pattern):
 					hit+=roundi(base_hit*float(buff.multiplier))*int(buff.hits)
+			for effect in card.passive.get("effects",[]):
+				if effect.type=="passive_followup" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
+					hit+=roundi(base_hit*float(effect.multiplier))*int(effect.hits)
+				elif effect.type=="passive_energy" and target_exists and base_hit>0 and energy[member_index]>=int(effect.cap):
+					hit+=roundi(base_hit*float(effect.multiplier))
+					energy[member_index]=0
 			hit=roundi(hit*_normal_shield_multiplier(typ,effective_combo,card,valid_combos)) if target_exists else 0
 			if multi:
 				enemy_hp=maxi(0,enemy_hp-hit)

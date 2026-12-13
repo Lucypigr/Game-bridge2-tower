@@ -6,9 +6,19 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase"]:
+	if not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW")=="expansion_summon":
+		scene._press(scene.HOME_SUMMON.get_center(),0)
+		scene._press(scene._summon_pool_rect(12).get_center(),0)
+	if OS.get_environment("RELIC_VIEW")=="expansion_energy":
+		scene.profile.owned.assign(["MC01","MC02","MC03","MC04","MC05","AS04"])
+		scene.profile.team_ids.assign(scene.profile.owned)
+		scene.profile.leader_id="MC01"
+		scene._load_team()
+		scene._press(scene.HOME_CHALLENGE.get_center(),0)
+		scene.battle.energy.assign([3,2,1,0,2,0])
 	if OS.get_environment("RELIC_VIEW")=="summon":
 		scene._press(scene.HOME_SUMMON.get_center(),0)
 		scene._press(scene._summon_pool_rect(5).get_center(),0)
@@ -16,7 +26,7 @@ func _run() -> void:
 		scene.profile.summon_rng.seed=2
 		scene._press(scene.SUMMON_DRAW.get_center(),0)
 		scene.summon_reveal_until=0.0
-	if OS.get_environment("RELIC_VIEW") in ["inventory","growth","detail","filters","star_detail"]:
+	if OS.get_environment("RELIC_VIEW") in ["inventory","growth","detail","filters","star_detail","expansion_detail","expansion_inventory"]:
 		scene._press(scene.INVENTORY_RECT.get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="inventory":
 			# Representative collection preview: two mythology unlocks, selected first card.
@@ -32,6 +42,10 @@ func _run() -> void:
 			if OS.get_environment("RELIC_VIEW")=="star_detail":
 				scene._press(scene.FILTER_DONE.get_center(),0)
 				scene._press(scene._inventory_card_rect(0).get_center(),0)
+		if OS.get_environment("RELIC_VIEW") in ["expansion_detail","expansion_inventory"]:
+			scene._press(scene._inventory_page_tab_rect(4).get_center(),0)
+			if OS.get_environment("RELIC_VIEW")=="expansion_detail":
+				scene._press(scene._inventory_card_rect(10).get_center(),0)
 		if OS.get_environment("RELIC_VIEW")=="detail":
 			scene.inventory_page=1
 			scene._press(scene._inventory_card_rect(0).get_center(),0)

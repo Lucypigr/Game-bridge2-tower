@@ -4764,6 +4764,1681 @@
           }
         ]
       }
+    },
+    {
+      "id": "CE01",
+      "name": "瑪納南",
+      "element": "water",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 365,
+          "attack": 157,
+          "recovery": 49
+        },
+        "max_level": {
+          "hp": 2920,
+          "attack": 1413,
+          "recovery": 294
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CE01.jpg",
+        "icon": "res://assets/visual/CE01.jpg",
+        "custom_asset_key": "CE01"
+      },
+      "series": "凱爾特",
+      "active_skill": {
+        "id": "CE01_A",
+        "name": "潮汐航路",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "fire",
+            "to": "water",
+            "count": 6
+          },
+          {
+            "type": "skyfall_buff",
+            "element": "water",
+            "weight": 1.6,
+            "waves": 2,
+            "turns": 3
+          },
+          {
+            "type": "extend_move_time",
+            "seconds": 1.5,
+            "turns": 3
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CE01_L",
+        "name": "海霧長航",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.65,
+            "target": "team"
+          },
+          {
+            "type": "leader_time",
+            "seconds": 0.8
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "CE01_P",
+        "name": "潮汐節拍",
+        "effects": [
+          {
+            "type": "passive_time",
+            "seconds": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "CE02",
+      "name": "布里姬德",
+      "element": "fire",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 342,
+          "attack": 174,
+          "recovery": 35
+        },
+        "max_level": {
+          "hp": 2736,
+          "attack": 1566,
+          "recovery": 210
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CE02.jpg",
+        "icon": "res://assets/visual/CE02.jpg",
+        "custom_asset_key": "CE02"
+      },
+      "series": "凱爾特",
+      "active_skill": {
+        "id": "CE02_A",
+        "name": "長燃聖火",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "attack_buff",
+            "multiplier": 1.45,
+            "target": {
+              "element": "fire"
+            },
+            "turns": 3
+          },
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CE02_L",
+        "name": "三日爐心",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.55,
+            "target": "team"
+          },
+          {
+            "type": "leader_charge",
+            "element": "fire",
+            "needed": 3,
+            "multiplier": 1.8,
+            "consecutive": true
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "CE02_P",
+        "name": "薪火相傳",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.35,
+            "condition": {
+              "min_match_streak": {
+                "fire": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CE03",
+      "name": "瑟努諾斯",
+      "element": "wood",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 405,
+          "attack": 144,
+          "recovery": 67
+        },
+        "max_level": {
+          "hp": 3240,
+          "attack": 1296,
+          "recovery": 402
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CE03.jpg",
+        "icon": "res://assets/visual/CE03.jpg",
+        "custom_asset_key": "CE03"
+      },
+      "series": "凱爾特",
+      "active_skill": {
+        "id": "CE03_A",
+        "name": "橡林復甦",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "cleanse_marks",
+            "count": 6
+          },
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 4
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CE03_L",
+        "name": "長生枝冠",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.55,
+            "target": "team"
+          },
+          {
+            "type": "leader_overheal_guard",
+            "fraction": 0.18
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "CE03_P",
+        "name": "森林泉息",
+        "effects": [
+          {
+            "type": "passive_recovery",
+            "multiplier": 1.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "CE04",
+      "name": "盧格",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 350,
+          "attack": 165,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 2800,
+          "attack": 1485,
+          "recovery": 288
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CE04.jpg",
+        "icon": "res://assets/visual/CE04.jpg",
+        "custom_asset_key": "CE04"
+      },
+      "series": "凱爾特",
+      "active_skill": {
+        "id": "CE04_A",
+        "name": "萬藝啟明",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "recharge_allies",
+            "amount": 2
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 5
+          },
+          {
+            "type": "attack_buff",
+            "multiplier": 1.25,
+            "target": "team",
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CE04_L",
+        "name": "多彩神槍",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.55,
+            "target": "team"
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.45,
+            "target": "team",
+            "condition": {
+              "min_distinct_matched_elements": 3
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "CE04_P",
+        "name": "晨星共鳴",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_distinct_matched_elements": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "CE05",
+      "name": "莫莉甘",
+      "element": "dark",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 345,
+          "attack": 172,
+          "recovery": 40
+        },
+        "max_level": {
+          "hp": 2760,
+          "attack": 1548,
+          "recovery": 240
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/CE05.jpg",
+        "icon": "res://assets/visual/CE05.jpg",
+        "custom_asset_key": "CE05"
+      },
+      "series": "凱爾特",
+      "active_skill": {
+        "id": "CE05_A",
+        "name": "戰鴉薄暮",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.25,
+            "turns": 2
+          },
+          {
+            "type": "enemy_delay",
+            "turns": 1
+          },
+          {
+            "type": "extra_attack",
+            "multiplier": 0.45,
+            "hits": 1,
+            "turns": 2,
+            "condition": {
+              "min_groups": {
+                "dark": 2
+              }
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "CE05_L",
+        "name": "幽影軍勢",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.65,
+            "target": "team"
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.35,
+            "target": "team",
+            "condition": {
+              "min_groups": {
+                "dark": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "CE05_P",
+        "name": "鴉群追襲",
+        "effects": [
+          {
+            "type": "passive_followup",
+            "multiplier": 0.35,
+            "hits": 1,
+            "condition": {
+              "min_groups": {
+                "dark": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ME01",
+      "name": "恩基",
+      "element": "water",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 373,
+          "attack": 160,
+          "recovery": 50
+        },
+        "max_level": {
+          "hp": 2984,
+          "attack": 1440,
+          "recovery": 300
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/ME01.jpg",
+        "icon": "res://assets/visual/ME01.jpg",
+        "custom_asset_key": "ME01"
+      },
+      "series": "美索不達米亞",
+      "active_skill": {
+        "id": "ME01_A",
+        "name": "深淵造律",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "convert_orbs",
+            "from": "wood",
+            "to": "water",
+            "count": 7
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "water",
+            "count": 8
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "ME01_L",
+        "name": "水泉契約",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": "team"
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.35,
+            "target": "team",
+            "condition": {
+              "min_enhanced": {
+                "water": 3
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "ME01_P",
+        "name": "強珠秘流",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_enhanced": {
+                "water": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ME02",
+      "name": "吉爾伽美什",
+      "element": "fire",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 350,
+          "attack": 177,
+          "recovery": 36
+        },
+        "max_level": {
+          "hp": 2800,
+          "attack": 1593,
+          "recovery": 216
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/ME02.jpg",
+        "icon": "res://assets/visual/ME02.jpg",
+        "custom_asset_key": "ME02"
+      },
+      "series": "美索不達米亞",
+      "active_skill": {
+        "id": "ME02_A",
+        "name": "城王破陣",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "element": "fire",
+            "multiplier": 5.0
+          },
+          {
+            "type": "attack_buff",
+            "multiplier": 1.6,
+            "target": {
+              "element": "fire"
+            },
+            "turns": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "ME02_L",
+        "name": "烏魯克威勢",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.8,
+            "target": "team"
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.3,
+            "target": "team",
+            "condition": {
+              "min_groups": {
+                "fire": 2
+              }
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "ME02_P",
+        "name": "英雄不屈",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.25,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ME03",
+      "name": "寧胡爾薩格",
+      "element": "wood",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 413,
+          "attack": 147,
+          "recovery": 68
+        },
+        "max_level": {
+          "hp": 3304,
+          "attack": 1323,
+          "recovery": 408
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/ME03.jpg",
+        "icon": "res://assets/visual/ME03.jpg",
+        "custom_asset_key": "ME03"
+      },
+      "series": "美索不達米亞",
+      "active_skill": {
+        "id": "ME03_A",
+        "name": "大地護生",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "heal",
+            "count": 7
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.42,
+            "turns": 2
+          },
+          {
+            "type": "heal",
+            "fraction": 0.2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "ME03_L",
+        "name": "群山之母",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.55,
+            "target": "team"
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.28,
+            "target": "team"
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "ME03_P",
+        "name": "岩根庇護",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.15,
+            "condition": {
+              "min_matched_orbs": {
+                "heal": 3
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ME04",
+      "name": "沙馬什",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 358,
+          "attack": 168,
+          "recovery": 49
+        },
+        "max_level": {
+          "hp": 2864,
+          "attack": 1512,
+          "recovery": 294
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/ME04.jpg",
+        "icon": "res://assets/visual/ME04.jpg",
+        "custom_asset_key": "ME04"
+      },
+      "series": "美索不達米亞",
+      "active_skill": {
+        "id": "ME04_A",
+        "name": "日輪正序",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 6
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "light",
+            "count": 6
+          },
+          {
+            "type": "attack_buff",
+            "multiplier": 1.6,
+            "target": "team",
+            "turns": 2,
+            "condition": {
+              "min_natural_combo": 5
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "ME04_L",
+        "name": "日晷裁決",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.6,
+            "target": "team"
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.45,
+            "target": "team",
+            "condition": {
+              "min_natural_combo": 5
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "ME04_P",
+        "name": "日光衡量",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.3,
+            "condition": {
+              "min_natural_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ME05",
+      "name": "埃列什基伽勒",
+      "element": "dark",
+      "race": "god",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 353,
+          "attack": 175,
+          "recovery": 41
+        },
+        "max_level": {
+          "hp": 2824,
+          "attack": 1575,
+          "recovery": 246
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/ME05.jpg",
+        "icon": "res://assets/visual/ME05.jpg",
+        "custom_asset_key": "ME05"
+      },
+      "series": "美索不達米亞",
+      "active_skill": {
+        "id": "ME05_A",
+        "name": "冥門獻契",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.3,
+            "turns": 2
+          },
+          {
+            "type": "attack_buff",
+            "multiplier": 1.6,
+            "target": "team",
+            "turns": 2,
+            "condition": {
+              "max_hp_fraction": 0.55
+            }
+          },
+          {
+            "type": "heal",
+            "fraction": 0.12
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "ME05_L",
+        "name": "黃泉領域",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.65,
+            "target": "team"
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.5,
+            "target": "team",
+            "condition": {
+              "max_hp_fraction": 0.55
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "ME05_P",
+        "name": "冥河回響",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.4,
+            "condition": {
+              "max_hp_fraction": 0.55
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "MC01",
+      "name": "深藍機兵",
+      "element": "water",
+      "race": "construct",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 383,
+          "attack": 157,
+          "recovery": 44
+        },
+        "max_level": {
+          "hp": 3064,
+          "attack": 1413,
+          "recovery": 264
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MC01.jpg",
+        "icon": "res://assets/visual/MC01.jpg",
+        "custom_asset_key": "MC01"
+      },
+      "series": "星界機械",
+      "active_skill": {
+        "id": "MC01_A",
+        "name": "藍核供能",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 6
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "water",
+            "count": 5
+          },
+          {
+            "type": "recharge_allies",
+            "amount": 1
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MC01_L",
+        "name": "深海陣列",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.2,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.48,
+            "target": "team",
+            "condition": {
+              "all_team_race": "construct"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "MC01_P",
+        "name": "冷流電容",
+        "effects": [
+          {
+            "type": "passive_energy",
+            "cap": 3,
+            "multiplier": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "MC02",
+      "name": "赤焰核心",
+      "element": "fire",
+      "race": "construct",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 360,
+          "attack": 174,
+          "recovery": 30
+        },
+        "max_level": {
+          "hp": 2880,
+          "attack": 1566,
+          "recovery": 180
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MC02.jpg",
+        "icon": "res://assets/visual/MC02.jpg",
+        "custom_asset_key": "MC02"
+      },
+      "series": "星界機械",
+      "active_skill": {
+        "id": "MC02_A",
+        "name": "熱核爆震",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "direct_damage",
+            "element": "fire",
+            "multiplier": 3.7
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "fire",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MC02_L",
+        "name": "燃燒矩陣",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.15,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.5,
+            "target": "team",
+            "condition": {
+              "all_team_race": "construct"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "MC02_P",
+        "name": "熔爐電容",
+        "effects": [
+          {
+            "type": "passive_energy",
+            "cap": 3,
+            "multiplier": 0.65
+          }
+        ]
+      }
+    },
+    {
+      "id": "MC03",
+      "name": "森林構裝體",
+      "element": "wood",
+      "race": "construct",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 423,
+          "attack": 144,
+          "recovery": 62
+        },
+        "max_level": {
+          "hp": 3384,
+          "attack": 1296,
+          "recovery": 372
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MC03.jpg",
+        "icon": "res://assets/visual/MC03.jpg",
+        "custom_asset_key": "MC03"
+      },
+      "series": "星界機械",
+      "active_skill": {
+        "id": "MC03_A",
+        "name": "青藤修復",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "wood",
+            "count": 5
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.35,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MC03_L",
+        "name": "綠核壁壘",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.28,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.4,
+            "target": "team",
+            "condition": {
+              "all_team_race": "construct"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "MC03_P",
+        "name": "光合電容",
+        "effects": [
+          {
+            "type": "passive_energy",
+            "cap": 3,
+            "multiplier": 0.45
+          }
+        ]
+      }
+    },
+    {
+      "id": "MC04",
+      "name": "天穹機神",
+      "element": "light",
+      "race": "construct",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 368,
+          "attack": 165,
+          "recovery": 43
+        },
+        "max_level": {
+          "hp": 2944,
+          "attack": 1485,
+          "recovery": 258
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MC04.jpg",
+        "icon": "res://assets/visual/MC04.jpg",
+        "custom_asset_key": "MC04"
+      },
+      "series": "星界機械",
+      "active_skill": {
+        "id": "MC04_A",
+        "name": "天穹同步",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "recharge_allies",
+            "amount": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "light",
+            "count": 4
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MC04_L",
+        "name": "星軌協議",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.18,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.45,
+            "target": "team",
+            "condition": {
+              "all_team_race": "construct"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "MC04_P",
+        "name": "天空電容",
+        "effects": [
+          {
+            "type": "passive_energy",
+            "cap": 3,
+            "multiplier": 0.55
+          }
+        ]
+      }
+    },
+    {
+      "id": "MC05",
+      "name": "虛空機皇",
+      "element": "dark",
+      "race": "construct",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 363,
+          "attack": 172,
+          "recovery": 35
+        },
+        "max_level": {
+          "hp": 2904,
+          "attack": 1548,
+          "recovery": 210
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/MC05.jpg",
+        "icon": "res://assets/visual/MC05.jpg",
+        "custom_asset_key": "MC05"
+      },
+      "series": "星界機械",
+      "active_skill": {
+        "id": "MC05_A",
+        "name": "奇點重壓",
+        "cooldown_turns": 8,
+        "effects": [
+          {
+            "type": "enemy_defense_reduction",
+            "fraction": 0.25,
+            "turns": 2
+          },
+          {
+            "type": "enhance_orbs",
+            "element": "dark",
+            "count": 7
+          },
+          {
+            "type": "attack_buff",
+            "multiplier": 1.3,
+            "target": {
+              "race": "construct"
+            },
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "MC05_L",
+        "name": "虛空聯網",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.15,
+            "target": {
+              "race": "construct"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.55,
+            "target": "team",
+            "condition": {
+              "all_team_race": "construct"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "MC05_P",
+        "name": "暗核電容",
+        "effects": [
+          {
+            "type": "passive_energy",
+            "cap": 3,
+            "multiplier": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "WB01",
+      "name": "霜海白狼",
+      "element": "water",
+      "race": "beast",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 360,
+          "attack": 155,
+          "recovery": 49
+        },
+        "max_level": {
+          "hp": 2880,
+          "attack": 1395,
+          "recovery": 294
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/WB01.jpg",
+        "icon": "res://assets/visual/WB01.jpg",
+        "custom_asset_key": "WB01"
+      },
+      "series": "荒野獸靈",
+      "active_skill": {
+        "id": "WB01_A",
+        "name": "霜牙連獵",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "create_orbs",
+            "element": "water",
+            "count": 7
+          },
+          {
+            "type": "extra_attack",
+            "multiplier": 0.5,
+            "hits": 1,
+            "turns": 2,
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "WB01_L",
+        "name": "霜原狼群",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.2,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.4,
+            "target": "team",
+            "condition": {
+              "all_team_race": "beast"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "WB01_P",
+        "name": "冰牙伏擊",
+        "effects": [
+          {
+            "type": "passive_followup",
+            "multiplier": 0.5,
+            "hits": 1,
+            "condition": {
+              "min_groups": {
+                "water": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WB02",
+      "name": "赤炎獅王",
+      "element": "fire",
+      "race": "beast",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 337,
+          "attack": 172,
+          "recovery": 35
+        },
+        "max_level": {
+          "hp": 2696,
+          "attack": 1548,
+          "recovery": 210
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/WB02.jpg",
+        "icon": "res://assets/visual/WB02.jpg",
+        "custom_asset_key": "WB02"
+      },
+      "series": "荒野獸靈",
+      "active_skill": {
+        "id": "WB02_A",
+        "name": "獅焰猛撲",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "attack_buff",
+            "multiplier": 1.6,
+            "target": {
+              "race": "beast"
+            },
+            "turns": 2,
+            "condition": {
+              "min_combo": 5
+            }
+          },
+          {
+            "type": "create_orbs",
+            "element": "fire",
+            "count": 5
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "WB02_L",
+        "name": "赤獅王權",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.18,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.48,
+            "target": "team",
+            "condition": {
+              "all_team_race": "beast"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "WB02_P",
+        "name": "烈爪狂獵",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.4,
+            "condition": {
+              "min_combo": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WB03",
+      "name": "蒼林古鹿",
+      "element": "wood",
+      "race": "beast",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 400,
+          "attack": 142,
+          "recovery": 67
+        },
+        "max_level": {
+          "hp": 3200,
+          "attack": 1278,
+          "recovery": 402
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/WB03.jpg",
+        "icon": "res://assets/visual/WB03.jpg",
+        "custom_asset_key": "WB03"
+      },
+      "series": "荒野獸靈",
+      "active_skill": {
+        "id": "WB03_A",
+        "name": "古林奔護",
+        "cooldown_turns": 6,
+        "effects": [
+          {
+            "type": "heal",
+            "fraction": 0.3
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.35,
+            "turns": 2
+          },
+          {
+            "type": "create_orbs",
+            "element": "wood",
+            "count": 4
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "WB03_L",
+        "name": "鹿王之森",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.3,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.35,
+            "target": "team",
+            "condition": {
+              "all_team_race": "beast"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "WB03_P",
+        "name": "枝角護生",
+        "effects": [
+          {
+            "type": "passive_guard",
+            "fraction": 0.15,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WB04",
+      "name": "聖翼獅鷲",
+      "element": "light",
+      "race": "beast",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 345,
+          "attack": 163,
+          "recovery": 48
+        },
+        "max_level": {
+          "hp": 2760,
+          "attack": 1467,
+          "recovery": 288
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/WB04.jpg",
+        "icon": "res://assets/visual/WB04.jpg",
+        "custom_asset_key": "WB04"
+      },
+      "series": "荒野獸靈",
+      "active_skill": {
+        "id": "WB04_A",
+        "name": "聖翼疾斬",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "extend_move_time",
+            "seconds": 2.0,
+            "turns": 2
+          },
+          {
+            "type": "extra_attack",
+            "multiplier": 0.6,
+            "hits": 1,
+            "turns": 2,
+            "condition": {
+              "min_groups": {
+                "light": 2
+              }
+            }
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "WB04_L",
+        "name": "天翔群翼",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.2,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.43,
+            "target": "team",
+            "condition": {
+              "all_team_race": "beast"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "WB04_P",
+        "name": "高空俯襲",
+        "effects": [
+          {
+            "type": "passive_followup",
+            "multiplier": 0.6,
+            "hits": 1,
+            "condition": {
+              "min_groups": {
+                "light": 2
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "WB05",
+      "name": "幽冥魔狐",
+      "element": "dark",
+      "race": "beast",
+      "rarity": 6,
+      "max_level": 99,
+      "stats": {
+        "level_1": {
+          "hp": 340,
+          "attack": 170,
+          "recovery": 40
+        },
+        "max_level": {
+          "hp": 2720,
+          "attack": 1530,
+          "recovery": 240
+        }
+      },
+      "art": {
+        "portrait": "res://assets/visual/WB05.jpg",
+        "icon": "res://assets/visual/WB05.jpg",
+        "custom_asset_key": "WB05"
+      },
+      "series": "荒野獸靈",
+      "active_skill": {
+        "id": "WB05_A",
+        "name": "幽狐絕地",
+        "cooldown_turns": 7,
+        "effects": [
+          {
+            "type": "attack_buff",
+            "multiplier": 1.65,
+            "target": "team",
+            "turns": 2,
+            "condition": {
+              "max_hp_fraction": 0.5
+            }
+          },
+          {
+            "type": "damage_reduction",
+            "fraction": 0.4,
+            "turns": 2
+          }
+        ]
+      },
+      "leader_skill": {
+        "id": "WB05_L",
+        "name": "暗夜獸群",
+        "effects": [
+          {
+            "type": "attack_multiplier",
+            "multiplier": 1.7,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "hp_multiplier",
+            "multiplier": 1.15,
+            "target": {
+              "race": "beast"
+            }
+          },
+          {
+            "type": "conditional_attack_multiplier",
+            "multiplier": 1.5,
+            "target": "team",
+            "condition": {
+              "all_team_race": "beast"
+            }
+          }
+        ]
+      },
+      "passive_skill": {
+        "id": "WB05_P",
+        "name": "危命獵影",
+        "effects": [
+          {
+            "type": "passive_attack",
+            "multiplier": 1.5,
+            "condition": {
+              "max_hp_fraction": 0.45
+            }
+          }
+        ]
+      }
     }
+
   ]
 }
