@@ -1,0 +1,118 @@
+"""Isolated mobile-size production browser checkpoint smoke test."""
+import io
+import json
+import os
+import pathlib
+import time
+import urllib.request
+
+from PIL import Image, ImageChops, ImageStat
+from playwright.sync_api import sync_playwright
+
+BASE = "https://lucypigr.github.io/Game-bridge2-tower/"
+KEY = "astral-relics-game-bridge2-profile-v1"
+TARGET = os.environ.get("TARGET_VERSION", "1.14.0")
+out = pathlib.Path("web-smoke")
+out.mkdir(exist_ok=True)
+# Deployment is a separate workflow; wait for the expected release, not the old site.
+for _ in range(48):
+    try:
+        with urllib.request.urlopen(BASE + "version.json?smoke=" + str(time.time_ns()), timeout=15) as response:
+            version = json.load(response)
+        if version["version"] == TARGET:
+            break
+    except Exception as error:
+        print("Waiting for Pages:", error, flush=True)
+    time.sleep(10)
+else:
+    raise AssertionError("Expected Pages version did not become available")
+url = BASE + version["path"]
+print("Testing", url, version["commit"], flush=True)
+# Legacy v1 fixture created from the known six starters, no user data.
+team = ["W001", "F001", "G001", "L001", "D001", "W002"]
+fixture = dict(version=1, owned=team, team=team, leader=team[0], gold=0, clears=0,
+               adventure_clears={f"M{i:02}": True for i in range(1, 9)})
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"),
+                                 headless=True, args=["--no-sandbox", "--disable-dev-shm-usage",
+                                 "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+    context = browser.new_context(viewport={"width": 540, "height": 960}, device_scale_factor=1,
+                                  is_mobile=True, has_touch=True)
+    context.add_init_script(
+        f"if (!localStorage.getItem({json.dumps(KEY)})) "
+        f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(fixture))});")
+    page = context.new_page()
+    page.on("pageerror", lambda err: print("PAGE ERROR", err, flush=True))
+    page.on("console", lambda msg: print("CONSOLE", msg.type, msg.text[:800], flush=True)
+            if msg.type in ("error", "warning") else None)
+
+    def ready():
+        page.locator("#status").wait_for(state="hidden", timeout=150_000)
+        page.wait_for_timeout(1700)
+        assert page.locator("#canvas").is_visible(), "Godot canvas not visible"
+
+    def position(x, y):
+        rect = page.locator("#canvas").bounding_box()
+        return rect["x"] + rect["width"] * x / 540, rect["y"] + rect["height"] * y / 960
+
+    def tap(x, y):
+        page.touchscreen.tap(*position(x, y))
+        page.wait_for_timeout(450)
+
+    def save():
+        return page.evaluate(f"JSON.parse(localStorage.getItem({json.dumps(KEY)}))")
+
+    def capture(name):
+        return page.screenshot(path=str(out / f"{name}.png"))
+
+    page.goto(url, wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    tap(362, 178)
+    tap(413, 106)
+    capture("tower-menu")
+    tap(396, 922)
+    page.wait_for_function(f"JSON.parse(localStorage.getItem({json.dumps(KEY)})).challenge_run?.mode === 'tower'",
+                           timeout=15_000)
+    first = save()["challenge_run"]
+    assert first["floor"] == 1 and first["cleared"] == 0 and len(first["state"]["cells"]) == 30
+    page.wait_for_timeout(700)
+    before = capture("tower-floor-before")
+    # Choose an adjacent swap that cannot form a match on the checkpoint board.
+    cells = first["state"]["cells"]
+    def has_match(v):
+        return any(v[r*6+c] == v[r*6+c+1] == v[r*6+c+2] for r in range(5) for c in range(4)) or any(
+            v[r*6+c] == v[(r+1)*6+c] == v[(r+2)*6+c] for r in range(3) for c in range(6))
+    pair = None
+    for i in range(30):
+        if i % 6 == 5 or cells[i] == cells[i+1]:
+            continue
+        trial = cells.copy()
+        trial[i], trial[i+1] = trial[i+1], trial[i]
+        if not has_match(trial):
+            pair = i, i+1
+            break
+    assert pair is not None
+    cdp = context.new_cdp_session(page)
+    coords = [position(65 + (i % 6)*82, 511 + (i//6)*82) for i in pair]
+    cdp.send("Input.dispatchTouchEvent", {"type":"touchStart","touchPoints":[{"x":coords[0][0],"y":coords[0][1]}]})
+    cdp.send("Input.dispatchTouchEvent", {"type":"touchMove","touchPoints":[{"x":coords[1][0],"y":coords[1][1]}]})
+    cdp.send("Input.dispatchTouchEvent", {"type":"touchEnd","touchPoints":[]})
+    page.wait_for_timeout(2800)
+    changed = capture("tower-floor-after-drag")
+    assert save()["challenge_run"] == first, "In-progress turn overwrote floor-start checkpoint"
+    page.reload(wait_until="domcontentloaded", timeout=90_000)
+    ready()
+    capture("resume-home")
+    tap(270, 703)
+    page.wait_for_timeout(700)
+    after = capture("tower-floor-restored")
+    assert save()["challenge_run"] == first, "Refresh changed persistent floor checkpoint"
+    # The board region should be visibly restored, not merely present in storage.
+    def board(data):
+        return Image.open(io.BytesIO(data)).convert("RGB").crop((24, 470, 516, 878))
+    delta_changed = sum(ImageStat.Stat(ImageChops.difference(board(before), board(changed))).mean)/3
+    delta_restored = sum(ImageStat.Stat(ImageChops.difference(board(before), board(after))).mean)/3
+    print("Board delta after touch:", delta_changed, "after reload:", delta_restored, flush=True)
+    assert delta_changed > 0.5 and delta_restored < 1.0, "Touch did not change board or restored board differs"
+    print("PASS: actual mobile-size Web touch, reload, localStorage, deterministic floor restoration", flush=True)
+    browser.close()
