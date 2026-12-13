@@ -432,4 +432,46 @@ with sync_playwright() as pw:
     ready()
     assert save()["adventure_clears"].get("LAW01") and save()["gold"]==rewarded
     print("PASS: law trial, rendered route guide, actual touchscreen clears, settlement and save reload",flush=True)
+    # New V1.20 first-turn trial: use the rendered path, including relocated ice.
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(law_fixture))})")
+    page.reload(wait_until="domcontentloaded", timeout=90000)
+    ready()
+    tap(362,178)
+    tap(238,106)
+    tap(270,655)
+    capture("v120-extreme-detail")
+    tap(396,922)
+    page.wait_for_timeout(1200)
+    capture("v120-first-turn")
+    tap(270,32)
+    puzzle=Image.open(io.BytesIO(capture("v120-first-turn-guide"))).convert("RGB")
+    route=[]
+    for step in range(30):
+        ox=53+(step%10)*43
+        oy=535+(step//10)*37
+        cells=[]
+        for cell in range(30):
+            r,g,b=puzzle.getpixel((ox+(cell%6)*5+2,oy+(cell//6)*5+2))
+            if r<160 and g>220 and b>175: cells.append(cell)
+        if not cells: break
+        assert len(cells)==1,(step,cells)
+        route.append(cells[0])
+    assert len(route)>1,"First-turn puzzle route unavailable"
+    tap(270,739)
+    coords=[position(65+82*(i%6),511+82*(i//6)) for i in route]
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":coords[0][0],"y":coords[0][1]}]})
+    for x,y in coords[1:]:
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x,"y":y}]})
+        page.wait_for_timeout(55)
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+    page.wait_for_timeout(900)
+    capture("v120-real-combo")
+    page.wait_for_timeout(5500)
+    capture("v120-after-combo")
+    print("PASS: V1.20 actual first-turn route touch over frozen board",route,flush=True)
+    for size in [(390,844),(360,780)]:
+        page.set_viewport_size({"width":size[0],"height":size[1]})
+        page.wait_for_timeout(500)
+        assert page.locator("#canvas").is_visible()
+        capture(f"v120-mobile-{size[0]}x{size[1]}")
     browser.close()

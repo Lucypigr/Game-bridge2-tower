@@ -5,7 +5,14 @@ on:
     paths:
       - '.github/workflows/challenge-browser.yml'
       - '.github/scripts/challenge_web_smoke.py'
+      - 'scripts/**'
+      - 'data/**'
+      - 'assets/**'
+      - 'project.godot'
   workflow_dispatch:
+concurrency:
+  group: challenge-browser
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

@@ -67,6 +67,17 @@ func _run():
 		check(good.first_combo>=threshold and b._adventure_shield("normal",good)==1.0,"actual first turn success")
 		b.resolve(records)
 		check(Law.guards(b.enemy).is_empty(),"successful trial expires")
+	# Real extreme-stage configuration includes freezing. Verify many RNG states,
+	# not just a dummy without its entry marks.
+	for stage_id in ["X03","X04"]:
+		var stage=A.get_stage(stage_id)
+		for seed in range(80):
+			b=fight(P.STARTERS,stage.floors)
+			board.reset(seed)
+			b.entry_marks(board)
+			check(not Law.candidate(board,Law.guards(b.enemy),board.law_route).is_empty(),"real first-turn floor route "+stage_id+" seed "+str(seed))
+			if stage_id=="X04":
+				check(board.marks.count(Board.Mark.FROZEN)==3,"three frozen marks preserved")
 	var phases={"type":"alternate","value":0,"options":[{"type":"first_exact","value":3},{"type":"colors","value":3}]}
 	b=fight(P.STARTERS,[dummy([phases])])
 	check(Law.guards(b.enemy)[0].type=="first_exact","initial alternate")

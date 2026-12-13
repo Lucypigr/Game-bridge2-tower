@@ -426,6 +426,16 @@ func entry_marks(board) -> void:
 	var mark=int(encounters[floor_index].get("entry_mark",0))
 	if mark>0:
 		board.add_marks(mark,3)
+	# First-turn challenge routes must remain physically draggable. Relocate
+	# frozen cells off the provided route instead of removing their hazard.
+	if not enemy.get("law",false) and not board.law_route.is_empty():
+		var blocked: Array=range(30).filter(func(i): return i in board.law_route and board.mark_at(i)==Board.Mark.FROZEN)
+		var available=range(30).filter(func(i):return not i in board.law_route and board.mark_at(i)==Board.Mark.NORMAL)
+		for i in blocked:
+			board.set_mark(i,Board.Mark.NORMAL)
+			if not available.is_empty():
+				var target: int=available.pop_at(board.rng.randi_range(0,available.size()-1))
+				board.set_mark(target,Board.Mark.FROZEN)
 	if encounters[floor_index].get("entry_enhanced",false):
 		board.add_marks(Board.Mark.ENHANCED,4)
 	for guard in Law.guards(enemy):
