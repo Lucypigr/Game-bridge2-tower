@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -24,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/configure-pages@v5
       - name: Install Godot and Web template
         shell: bash
@@ -56,7 +59,38 @@ jobs:
           timeout 90s godot --headless --script res://tests/law_test.gd
           timeout 90s godot --headless --script res://tests/balance20_test.gd
           timeout 90s godot --headless --script res://tests/balance20_probe.gd
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install preview optimization dependencies
+        run: |
+          python -m pip install --only-binary=:all: pillow==11.1.0
+      - name: Verify same-source V1.20 screenshot reuse
+        if: github.event.head_commit.message == 'Release V1.20.0 reuse verified screenshots with Python 3.12'
+        run: |
+          test "$(git rev-parse HEAD^)" = "f23a2e4329a3ae0db3aaeb4b26d7e00cd0e1e2dd"
+          git diff --exit-code HEAD^ HEAD -- scripts data assets tests main.tscn project.godot export_presets.cfg
+      - name: Reuse identical-source actual screenshot artifact
+        id: verified_screenshots
+        if: github.event.head_commit.message == 'Release V1.20.0 reuse verified screenshots with Python 3.12'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: v120-full-resolution-screenshots
+          run-id: 49159411924
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}
+      - name: Validate restored screenshot artifact
+        id: restored_screenshots
+        if: steps.verified_screenshots.outcome == 'success'
+        continue-on-error: true
+        run: |
+          test -s "$RUNNER_TEMP/relic-battle.png"
+          test -s "$RUNNER_TEMP/relic-fantasy_combo.png"
+          test "$(find "$RUNNER_TEMP" -maxdepth 1 -name 'relic-*.png' -size +0c | wc -l)" -eq 64
       - name: Render actual game screenshot
+        if: steps.restored_screenshots.outcome != 'success'
+
         shell: bash
         run: |
           export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/relic-battle.png"
@@ -153,9 +187,7 @@ jobs:
           done
           # The original snapshots are retained as a separate Actions artifact.
           # Reduce public preview size, not runtime resources or game quality.
-          python3 -m venv "$RUNNER_TEMP/preview-tools"
-          "$RUNNER_TEMP/preview-tools/bin/pip" -q install pillow==11.1.0
-          "$RUNNER_TEMP/preview-tools/bin/python" - "$release_dir" <<'PY'
+          python - "$release_dir" <<'PY'
           from pathlib import Path
           from PIL import Image
           import sys
