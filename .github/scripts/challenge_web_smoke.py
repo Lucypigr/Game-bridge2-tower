@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.18.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.19.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -43,6 +43,8 @@ with sync_playwright() as pw:
         f"if (!localStorage.getItem({json.dumps(KEY)})) "
         f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(fixture))});")
     page = context.new_page()
+    page.on("response", lambda response: print("HTTP",response.status,response.url,flush=True) if response.status>=400 else None)
+    page.on("requestfailed", lambda request: print("REQUEST FAILED",request.url,request.failure,flush=True))
     page.on("pageerror", lambda err: print("PAGE ERROR", err, flush=True))
     page.on("console", lambda msg: print("CONSOLE", msg.type, msg.text[:800], flush=True)
             if msg.type in ("error", "warning") else None)
@@ -366,4 +368,68 @@ with sync_playwright() as pw:
     assert save()["team"][0]=="HM01" and "HM01" in save()["owned"]
     assert save()["challenge_run"]==gods_start["challenge_run"]
     print("PASS: new series summon, card details, equip, opening CD, controlled ready-skill touch, save/reload",flush=True)
+    # Live law trial: read the in-game route guide from the rendered canvas,
+    # then perform genuine continuous touchscreen drags, never set battle HP.
+    law_team=["IN01","IN02","IN03","IN04","IN05","GH01"]
+    law_owned=team+law_team
+    law_fixture=dict(version=3,owned=law_owned,team=law_team,leader=law_team[0],
+                     gold=1000,clears=0,adventure_clears={f"M{i:02}":True for i in range(1,17)},
+                     growth={cid:dict(level=(85 if cid in law_team else 1),xp=0,evolved=False) for cid in law_owned},
+                     presets=[dict(name=f"隊伍 {i+1}",team=law_team,leader=law_team[0],resonance="") for i in range(5)],
+                     preset_index=0)
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(law_fixture))})")
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    ready()
+    tap(362,178)
+    tap(458,43)
+    capture("law-list")
+    tap(270,265)
+    capture("law-detail")
+    tap(396,922)
+    page.wait_for_timeout(1200)
+    capture("law-runes")
+    cdp=context.new_cdp_session(page)
+    def read_route():
+        tap(270,32)
+        data=capture("law-enemy-help")
+        im=Image.open(io.BytesIO(data)).convert("RGB")
+        route=[]
+        for step in range(20):
+            ox=53+(step%10)*43
+            oy=566+(step//10)*37
+            cells=[]
+            for cell in range(30):
+                r,g,b=im.getpixel((ox+(cell%6)*5+2,oy+(cell//6)*5+2))
+                if r<160 and g>220 and b>175: cells.append(cell)
+            if not cells: break
+            assert len(cells)==1,(step,cells)
+            route.append(cells[0])
+        assert len(route)>1, "Legal route guide unavailable"
+        tap(270,739)
+        return route
+    def law_drag(route):
+        coords=[position(65+82*(i%6),511+82*(i//6)) for i in route]
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":coords[0][0],"y":coords[0][1]}]})
+        for x,y in coords[1:]:
+            cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x,"y":y}]})
+            page.wait_for_timeout(55)
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        page.wait_for_timeout(5500)
+    for turn in range(16):
+        if save()["adventure_clears"].get("LAW01"): break
+        route=read_route()
+        print("LAW TOUCH ROUTE",turn,route,flush=True)
+        law_drag(route)
+        capture(f"law-turn-{turn+1}")
+    assert save()["adventure_clears"].get("LAW01"), "Actual law trial failed to settle"
+    result_image=capture("law-result")
+    rewarded=save()["gold"]
+    tap(270,899)
+    home_image=capture("law-home")
+    assert region_delta(result_image,home_image,(24,24,516,700))>5, "Result confirm did not return to the tower"
+    assert save()["gold"]==rewarded, "Result confirm changed rewards"
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    ready()
+    assert save()["adventure_clears"].get("LAW01") and save()["gold"]==rewarded
+    print("PASS: law trial, rendered route guide, actual touchscreen clears, settlement and save reload",flush=True)
     browser.close()

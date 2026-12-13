@@ -47,6 +47,13 @@ static func capture(b, board) -> Dictionary:
 	state=state.duplicate(true)
 	state.cells=board.cells.duplicate()
 	state.marks=board.marks.duplicate()
+	state.races=board.races.duplicate()
+	state.terrain=board.terrain.duplicate()
+	state.law_route=board.law_route.duplicate()
+	if b.enemy.get("law",false):
+		state.law_enemies=b.enemy_states().duplicate(true)
+		state.law_target=b.target_index
+		state.law_prepared_turn=b.law_prepared_turn
 	state.rng=str(board.rng.state)
 	return state
 static func restore_state(b, board, state: Dictionary) -> void:
@@ -65,6 +72,14 @@ static func restore_state(b, board, state: Dictionary) -> void:
 	b.match_streaks.assign(state.match_streaks)
 	board.cells.assign(state.cells)
 	board.marks.assign(state.marks)
+	board.races.assign(state.get("races",[]))
+	board.terrain.assign(state.get("terrain",[]))
+	board.ensure_layers()
+	board.law_route.assign(state.get("law_route",[]))
+	if b.enemy.get("law",false) and state.get("law_enemies",[]) is Array and not state.get("law_enemies",[]).is_empty():
+		b.law_prepared_turn=int(state.get("law_prepared_turn",b.run_turns))
+		b.enemies.assign(state.law_enemies)
+		b._use_target(clampi(int(state.get("law_target",0)),0,b.enemies.size()-1))
 	board.rng.state=str(state.rng).to_int()
 	board.burn_touches=0
 static func rest(b, board, choice: int) -> bool:
@@ -104,6 +119,15 @@ static func valid_run(run: Dictionary, owned: Array) -> bool:
 		if not s.get(key) is Array or s[key].size()!=6: return false
 	for key in ["cells","marks"]:
 		if not s.get(key) is Array or s[key].size()!=30: return false
+	for key in ["races","terrain"]:
+		if s.has(key):
+			if not s[key] is Array or s[key].size()!=30: return false
+			for v in s[key]:
+				if not (v is int or v is float) or int(v)!=v or int(v)<0 or int(v)>(7 if key=="races" else 2): return false
+	if s.has("law_route"):
+		if not s.law_route is Array or s.law_route.size()>30: return false
+		for v in s.law_route:
+			if not (v is int or v is float) or int(v)!=v or int(v)<0 or int(v)>29: return false
 	for v in s.cells:
 		if int(v)<0 or int(v)>5: return false
 	for v in s.marks:

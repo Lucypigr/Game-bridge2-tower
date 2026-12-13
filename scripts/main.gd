@@ -119,9 +119,10 @@ const ADV_BACK=Rect2(24,898,236,48)
 const ADV_START=Rect2(276,898,240,48)
 const ADV_FLOOR_PREV=Rect2(28,596,80,40)
 const ADV_FLOOR_NEXT=Rect2(432,596,80,40)
-const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境","星辰試煉塔","無限迴廊","覺醒聖域"]
+const LawRules=preload("res://scripts/law.gd")
+const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境","星辰試煉塔","無限迴廊","覺醒聖域","法則試煉"]
 const MAIN_CHAPTERS=["星痕邊境","破碎王國","神代遺跡","星海深處"]
-const ADV_KEYS=["main","","resource","extreme","legacy","tower","infinite","awakening"]
+const ADV_KEYS=["main","","resource","extreme","legacy","tower","infinite","awakening","law"]
 var adventure_open=false
 var adventure_category=0
 var legacy_page=0
@@ -484,7 +485,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf"),preload("res://assets/visual/astral_gods.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf"),preload("res://assets/visual/astral_gods.otf"),preload("res://assets/visual/astral_law.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -1858,7 +1859,7 @@ func _resolve() -> void:
 			for i in group:
 				if model.mark_at(i)==Board.Mark.ENHANCED:
 					enhanced+=1
-			turn_groups.append({"type":model.cells[group[0]],"size":group.size(),"enhanced":enhanced,"wave":cascades-1})
+			turn_groups.append(model.group_record(group,cascades-1))
 			combo+=1
 			play_asset_sound("match",minf(1.5,1.0+0.06*(combo-1)))
 			combo_age=0.0
@@ -1881,7 +1882,13 @@ func _resolve() -> void:
 		drops.clear()
 	if not model.is_full() or not model.matches().is_empty():
 		var saved_burn_touches = model.burn_touches
-		model.reset(model.rng.randi() if not long_mode.is_empty() else -1)
+		var saved_terrain=model.terrain.duplicate()
+		var saved_races=model.races.duplicate()
+		var special=bool(battle.enemy.get("law",false))
+		model.reset(model.rng.randi() if not long_mode.is_empty() or special else -1)
+		if special:
+			model.terrain.assign(saved_terrain)
+			model.races.assign(saved_races)
 		model.burn_touches=saved_burn_touches
 	drops.clear()
 	flash.clear()
@@ -1891,11 +1898,21 @@ func _resolve() -> void:
 	model.thaw()
 	battle.resolve(turn_groups,burn_damage)
 	_show_resonance_feedback(battle.resonance_event)
+	var law_text=[]
+	var race_code=int(battle.last.get("race_effect",{}).get("code",0))
+	if race_code>0: law_text.append(Board.RACE_NAMES[race_code]+"族印記 · "+["","冷卻-1","攻擊+15%","攻擊+20%","護盾8%","追擊20%","回血5%","蓄能+1"][race_code])
+	if battle.last.terrain_heal>0: law_text.append("星光 +%d" % battle.last.terrain_heal)
+	if battle.last.terrain_damage>0: law_text.append("裂痕 -%d" % battle.last.terrain_damage)
+	if not law_text.is_empty(): _show_resonance_feedback(" · ".join(law_text))
 	combo=int(battle.last.get("effective_combo",combo))
 	await _animate_combat()
 	if epoch!=combat_epoch: return
+	if battle.outcome=="active" and battle.phase_event.is_empty():
+		battle.prepare_law_turn(model,not turn_groups.is_empty())
 	await _finish_encounter()
 	if epoch!=combat_epoch: return
+	if not model.law_notice.is_empty(): status=model.law_notice
+
 	if not model.is_full():
 		model.repair_empty()
 		if not model.matches().is_empty():
@@ -2008,7 +2025,7 @@ func _animate_combat() -> void:
 		play_asset_sound("heal")
 		await get_tree().create_timer(0.08).timeout
 		if epoch!=combat_epoch: return
-	var burned=int(battle.last.get("burn_damage",0))
+	var burned=int(battle.last.get("burn_damage",0))+int(battle.last.get("terrain_damage",0))
 	if burned>0:
 		shown_team_hp=maxi(0,shown_team_hp-burned)
 		_start_fx("hurt",burned)
@@ -2290,11 +2307,22 @@ func _draw() -> void:
 	if not floor_banner.is_empty():
 		_center_text(floor_banner,Vector2(272,166),30,Color("#0b1520"))
 		_center_text(floor_banner,Vector2(270,164),30,GOLD)
+	if battle.enemy.get("law",false) and not battle.enemy.get("guards",[]).is_empty():
+		_panel(Rect2(84,45,372,21),Color(0.06,0.10,0.16,0.9),Color("#806e4e"),4)
+		_detail_fit_text("法則 · "+Adventure.guard_label(LawRules.guards(battle.enemy)[0]),92,60,354,13,GOLD)
 	# The original board geometry and state machine are unchanged.
 	_plate(Rect2(16,462,508,426),Color("#1d211f"),Color("#b99b66"),true)
 	for i in range(model.cells.size()):
 		var rect=Rect2(ORIGIN+Vector2(i%Board.W,(i/Board.W))*CELL+Vector2(2,2),Vector2(CELL-4,CELL-4))
 		_panel(rect,Color("#2e302b") if (i%Board.W+i/Board.W)%2==0 else Color("#222722"),Color("#4c4939"),5)
+		if model.terrain_at(i)>0:
+			var tint=Color("#f18b75") if model.terrain_at(i)==Board.Terrain.RIFT else Color("#f7dc83")
+			draw_rect(rect.grow(-1),tint, false,4 if flash.has(i) else 2)
+			var p=rect.position+Vector2(4,4)
+			if model.terrain_at(i)==Board.Terrain.RIFT:
+				draw_polyline(PackedVector2Array([p+Vector2(0,15),p+Vector2(9,4),p+Vector2(15,13),p+Vector2(24,0)]),tint,3,true)
+			else:
+				draw_polyline(PackedVector2Array([p+Vector2(9,0),p+Vector2(12,7),p+Vector2(19,9),p+Vector2(12,12),p+Vector2(9,19),p+Vector2(6,12),p+Vector2(0,9),p+Vector2(6,7),p+Vector2(9,0)]),tint,2,true)
 	for i in range(model.cells.size()):
 		if model.cells[i]<0 or i==selected:
 			continue
@@ -2325,6 +2353,7 @@ func _draw() -> void:
 		if radius>4.0:
 			_orb(pos,model.cells[i],radius,flash.has(i),squash)
 			_draw_mark(pos,model.mark_at(i),radius)
+			_draw_race(pos,model.race_at(i),radius)
 			if i in skill_flash and time_clock<skill_flash_until:
 				draw_arc(pos,39,0,TAU,40,Color(GOLD,clampf((skill_flash_until-time_clock)/0.6,0,1)),3,true)
 	if selected>=0:
@@ -2334,6 +2363,7 @@ func _draw() -> void:
 			draw_line(touch_trail[j-1],touch_trail[j],Color(1,0.88,0.6,float(j)/touch_trail.size()*0.24),4,true)
 		_orb(visual_pos,model.cells[selected],39,true)
 		_draw_mark(visual_pos,model.mark_at(selected),39)
+		_draw_race(visual_pos,model.race_at(selected),39)
 	_center_text(resonance_feedback if time_clock<resonance_feedback_until and battle.outcome=="active" else status,Vector2(270,906),15,Color("#dce7fa"))
 	_plate(RESET_RECT,Color("#203c49"),GOLD)
 	_center_text("挑戰鎖定" if not long_mode.is_empty() else ("重新挑戰" if battle.outcome=="active" else "再次出發"),RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
@@ -2502,6 +2532,7 @@ func stop_asset_sounds() -> void:
 		player.stream=null
 
 func _adv_cat_rect(i: int) -> Rect2:
+	if i==8: return Rect2(402,17,112,52)
 	return Rect2(14+i*64,82,63,48)
 
 func _adv_chapter_rect(i: int) -> Rect2:
@@ -2605,7 +2636,7 @@ func _draw_adventure() -> void:
 		for i in range(ADV_CATS.size()):
 			var r=_adv_cat_rect(i)
 			_plate(r,Color("#285a56") if i==adventure_category else Color("#192938"),GOLD,i==adventure_category)
-			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),10 if i==5 else 13)
+			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),17 if i==8 else (10 if i==5 else 13))
 		if adventure_category in [5,6]:
 			_draw_long_menu()
 			return
@@ -2631,7 +2662,8 @@ func _draw_adventure() -> void:
 			_text(("%d-%d " % [adventure_chapter+1,i+1] if adventure_category==0 else "")+stage.name,166,r.position.y+30,21,GOLD if unlocked else Color("#9ca9b7"))
 			_text("%d★ · %d層 · 推薦 Lv.%d" % [int(stage.stars),stage.floors.size(),int(stage.recommended)],166,r.position.y+56,16)
 			var labels=Adventure.stage_labels(stage)
-			_detail_fit_text(" · ".join(labels.slice(0,3)) if not labels.is_empty() else "基礎戰鬥",166,r.position.y+81,334,14)
+			if adventure_category==8: labels=labels.map(func(value): return "交替法印" if str(value).begins_with("交替法印") else value)
+			_detail_fit_text(" · ".join(labels.slice(0,2 if adventure_category==8 else 3)) if not labels.is_empty() else "基礎戰鬥",166,r.position.y+81,334,14)
 			_text("已通關" if profile.adventure_clears.has(stage.id) else ("可挑戰" if unlocked else "尚未解鎖"),166,r.position.y+104,15,Color("#adddcc") if unlocked else Color("#a5aabb"))
 			_detail_fit_text(_legacy_drop_label(stage) if stage.has("card_reward") else "首通 +%d金幣" % int(stage.reward.first_gold),300,r.position.y+104,205,14,GOLD)
 	else:
@@ -2703,6 +2735,13 @@ func _enemy_art_rect(i: int,data: Dictionary) -> Rect2:
 	var size=dim*minf(minf(area.size.x-16,410.0)/dim.x,(bottom-66.0)/dim.y)
 	return Rect2(Vector2(area.get_center().x-size.x/2,bottom-size.y+sin(time_clock*2.2+i)*1.5),size)
 
+func _draw_race(pos: Vector2,code: int,radius: float) -> void:
+	if code<=0 or radius<15: return
+	var p=pos+Vector2(-radius*0.68,radius*0.65)
+	draw_circle(p,12,Color("#162338"))
+	draw_arc(p,12,0,TAU,24,Color("#ebd6a1"),2,true)
+	_center_text(Board.RACE_NAMES[code],p+Vector2(0,4),13,GOLD)
+
 func _draw_enemy_help() -> void:
 	if enemy_help<0 or enemy_help>=battle.enemies.size(): return
 	var state: Dictionary=battle.enemy_states()[enemy_help]
@@ -2716,6 +2755,18 @@ func _draw_enemy_help() -> void:
 	if labels.is_empty(): labels=["普通攻擊"]
 	for i in range(labels.size()):
 		_detail_fit_text("· "+labels[i],52,345+i*30,436,18)
+	if data.get("law",false):
+		_detail_fit_text("種族印記：三粒同族實消；地格紅裂、金星",52,510,436,16,GOLD)
+		_detail_fit_text("裂痕每格5%（上限10%）；星光3%（上限9%）",52,536,436,15)
+		if model.law_route.size()>1 and not LawRules.candidate(model,LawRules.guards(data),model.law_route).is_empty():
+			# Miniature 6×5 boards: left-to-right then second row, highlighted drag cell.
+			_detail_fit_text("參考拖曳路線 · 依序連接亮格",52,556,436,16,GOLD)
+			for step in range(model.law_route.size()):
+				var origin=Vector2(53+(step%10)*43,566+int(step/10)*37)
+				for cell in range(30):
+					var rect=Rect2(origin+Vector2((cell%6)*5,int(cell/6)*5),Vector2(4,4))
+					draw_rect(rect,Color("#7fffd5") if cell==model.law_route[step] else Color("#41566b"))
+				_center_text(str(step+1),origin+Vector2(15,34),10)
 	if not data.get("guards",[]).is_empty() or data.has("natural_guard") or data.has("element_guard") or data.get("skill","")=="combo_guard":
 		_detail_fit_text("未達解盾條件：普通／追打傷害 %d%%" % (20 if not data.get("guards",[]).is_empty() else 25),52,654,436,16,GOLD)
 		_detail_fit_text("主動直傷不得代替實際消除；護甲另計" if not data.get("guards",[]).is_empty() else "依既有屬性／連擊盾規則結算",52,682,436,16)

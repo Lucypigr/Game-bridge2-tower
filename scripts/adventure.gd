@@ -1,4 +1,6 @@
 extends RefCounted
+const Law=preload("res://scripts/law.gd")
+const Board=preload("res://scripts/board.gd")
 static var cache: Array=[]
 static func all() -> Array:
 	if cache.is_empty():
@@ -16,7 +18,7 @@ static func by_category(category: String) -> Array:
 	return all().filter(func(stage): return stage.category==category)
 
 static func guard_label(guard: Dictionary) -> String:
-	var v=int(guard.value)
+	var v=int(guard.get("value",0))
 	var colors=["水","火","木","光","暗","心"]
 	match str(guard.type):
 		"natural": return "自然連擊 ≥%d" % v
@@ -26,6 +28,14 @@ static func guard_label(guard: Dictionary) -> String:
 		"colors": return "實消%d種攻擊屬性" % v
 		"enhanced": return "實消%d顆強化珠" % v
 		"forbid": return "首批禁消%s符石" % colors[v]
+		"first_exact": return "首批恰好 %d Combo" % v
+		"first_count": return "首批恰好%d粒%s符石" % [v,colors[int(guard.element)]]
+		"line": return "首批%s符石%s連續%d粒" % [colors[int(guard.element)],"橫列" if guard.axis=="horizontal" else "直列",v]
+		"race":
+			var r=Board.RACES.find(guard.get("race",""))
+			return "%s實消%d粒%s族印記" % ["首批" if guard.get("first",false) else "全回合",v,Board.RACE_NAMES[r] if r>0 else "任一"]
+		"star": return "首批消除星光地格"
+		"alternate": return "交替法印："+ "／".join(guard.options.map(func(g): return guard_label(g)))
 	return ""
 
 static func enemy_labels(enemy: Dictionary) -> Array:
@@ -35,7 +45,9 @@ static func enemy_labels(enemy: Dictionary) -> Array:
 	if enemy.get("skill","")=="combo_guard": labels.append("4 Combo 盾")
 	if enemy.get("skill","") in ["corrupt","shift"]: labels.append("心符石轉化")
 	for guard in enemy.get("guards",[]):
-		labels.append(guard_label(guard))
+		if guard.type=="alternate" and enemy.has("law_turn"):
+			labels.append("交替法印 · "+guard_label(guard.options[int(enemy.law_turn)%guard.options.size()]))
+		else: labels.append(guard_label(guard))
 	if int(enemy.get("defense",0))>0: labels.append("防禦 %d" % int(enemy.defense))
 	if int(enemy.get("entry_cd",0))>0: labels.append("進場 CD +%d" % int(enemy.entry_cd))
 	if int(enemy.get("skill_limit",0))>0: labels.append("每回合技能限%d次" % int(enemy.skill_limit))

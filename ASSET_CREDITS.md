@@ -305,3 +305,8 @@ Existing 90 portraits and licensing records unchanged; JewelSaviorFREE reporting
 
 EOMA license: [ART_LICENSE](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/ART_LICENSE); [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Wesnoth [ARTISTS](https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/ARTISTS) and GPL notice. JewelSaviorFREE reporting form 404 remains unresolved; no new JewelSaviorFREE materials.
 Font: Astral Gods, renamed Noto Sans CJK TC Unicode subset, SIL OFL 1.1, existing FONT_LICENSE.txt.
+
+## V1.19.0 — 法則試煉（2026-12-14）
+- Original procedural in-game race badges, rift/starlight cell outlines and route mini-grid, drawn by code in scripts/main.gd; original geometric favicon .github/favicon.png and .github/favicon.ico; no external images or commercial-game UI assets added. All 120 existing portraits and credits unchanged.
+- assets/visual/astral_law.otf: renamed Noto Sans CJK TC Regular Unicode subset, Noto project authors, SIL OFL 1.1 (existing FONT_LICENSE.txt).
+- Existing JewelSaviorFREE reporting form 404 remains unresolved, unrelated to runtime asset requests.

@@ -7,6 +7,32 @@ var cells: Array[int] = []
 enum Mark { NORMAL, ENHANCED, LOCKED, FROZEN, BURNING }
 var marks: Array[int]=[]
 var burn_touches=0
+const RACES=["","human","god","demon","dragon","beast","spirit","construct"]
+const RACE_NAMES=["","人","神","魔","龍","獸","靈","械"]
+var races: Array[int]=[]
+enum Terrain { NONE, RIFT, STAR }
+var terrain: Array[int]=[]
+var law_route: Array[int]=[]
+var law_notice=""
+func ensure_layers() -> void:
+	if races.size()!=W*H:
+		races.resize(W*H)
+		races.fill(0)
+	if terrain.size()!=W*H:
+		terrain.resize(W*H)
+		terrain.fill(0)
+func race_at(i: int) -> int:
+	return races[i] if i>=0 and i<races.size() else 0
+func terrain_at(i: int) -> int:
+	return terrain[i] if i>=0 and i<terrain.size() else 0
+func group_record(group: Array,wave: int) -> Dictionary:
+	var r={"type":cells[group[0]],"size":group.size(),"enhanced":0,"wave":wave,"cells":group.duplicate(),"races":[],"rifts":[],"stars":[]}
+	for i in group:
+		r.enhanced+=int(mark_at(i)==Mark.ENHANCED)
+		r.races.append(race_at(i))
+		if terrain_at(i)==Terrain.RIFT: r.rifts.append(i)
+		if terrain_at(i)==Terrain.STAR: r.stars.append(i)
+	return r
 
 func mark_at(i: int) -> int:
 	return marks[i] if i>=0 and i<marks.size() else Mark.NORMAL
@@ -43,6 +69,11 @@ func reset(seed_value: int = -1) -> void:
 	else:
 		rng.seed = seed_value
 	cells.clear()
+	races.clear()
+	terrain.clear()
+	ensure_layers()
+	law_route.clear()
+	law_notice=""
 	marks.resize(W*H)
 	marks.fill(Mark.NORMAL)
 	burn_touches=0
@@ -64,6 +95,10 @@ func swap(a: int, b: int) -> bool:
 		return false
 	if mark_at(b)==Mark.BURNING:
 		burn_touches+=1
+	ensure_layers()
+	var old_race=races[a]
+	races[a]=races[b]
+	races[b]=old_race
 	var old_mark=marks[a]
 	marks[a]=marks[b]
 	marks[b]=old_mark
@@ -106,10 +141,12 @@ func matches() -> Array:
 	return groups
 
 func clear_groups(groups: Array) -> void:
+	ensure_layers()
 	for group in groups:
 		for i in group:
 			cells[i]=-1
 			marks[i]=Mark.NORMAL
+			races[i]=0
 
 # Destination -> original row, including virtual rows above the board.
 # The mapping is presentation data; cells still settle atomically.
@@ -137,10 +174,14 @@ func is_full() -> bool:
 	return true
 
 func refill(weights: Array=[]) -> Dictionary:
+	ensure_layers()
 	var origins = {}
 	# Build a fresh board so gravity never reads from a partially rewritten column.
 	var next_cells: Array[int]=[]
 	var next_marks: Array[int]=[]
+	var next_races: Array[int]=[]
+	next_races.resize(W*H)
+	next_races.fill(0)
 	next_cells.resize(W*H)
 	next_cells.fill(-1)
 	next_marks.resize(W*H)
@@ -154,6 +195,7 @@ func refill(weights: Array=[]) -> Dictionary:
 				var destination: int=write*W+x
 				next_cells[destination]=v
 				next_marks[destination]=mark_at(source)
+				next_races[destination]=race_at(source)
 				origins[destination]=y
 				write-=1
 		var spawn_row: int=-1
@@ -165,6 +207,7 @@ func refill(weights: Array=[]) -> Dictionary:
 			write-=1
 	cells.assign(next_cells)
 	marks.assign(next_marks)
+	races.assign(next_races)
 	return origins
 
 func repair_empty() -> Dictionary:

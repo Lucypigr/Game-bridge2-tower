@@ -20,6 +20,7 @@ const ENCOUNTERS = [
 	{"id":"thorn_sentinel","name":"荊棘魔衛","hp":1100,"attack":230,"period":2,"element":2,"skill":"corrupt","boss":false},
 	{"id":"eclipse_drake","name":"蝕月巨龍","hp":1800,"attack":300,"period":2,"element":4,"skill":"enrage","boss":true}
 ]
+const Law=preload("res://scripts/law.gd")
 const Board=preload("res://scripts/board.gd")
 var enemies: Array[Dictionary]=[]
 var target_index=0
@@ -63,6 +64,7 @@ var run_turns=0
 var run_max_combo=0
 var phase_event=""
 var phase_changed=false
+var law_prepared_turn=-1
 const ORBS=["water","fire","wood","light","dark","heal"]
 
 func setup(cards: Array, team_ids: Array=STARTERS, stages: Array=ENCOUNTERS, growth: Dictionary={}, skill_levels: Dictionary={}, selected_resonance: String="", selected_artifact: Dictionary={}) -> void:
@@ -275,6 +277,7 @@ func _load_floor(index: int) -> void:
 	for unit in units:
 		var data: Dictionary=unit.duplicate(true)
 		data.erase("allies")
+		if data.get("law",false): data.law_turn=0
 		if data.has("phases"):
 			data.phase_total=data.phases.size()+1
 			data.phase_index=1
@@ -306,6 +309,7 @@ func _apply_damage(amount: int) -> int:
 		cooldown=int(enemy.period)
 		enraged=bool(enemy.get("phase_rage",false))
 		enemy.phase_locked=true
+		if enemy.get("law",false): enemy.law_turn=0
 		phase_changed=true
 		phase_event="%s · 第%d階段" % [enemy.name,enemy.phase_index]
 		return before-threshold
@@ -325,12 +329,13 @@ static func summarize_turn(groups: Array, casts: int=0) -> Dictionary:
 			data.first_matched[t]+=n
 		else:
 			data.cascade_combo+=1
+	Law.record(data,groups)
 	return data
 
 func _adventure_shield(source: String, data: Dictionary={}) -> float:
 	if enemy.get("phase_locked",false):
 		return 0.0
-	var guards: Array=enemy.get("guards",[])
+	var guards: Array=Law.guards(enemy)
 	if guards.is_empty(): return 1.0
 	# Direct active damage occurs before a match: it cannot borrow previous-turn clears.
 	if source=="active" or data.is_empty(): return 0.20
@@ -345,6 +350,7 @@ func _adventure_shield(source: String, data: Dictionary={}) -> float:
 			"colors": ok=data.matched.slice(0,5).filter(func(n): return n>0).size()>=v
 			"enhanced": ok=data.enhanced.reduce(func(a,b): return a+b,0)>=v
 			"forbid": ok=int(data.first_matched[v])==0
+			_: ok=Law.met(guard,data)
 		if not ok: return 0.20
 	return 1.0
 
@@ -409,7 +415,14 @@ func _normal_shield_multiplier(typ: int, combos: int, member: Dictionary,natural
 			fraction=maxf(fraction,float(buff.fraction))
 	return _pierced_shield(_shield_multiplier(typ,combos,false,natural_combo,natural_element),fraction)
 
+func prepare_law_turn(board,matched: bool) -> void:
+	if enemy.get("law",false) and law_prepared_turn!=run_turns:
+		Law.prepare(self,board,false,matched)
+		law_prepared_turn=run_turns
+
 func entry_marks(board) -> void:
+	Law.prepare(self,board,true,false)
+	law_prepared_turn=run_turns
 	var mark=int(encounters[floor_index].get("entry_mark",0))
 	if mark>0:
 		board.add_marks(mark,3)
@@ -417,6 +430,9 @@ func entry_marks(board) -> void:
 		board.add_marks(Board.Mark.ENHANCED,4)
 
 func phase_entry_marks(board) -> void:
+	if enemy.get("law",false):
+		Law.prepare(self,board,true,false,true)
+		law_prepared_turn=run_turns
 	for state in enemies:
 		var data: Dictionary=state.data
 		if state.hp>0 and data.get("phase_index",1)>1:
@@ -903,6 +919,9 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		var own_type: int=team[i].element
 		if own_type>=0 and matched[own_type]>0:
 			_charge_energy(i)
+	var race=Law.choose(self,turn_data)
+	if race.code==1: skill_cd[race.index]=maxi(0,skill_cd[race.index]-1)
+	if race.code==7: _charge_energy(race.index)
 	var pattern={"natural_combo":valid_combos,"min_groups":group_counts,"min_enhanced":enhanced_counts}
 	resonance_event=""
 	var raw_powers: Array[float]=powers.duplicate()
@@ -946,6 +965,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	for effect in resonance_effects:
 		if effect.type=="turn_guard" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 			resonance_guard=roundi(max_hp*float(effect.fraction))
+	var race_guard=roundi(max_hp*0.08) if race.code==4 else 0
+	var race_remaining=maxi(0,race_guard-resonance_guard)
+	var race_absorbed=0
+	var race_followup=0
 	var guard_remaining=resonance_guard
 	var leader_multipliers: Array[float]=[]
 	for member_index in range(team.size()):
@@ -957,6 +980,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			var bonus=attack_multiplier(card,matched,effective_combo,pattern)
 			leader_multipliers.append(bonus)
 			var active_bonus=1.0
+			if race.code==2 and card.race=="god": active_bonus*=1.15
+			if race.code==3 and card.race=="demon": active_bonus*=1.20
 			for effect in card.passive.get("effects",[]):
 				if effect.type=="passive_attack" and _condition_met(effect.get("condition",{}),matched,effective_combo,pattern):
 					active_bonus*=float(effect.multiplier)
@@ -1004,6 +1029,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				var ordinary=roundi(base_hit*shield)
 				var followup=maxi(0,hit-ordinary-resonance_packet)
 				var ordinary_actual=_apply_damage(_defended_damage(ordinary,"normal",turn_data))
+				if race.code==5 and race.index==member_index and ordinary_actual>0:
+					race_followup=_apply_damage(_defended_damage(roundi(base_hit*shield*0.20),"followup",turn_data))
 				if ordinary_actual>0 and extra_growth>0:
 					followup+=roundi(extra_growth*shield)
 					growth_spent.append(follow_key)
@@ -1011,8 +1038,8 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				source_hits.normal+=ordinary_actual
 				var resonance_actual=_apply_damage(_defended_damage(resonance_packet,"followup",turn_data))
 				resonance_followup+=resonance_actual
-				source_hits.followup+=followup_actual+resonance_actual
-				hit=ordinary_actual+followup_actual+resonance_actual
+				source_hits.followup+=followup_actual+resonance_actual+(race_followup if race.index==member_index else 0)
+				hit=ordinary_actual+followup_actual+resonance_actual+(race_followup if race.index==member_index else 0)
 				newly_enraged=_phase_check() or newly_enraged
 			elif multi:
 				if extra_growth>0:
@@ -1054,13 +1081,20 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 			overguard=mini(maxi(0,raw_heal-heal),roundi(max_hp*float(effect.fraction)))
 	var absorbed=0
 	hp+=heal
+	var race_heal=mini(max_hp-hp,roundi(max_hp*0.05)) if race.code==6 else 0
+	hp+=race_heal
+	var terrain_heal=mini(max_hp-hp,roundi(max_hp*0.03*mini(3,turn_data.stars.size())))
+	hp+=terrain_heal
+	var terrain_damage=mini(hp,roundi(max_hp*0.05*mini(2,turn_data.rifts.size())))
+	hp-=terrain_damage
+	heal+=race_heal+terrain_heal
 	if not multi and not new_stage:
 		enemy_hp=maxi(0,enemy_hp-damage)
 		newly_enraged=_phase_check()
 	_save_target()
 	var burn_received=mini(hp,maxi(0,roundi(burn_damage*(1.0-shield_fraction)) if artifact_shield else burn_damage))
-	var received=burn_received
-	hp-=received
+	var received=burn_received+terrain_damage
+	hp-=burn_received
 	var enemy_heal=0
 	pending_skills.clear()
 	enemy_skill_pending=false
@@ -1096,6 +1130,10 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 				resonance_absorbed+=resonance_blocked
 				var ward=0
 				var available=incoming-blocked-resonance_blocked
+				var race_blocked=mini(race_remaining,available)
+				race_remaining-=race_blocked
+				race_absorbed+=race_blocked
+				available-=race_blocked
 				if available>0 and not growth_ward_used and team.any(func(m): return m.get("asc_ability","")=="ward"):
 					ward=roundi(available*0.08)
 					growth_ward_used=true
@@ -1124,6 +1162,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 	# Phase locks last through the triggering turn, not the next player action.
 	_save_target()
 	for state in enemies:
+		if state.data.has("law_turn") and not state.data.get("phase_locked",false): state.data.law_turn+=1
 		state.data.erase("phase_locked")
 	_use_target(target_index)
 	growth_barrier=0
@@ -1142,7 +1181,7 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		_resonance_feedback("護盾 %d／吸收 %d" % [resonance_guard,resonance_absorbed])
 	if resonance_followup>0:
 		_resonance_feedback("追打 %d" % resonance_followup)
-	last={"turn_data":turn_data.duplicate(true),"phase_event":phase_event,"source_hits":source_hits,"resonance_event":resonance_event,"resonance_absorbed":resonance_absorbed,"resonance_guard":resonance_guard,"resonance_followup":resonance_followup,"natural_combo":valid_combos,"natural_matched":matched,"overheal_absorbed":absorbed,"charge_burst":charge_burst,"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
+	last={"race_effect":race,"race_guard":race_guard,"race_absorbed":race_absorbed,"race_followup":race_followup,"race_heal":race_heal,"terrain_heal":terrain_heal,"terrain_damage":terrain_damage,"turn_data":turn_data.duplicate(true),"phase_event":phase_event,"source_hits":source_hits,"resonance_event":resonance_event,"resonance_absorbed":resonance_absorbed,"resonance_guard":resonance_guard,"resonance_followup":resonance_followup,"natural_combo":valid_combos,"natural_matched":matched,"overheal_absorbed":absorbed,"charge_burst":charge_burst,"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
 	return last
 
 func advance_challenge_floor(next_floor: Dictionary) -> bool:

@@ -6,9 +6,37 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW").begins_with("chapter4_") and not OS.get_environment("RELIC_VIEW").begins_with("gods_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
+	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW").begins_with("chapter4_") and not OS.get_environment("RELIC_VIEW").begins_with("gods_") and not OS.get_environment("RELIC_VIEW").begins_with("law_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW").begins_with("law_"):
+		var view=OS.get_environment("RELIC_VIEW")
+		for i in range(1,17): scene.profile.award_adventure("M%02d"%i,{"won":true})
+		for i in range(1,5): scene.profile.award_adventure("LAW%02d"%i,{"won":true})
+		var ids=["IN01","IN02","IN03","IN04","IN05","GH01"]
+		scene.profile.owned.assign(ids)
+		scene.profile.team_ids.assign(ids)
+		scene.profile.leader_id=ids[0]
+		for id in ids:
+			scene.profile.growth[id]=scene.Profile.default_growth()
+			scene.profile.growth[id].level=70
+		scene._load_team()
+		scene._press(Vector2(362,178),0)
+		scene._press(scene._adv_cat_rect(8).get_center(),0)
+		if view!="law_list":
+			var row=2 if view=="law_terrain" else (4 if view=="law_boss" else (3 if view=="law_enemy" else 0))
+			scene._press(scene._adv_row(row).get_center(),0)
+			scene._press(scene.ADV_START.get_center(),0)
+			if view=="law_boss":
+				scene.battle._load_floor(6)
+				scene.battle.entry_marks(scene.model)
+				scene.battle._apply_damage(scene.battle.enemy_hp)
+				scene.battle.phase_entry_marks(scene.model)
+				scene.battle.enemy.phase_locked=false
+				scene._sync_display()
+			if view=="law_enemy": scene.enemy_help=0
+			scene.floor_banner=""
+
 	if OS.get_environment("RELIC_VIEW").begins_with("gods_"):
 		var view=OS.get_environment("RELIC_VIEW")
 		if view in ["gods_album1","gods_album2"]:
