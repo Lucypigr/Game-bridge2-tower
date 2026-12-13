@@ -247,9 +247,14 @@ with sync_playwright() as pw:
     page.reload(wait_until="domcontentloaded", timeout=90000)
     ready()
     tap(270,703)
-    capture("polish-cooldown")
+    cooldown_view = capture("polish-cooldown")
     tap(270,32)
-    capture("polish-enemy-detail")
+    enemy_view = capture("polish-enemy-detail")
+    # The layer badge sits outside the detail panel. It must be dimmed by
+    # the modal, not redrawn above it where it obscures the enemy skill.
+    def badge_light(data):
+        return sum(ImageStat.Stat(Image.open(io.BytesIO(data)).convert("RGB").crop((15,325,25,360))).mean)/3
+    assert badge_light(enemy_view) < badge_light(cooldown_view)*0.65, "Floor HUD is above enemy detail"
     tap(270,735)
     cdp = context.new_cdp_session(page)
     x,y=position(229,511)
@@ -276,5 +281,10 @@ with sync_playwright() as pw:
     page.reload(wait_until="domcontentloaded", timeout=90000)
     ready()
     assert save()["gold"] == gold
+    tap(110,178)
+    tap(270,772)
+    capture("polish-multi-enemy")
+    tap(135,32)
+    capture("polish-multi-enemy-detail")
     print("PASS: mobile real touch victory, full-screen result, rapid confirmation, home and reload",flush=True)
     browser.close()
