@@ -2,6 +2,12 @@ extends Node2D
 
 const Board = preload("res://scripts/board.gd")
 const Battle = preload("res://scripts/battle.gd")
+const LongChallenge=preload("res://scripts/challenge.gd")
+var long_mode=""
+var long_summary: Dictionary={}
+var long_confirm=""
+const LONG_ABANDON=Rect2(64,760,412,50)
+const LONG_REST=[Rect2(52,405,436,64),Rect2(52,484,436,64),Rect2(52,563,436,64)]
 const Adventure=preload("res://scripts/adventure.gd")
 const Stages=preload("res://scripts/stages.gd")
 const Resonance=preload("res://scripts/resonance.gd")
@@ -93,8 +99,8 @@ const ADV_BACK=Rect2(24,898,236,48)
 const ADV_START=Rect2(276,898,240,48)
 const ADV_FLOOR_PREV=Rect2(28,596,80,40)
 const ADV_FLOOR_NEXT=Rect2(432,596,80,40)
-const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境"]
-const ADV_KEYS=["main","","resource","extreme","legacy"]
+const ADV_CATS=["主線冒險","元素試煉","資源副本","極限挑戰","傳承秘境","星辰試煉塔","無限迴廊"]
+const ADV_KEYS=["main","","resource","extreme","legacy","tower","infinite"]
 var adventure_open=false
 var adventure_category=0
 var legacy_page=0
@@ -381,7 +387,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -503,6 +509,18 @@ func _press(pos: Vector2, id: int) -> void:
 			elif ASSETS_RECT.has_point(pos):
 				asset_panel.show_panel()
 			return
+		if not profile.challenge_run.is_empty():
+			if LONG_ABANDON.has_point(pos):
+				_confirm_long_abandon()
+				return
+			if HOME_CHALLENGE.has_point(pos) or HOME_TOWER.has_point(pos):
+				_resume_long()
+				return
+			if HOME_TRIALS.has_point(pos):
+				adventure_open=true
+				adventure_detail=""
+				adventure_category=5
+				return
 		if HOME_ADVENTURE.has_point(pos):
 			adventure_open=true
 			adventure_detail=""
@@ -537,6 +555,18 @@ func _press(pos: Vector2, id: int) -> void:
 				music_player.play()
 			play_asset_sound("pick")
 		return
+	if not long_mode.is_empty():
+		if HOME_RECT.has_point(pos):
+			_suspend_long()
+			return
+		if not long_summary.is_empty():
+			return
+		if profile.challenge_run.get("phase","")=="rest":
+			for i in range(3):
+				if LONG_REST[i].has_point(pos): _choose_long_rest(i)
+			return
+		if RESET_RECT.has_point(pos) or INVENTORY_RECT.has_point(pos):
+			return
 	if enemy_help>=0:
 		enemy_help=-1
 		return
@@ -779,7 +809,7 @@ func _select_inventory_page(page: int) -> void:
 	inventory_card=str(cards[inventory_page*PAGE_SIZE].id) if not cards.is_empty() else ""
 
 func _can_equip() -> bool:
-	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
+	return profile.challenge_run.is_empty() and (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
 
 func _inventory_press(pos: Vector2) -> void:
 	if team_open:
@@ -846,7 +876,7 @@ func _inventory_press(pos: Vector2) -> void:
 			return
 
 func _growth_locked() -> bool:
-	return battle.encounter_started and battle.outcome=="active"
+	return not profile.challenge_run.is_empty() or (battle.encounter_started and battle.outcome=="active")
 
 func _growth_reason(evolution: bool) -> String:
 	if _growth_locked():
@@ -1635,7 +1665,7 @@ func _resolve() -> void:
 		drops.clear()
 	if not model.is_full() or not model.matches().is_empty():
 		var saved_burn_touches = model.burn_touches
-		model.reset()
+		model.reset(model.rng.randi() if not long_mode.is_empty() else -1)
 		model.burn_touches=saved_burn_touches
 	drops.clear()
 	flash.clear()
@@ -1651,7 +1681,7 @@ func _resolve() -> void:
 	if not model.is_full():
 		model.repair_empty()
 		if not model.matches().is_empty():
-			model.reset()
+			model.reset(model.rng.randi() if not long_mode.is_empty() else -1)
 	drops.clear()
 	flash.clear()
 	resolving=false
@@ -1666,6 +1696,9 @@ func _finish_encounter() -> void:
 		await get_tree().create_timer(0.7).timeout
 		floor_banner=""
 		battle.phase_event=""
+	if not long_mode.is_empty():
+		_finish_long_floor()
+		return
 	if battle.outcome=="floor_clear":
 		floor_banner="第 %d 層通過" % (battle.floor_index+1)
 		status=floor_banner
@@ -2059,14 +2092,15 @@ func _draw() -> void:
 		_draw_mark(visual_pos,model.mark_at(selected),39)
 	_center_text(resonance_feedback if time_clock<resonance_feedback_until and battle.outcome=="active" else status,Vector2(270,906),15,Color("#dce7fa"))
 	_plate(RESET_RECT,Color("#203c49"),GOLD)
-	_center_text("重新挑戰" if battle.outcome=="active" else "再次出發",RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_center_text("挑戰鎖定" if not long_mode.is_empty() else ("重新挑戰" if battle.outcome=="active" else "再次出發"),RESET_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(HOME_RECT,Color("#203c49"),GOLD)
-	_center_text("返回冒險" if not adventure_id.is_empty() else "返回主塔",HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
+	_center_text("暫停／返回" if not long_mode.is_empty() else ("返回冒險" if not adventure_id.is_empty() else "返回主塔"),HOME_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_plate(INVENTORY_RECT,Color("#203c49"),GOLD)
 	_center_text("背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
 	_draw_enemy_help()
 	_draw_adventure_result()
+	_draw_long_overlay()
 	_draw_inventory()
 	_draw_card_detail()
 
@@ -2135,6 +2169,13 @@ func _draw_home() -> void:
 	_nav_tile(HOME_SETTINGS,"settings","設定")
 	_center_text("JewelSaviorFREE | http://www.jewel-s.jp/   ·   V"+str(ProjectSettings.get_setting("application/config/version","1.4.0")),Vector2(270,941),10,Color("#b5c1cf"))
 	_center_text("Era of Magic / OpenGameArt / Wesnoth / 歷史繪畫 · 設定內授權",Vector2(270,954),10,Color("#b5c1cf"))
+	if not profile.challenge_run.is_empty():
+		var r=profile.challenge_run
+		_plate(HOME_CHALLENGE,Color("#163b40"),GOLD,true)
+		_center_text("繼續挑戰 · "+LongChallenge.title(r.mode),Vector2(270,700),23,GOLD)
+		_center_text("第%d層 · 已通過 %d" % [int(r.floor),int(r.cleared)],Vector2(270,732),18)
+		_plate(LONG_ABANDON,Color("#55363b"),GOLD)
+		_center_text("再次點擊確認放棄" if long_confirm=="abandon" else "放棄挑戰",LONG_ABANDON.get_center()+Vector2(0,6),19,GOLD)
 	_draw_settings()
 
 func _draw_battle() -> void:
@@ -2214,7 +2255,7 @@ func stop_asset_sounds() -> void:
 		player.stream=null
 
 func _adv_cat_rect(i: int) -> Rect2:
-	return Rect2(22+i*100,82,96,48)
+	return Rect2(18+i*72,82,70,48)
 
 func _adv_chapter_rect(i: int) -> Rect2:
 	return Rect2(24+i*165,145,160,42)
@@ -2226,6 +2267,7 @@ func _adv_preset(i: int) -> Rect2:
 	return Rect2(25+i*99,815,94,40)
 
 func _adv_list() -> Array:
+	if adventure_category>=5: return []
 	var list=Adventure.by_category(ADV_KEYS[adventure_category])
 	if adventure_category==0: return list.slice(adventure_chapter*4,adventure_chapter*4+4)
 	if adventure_category==4: return list.slice(legacy_page*5,legacy_page*5+5)
@@ -2243,10 +2285,17 @@ func _adventure_press(pos: Vector2) -> void:
 		for i in range(ADV_CATS.size()):
 			if _adv_cat_rect(i).has_point(pos):
 				adventure_category=i
+				long_confirm=""
+				if i==1 and not profile.challenge_run.is_empty():
+					adventure_category=5
+					return
 				if i==1:
 					trial_open=true
 					adventure_category=0
 				return
+		if adventure_category>=5:
+			_long_menu_press(pos)
+			return
 		if adventure_category==4:
 			for i in range(2):
 				if _adv_chapter_rect(i).has_point(pos):
@@ -2281,7 +2330,7 @@ func _adventure_press(pos: Vector2) -> void:
 					profile.switch_preset(i)
 					_apply_team_change()
 				return
-		if ADV_START.has_point(pos) and profile.adventure_unlocked(stage.id):
+		if ADV_START.has_point(pos) and profile.adventure_unlocked(stage.id) and profile.challenge_run.is_empty():
 			var same=adventure_id==stage.id and challenge_started and battle.outcome=="active"
 			if not same and challenge_started and _growth_locked() and not adventure_confirm:
 				adventure_confirm=true
@@ -2306,7 +2355,10 @@ func _draw_adventure() -> void:
 		for i in range(ADV_CATS.size()):
 			var r=_adv_cat_rect(i)
 			_plate(r,Color("#285a56") if i==adventure_category else Color("#192938"),GOLD,i==adventure_category)
-			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),16)
+			_center_text(ADV_CATS[i],r.get_center()+Vector2(0,5),13)
+		if adventure_category>=5:
+			_draw_long_menu()
+			return
 		if adventure_category==0:
 			for i in range(3):
 				var r=_adv_chapter_rect(i)
@@ -2451,6 +2503,7 @@ func _trial_difficulty_rect(i: int) -> Rect2:
 	return Rect2(29+i*122,585,116,55)
 
 func _start_trial(region: int,difficulty: int) -> void:
+	if not profile.challenge_run.is_empty(): return
 	var same=adventure_id.is_empty() and stage_region==region and stage_difficulty==difficulty
 	if not same and challenge_started and battle.encounter_started and battle.outcome=="active" and (not trial_confirm or trial_confirm_target!=Vector2i(region,difficulty)):
 		trial_confirm=true
@@ -2609,3 +2662,240 @@ func _draw_mark(pos: Vector2,kind: int,r: float) -> void:
 	draw_circle(badge,11,Color("#101725"))
 	draw_arc(badge,11,0,TAU,24,color,1.5,true)
 	_center_text(label,badge+Vector2(0,5),14,color)
+
+func _long_checkpoint() -> void:
+	profile.challenge_run.state=LongChallenge.capture(battle,model)
+	_save_profile()
+	if save_failed: status="存檔失敗：請勿關閉網頁"
+
+func _load_long_battle(r: Dictionary) -> void:
+	adventure_id=""
+	stage_region=-1
+	battle.leader_enabled=true
+	battle.setup(catalog_cards,r.team,[r.config],r.growth,r.skills,r.resonance)
+	battle.set_leader(r.team.find(r.leader))
+	battle.encounter_started=true
+
+func _enter_long_display() -> void:
+	home_open=false
+	adventure_open=false
+	trial_open=false
+	challenge_started=true
+	long_confirm=""
+	long_summary={}
+	enemy_help=-1
+	skill_index=-1
+	combo=0
+	turns=battle.run_turns
+	black_fx_until=0.0
+	floor_banner=""
+	_sync_display()
+	status="首領出現！" if battle.enemy.boss else "開始挑戰"
+	if sound_enabled and music_player!=null and not music_player.playing: music_player.play()
+
+func _start_long(mode: String) -> void:
+	if not profile.begin_long_challenge(mode,randi()): return
+	long_mode=mode
+	var r=profile.challenge_run
+	_load_long_battle(r)
+	model.reset(int(r.seed))
+	battle.entry_marks(model)
+	_enter_long_display()
+	_long_checkpoint()
+
+func _resume_long() -> void:
+	var r=profile.challenge_run
+	if r.is_empty(): return
+	long_mode=r.mode
+	_load_long_battle(r)
+	LongChallenge.restore_state(battle,model,r.state)
+	_enter_long_display()
+	if r.phase!="battle":
+		battle.outcome="won"
+		if r.phase=="next": _next_long_floor()
+		else: status="休整：三選一"
+	_sync_display()
+
+func _suspend_long() -> void:
+	# Persisted snapshot is the floor-start checkpoint, not a partial turn.
+	home_open=true
+	adventure_open=false
+	adventure_detail=""
+	adventure_category=5 if long_mode=="tower" else 6
+	long_mode=""
+	long_summary={}
+	challenge_started=false
+	rewarded_run=false
+	long_confirm=""
+	stop_asset_sounds()
+	_load_team()
+	_sync_display()
+
+func _end_long(success: bool) -> void:
+	long_summary=profile.challenge_run.duplicate(true)
+	long_summary.success=success
+	profile.challenge_run={}
+	_save_profile()
+	status="挑戰完成！" if success else "挑戰結束"
+	play_asset_sound("victory" if success else "defeat")
+
+func _finish_long_floor() -> void:
+	if battle.outcome=="lost":
+		_end_long(false)
+	elif battle.outcome=="won":
+		if not profile.settle_long_floor(battle,model): return
+		var r=profile.challenge_run
+		_save_profile()
+		if r.mode=="tower" and int(r.floor)==50:
+			_end_long(true)
+		elif int(r.floor)>=LongChallenge.MAX_FLOOR:
+			_end_long(true)
+		elif r.phase=="rest":
+			status="休整：三選一"
+		else:
+			_next_long_floor()
+	else:
+		status="準備下一回合"
+
+func _next_long_floor() -> void:
+	var r=profile.challenge_run
+	if r.is_empty() or r.phase!="next": return
+	if r.mode=="tower" and int(r.floor)>=50:
+		_end_long(true)
+		return
+	r.floor=int(r.floor)+1
+	r.config=LongChallenge.floor_config(r.mode,int(r.floor),int(r.seed))
+	if not battle.advance_challenge_floor(r.config): return
+	battle.entry_marks(model)
+	r.phase="battle"
+	_show_resonance_feedback(battle.resonance_event)
+	_sync_display()
+	status="首領出現！ · 第%d層" % int(r.floor) if battle.enemy.boss else "進入第%d層" % int(r.floor)
+	_long_checkpoint()
+
+func _choose_long_rest(choice: int) -> void:
+	var r=profile.challenge_run
+	if r.is_empty() or r.phase!="rest" or int(r.floor) in r.rests: return
+	if not LongChallenge.rest(battle,model,choice): return
+	r.rests.append(int(r.floor))
+	r.phase="next"
+	_long_checkpoint()
+	_next_long_floor()
+
+func _confirm_long_abandon() -> void:
+	if long_confirm!="abandon":
+		long_confirm="abandon"
+		return
+	profile.challenge_run={}
+	long_mode=""
+	long_confirm=""
+	_save_profile()
+	_load_team()
+	_sync_display()
+
+func _long_menu_press(pos: Vector2) -> void:
+	var mode=LongChallenge.MODES[adventure_category-5]
+	var r=profile.challenge_run
+	if LONG_ABANDON.has_point(pos) and not r.is_empty():
+		_confirm_long_abandon()
+		return
+	if ADV_START.has_point(pos) and profile.challenge_unlocked(mode):
+		if not r.is_empty():
+			if r.mode==mode:
+				_resume_long()
+				return
+			if long_confirm!=mode:
+				long_confirm=mode
+				return
+			profile.challenge_run={}
+		elif _growth_locked() and long_confirm!=mode:
+			long_confirm=mode
+			return
+		_start_long(mode)
+		return
+	if r.is_empty():
+		for i in range(5):
+			if _adv_preset(i).has_point(pos) and not _growth_locked():
+				profile.switch_preset(i)
+				_apply_team_change()
+
+func _draw_long_menu() -> void:
+	var mode=LongChallenge.MODES[adventure_category-5]
+	var r=profile.challenge_run
+	var rec: Dictionary=profile.challenge_records.get(mode,{})
+	_crop_texture(TOWER_ART,Rect2(24,143,492,170),Color(0.75,0.83,0.94))
+	_plate(Rect2(28,249,484,60),Color("#192e42"),GOLD)
+	_center_text(LongChallenge.title(mode),Vector2(270,286),28,GOLD)
+	_text("最高通過 %d 層 · 最佳 %d 回合" % [int(rec.get("highest",0)),int(rec.get("turns",0))],30,343,20)
+	_text("最高自然 Combo %d" % int(rec.get("combo",0)),30,373,18,GOLD)
+	_text("里程碑 %d/10" % rec.get("milestones",[]).size(),374,373,16,GOLD)
+	_detail_fit_text("稱號："+(" · ".join(rec.get("titles",[])) if not rec.get("titles",[]).is_empty() else "尚未取得"),30,403,480,18)
+	if mode=="tower":
+		for i in range(10):
+			var rect=Rect2(28+(i%2)*246,420+(i/2)*38,238,34)
+			_plate(rect,Color("#285a56") if int(rec.get("highest",0))>=(i+1)*5 else Color("#192938"),GOLD)
+			_center_text("%02d–%02d %s" % [i*5+1,(i+1)*5,LongChallenge.config().regions[i]],rect.get_center()+Vector2(0,5),15)
+	else:
+		_text("隨機樓層 · 每五層首領",32,460,20)
+		_text("每十層休整 · 首通獎勵至100層",32,498,19)
+		_text("以本機保存最佳挑戰紀錄",32,536,18)
+	if rec.has("team") and rec.team is Array and rec.team.size()==6:
+		for i in range(6):
+			var best_id=str(rec.team[i])
+			if profile.catalog.has(best_id):
+				_crop_texture(_card_texture(best_id,Battle.ELEMENTS.find(profile.catalog[best_id].element)),Rect2(28+i*35,610,30,25))
+	if mode=="tower" and int(rec.get("highest",0))==50:
+		_detail_fit_text("完整通關",255,627,253,18,GOLD)
+	elif rec.has("team"):
+		_detail_fit_text("最佳隊長："+str(profile.catalog.get(rec.get("leader",""),{}).get("name",""))+" · "+str(rec.get("resonance","")),255,627,253,15,GOLD)
+	var ids=profile.team_ids if r.is_empty() else r.team
+	_text("目前隊伍" if r.is_empty() else "挑戰隊伍已鎖定",30,639,19,GOLD)
+	for i in range(6):
+		var id=ids[i]
+		var card=profile.catalog[id]
+		var typ=Battle.ELEMENTS.find(card.element)
+		_crop_texture(_card_texture(id,typ),Rect2(24+i*82,654,76,76))
+		draw_rect(Rect2(24+i*82,654,76,76),GOLD if id==(profile.leader_id if r.is_empty() else r.leader) else COLORS[typ],false,2)
+	if not r.is_empty():
+		_center_text("%s · 第%d層" % [LongChallenge.title(r.mode),int(r.floor)],Vector2(270,750),17,GOLD)
+		_plate(LONG_ABANDON,Color("#55363b"),GOLD)
+		_center_text("再次確認放棄" if long_confirm=="abandon" else "放棄挑戰",LONG_ABANDON.get_center()+Vector2(0,6),18)
+	else:
+		for i in range(5):
+			var rect=_adv_preset(i)
+			_plate(rect,Color("#285a56") if profile.preset_index==i else Color("#192938"),GOLD)
+			_center_text("隊伍%d" % (i+1),rect.get_center()+Vector2(0,5),16)
+	var unlocked=profile.challenge_unlocked(mode)
+	if save_failed: _center_text("存檔失敗：瀏覽器儲存受限",Vector2(270,850),15,Color("#ffbb98"))
+	if not unlocked: _center_text("完成主線第二章後解鎖" if mode=="tower" else "試煉塔第30層通過後解鎖",Vector2(270,877),16)
+	_plate(ADV_BACK,Color("#294361"),GOLD)
+	_center_text("返回主塔",ADV_BACK.get_center()+Vector2(0,6),20)
+	_plate(ADV_START,Color("#285a56") if unlocked else Color("#344052"),GOLD)
+	var label="尚未解鎖" if not unlocked else ("繼續挑戰" if not r.is_empty() and r.mode==mode else ("確認放棄並切換" if long_confirm==mode else "開始挑戰"))
+	_center_text(label,ADV_START.get_center()+Vector2(0,6),18,GOLD)
+
+func _draw_long_overlay() -> void:
+	if long_mode.is_empty(): return
+	var r=profile.challenge_run if long_summary.is_empty() else long_summary
+	_plate(Rect2(16,328,124,32),Color("#192e42"),GOLD)
+	_center_text("R%d%s" % [int(r.floor),"/50" if long_mode=="tower" else ""],Vector2(78,350),17,GOLD)
+	if not long_summary.is_empty():
+		_panel(Rect2(36,225,468,450),Color("#192e42"),GOLD)
+		_center_text("挑戰完成" if r.success else "挑戰結束",Vector2(270,272),30,GOLD)
+		_center_text("最終通過 %d 層" % int(r.cleared),Vector2(270,320),25)
+		_center_text("累計回合 %d · 自然 Combo %d" % [battle.run_turns,battle.run_max_combo],Vector2(270,356),18)
+		_center_text("金幣 +%d · EXP +%d" % [int(r.gold),int(r.xp)],Vector2(270,396),20,GOLD)
+		_center_text("刷新最高紀錄！" if r.record else "歷史紀錄已保存",Vector2(270,433),19)
+		for i in range(6):
+			var id=r.team[i]
+			var typ=Battle.ELEMENTS.find(profile.catalog[id].element)
+			_crop_texture(_card_texture(id,typ),Rect2(58+i*71,466,65,65))
+		_center_text("返回主塔可再次挑戰",Vector2(270,612),19)
+	elif r.phase=="rest":
+		draw_rect(Rect2(0,0,540,900),Color(0.02,0.04,0.08,0.84))
+		_plate(Rect2(28,295,484,390),Color("#192e42"),GOLD,true)
+		_center_text("第%d層通過 · 休整" % int(r.floor),Vector2(270,345),25,GOLD)
+		_center_text("存檔失敗：請勿關閉網頁" if save_failed else "每個休整點只能選擇一次",Vector2(270,378),17)
+		for i in range(3):
+			_plate(LONG_REST[i],Color("#285a56"),GOLD,true)
+			_center_text(["回復最大生命 60%","全隊技能冷卻 -3","清除不利符石標記"][i],LONG_REST[i].get_center()+Vector2(0,6),21)

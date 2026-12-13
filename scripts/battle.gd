@@ -979,3 +979,14 @@ func resolve(groups: Array,burn_damage: int=0) -> Dictionary:
 		_resonance_feedback("追打 %d" % resonance_followup)
 	last={"turn_data":turn_data.duplicate(true),"phase_event":phase_event,"source_hits":source_hits,"resonance_event":resonance_event,"resonance_absorbed":resonance_absorbed,"resonance_guard":resonance_guard,"resonance_followup":resonance_followup,"natural_combo":valid_combos,"natural_matched":matched,"overheal_absorbed":absorbed,"charge_burst":charge_burst,"effective_combo":effective_combo,"damage":damage,"heal":heal,"received":received,"attacks":attacks,"member_hits":member_hits,"leader_multipliers":leader_multipliers,"enemy_skill":enemy_skill_pending,"newly_enraged":newly_enraged,"enemy_heal":enemy_heal,"hit_targets":hit_targets,"counter_targets":counter_targets,"burn_damage":burn_received,"counter_hits":counter_hits}
 	return last
+
+func advance_challenge_floor(next_floor: Dictionary) -> bool:
+	if outcome!="won": return false
+	encounters=[next_floor.duplicate(true)]
+	_load_floor(0)
+	phase_changed=false
+	_entry_interference()
+	resonance_event=""
+	_resonance_entry()
+	outcome="active"
+	return true

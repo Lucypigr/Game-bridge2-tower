@@ -65,3 +65,11 @@ V1.8 advanced combat:
 - 本機 Godot 4.4.1 匯入與六套自動化測試，新增 legacy 451 項斷言（50 層、保底、無關來源排除、重複勝利、存檔、全部新卡實際主動／隊長／被動、養成進化、觸控與掉落詳情）。受控合法盤面：初始 Lv16 五精靈全通，Lv65 機械及獸族各通五霸主（7–12 回合）；非真人隨機盤平衡。CI 27 張實際擷取與 Web 匯出、Pages 待遠端驗證；iPhone 真機未測。
 
 - 遠端驗證補記：main 程式提交 bde4f2b68289a6874e0a5a1066630f3b199a3034；[Actions 49098223498](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49098223498) build / deploy 均 completed / success。Godot 4.4.1 匯入、六套測試（新增 451 項）、27 張 540×960 擷取、Web 匯出及 Pages 全部成功。正式 [version.json](https://lucypigr.github.io/Game-bridge2-tower/version.json) 核對 V1.13.0 與 SHA，入口重導及 release HTML HTTP 200。下載並目視檢查 [傳承秘境](https://lucypigr.github.io/Game-bridge2-tower/releases/bde4f2b68289/legacy_list-preview.png)、[副本詳情](https://lucypigr.github.io/Game-bridge2-tower/releases/bde4f2b68289/legacy_detail-preview.png)、[Boss](https://lucypigr.github.io/Game-bridge2-tower/releases/bde4f2b68289/legacy_boss-preview.png)、[掉卡](https://lucypigr.github.io/Game-bridge2-tower/releases/bde4f2b68289/legacy_drop-preview.png)、[圖鑑](https://lucypigr.github.io/Game-bridge2-tower/releases/bde4f2b68289/legacy_codex-preview.png) 均正常，畫面為 Godot 測試情境擷取。iPhone 真機、真人 Web 遊玩及長期隨機盤平衡未測，未宣稱通過；遊戲內舊 JewelSaviorFREE 通報 404 仍待處理。
+
+## 2026-12-13 — V1.14.0 無限迴廊與星辰試煉塔
+- 主線第二章 M08 通關解鎖星辰試煉塔，固定十區 50 層，每五層守關、每十層區域首領，第50層星辰終焉者三階段；每區留續航樓層。試煉塔30層通過解鎖無限迴廊；按種子及樓層生成，當前樓層單獨存放，50層後混合高區配置，以對數成長和 HP 2,000,000／攻 18,000／防 5,000 上限防溢位。
+- 延續既有 Battle / Board：單層切換保留生命、技能 CD、蓄能、護盾、增益、隊伍共鳴、盤面、回合及最高自然 Combo。每十層休整三選一（最後一層直接完成），回復60%、CD -3 或去除不利標記；神聖契約正常在新層觸發。
+- v3 存檔增加長期挑戰及兩模式紀錄，無清除舊檔。同一時間一場，鎖定隊伍及養成；開始樓層、完成樓層、休整後原子保存；中途重新載入回到該層開始，保留生成配置和 RNG，里程碑結算／休整不可重領。重複收益以實際通過整個五層／十層區塊發放累計掉落，首通另給金幣、XP；既有金幣用於技能養成。五稱號僅收藏，不增加倍率。
+- 入口、區域、隊伍、最高紀錄、目前層數、休整及成果畫面沿用直式 UI；主畫面支援繼續及二次確認放棄。90 卡、11 共鳴、5 預設、30 冒險關／146 層及掉卡、保底、原試煉不改。
+- 無新增角色插畫，重用既有素材；新增 Noto TC OFL 補字，ASSET_CREDITS.md 記錄。原 JewelSaviorFREE 通報 404 未完成。
+- Godot 4.4.1 本地匯入、六套既有回歸、834 項新挑戰檢查通過；七種 Lv90 受控盤面隊伍通過50層（純色79、五色73、神79、魔75、機械71、獸67、傳承127回合），Lv20 初始隊通過前10層。150層生成／100,000,000層數值邊界，兩模式完整結算（交易測試用受控勝利事件）、原生存檔與恢復及重複獎勵防護通過。不是人類轉珠實戰，iPhone 真機待測。Web 匯出及 Actions／Pages 遠端驗證待補。

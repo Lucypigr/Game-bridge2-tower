@@ -6,9 +6,28 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
+	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW").begins_with("long_"):
+		var view=OS.get_environment("RELIC_VIEW")
+		for i in range(1,9): scene.profile.award_adventure("M%02d"%i,{"won":true})
+		if view=="long_infinite":
+			scene.profile.challenge_records.tower={"highest":30,"turns":60,"combo":8,"milestones":[5,10,15,20,25,30],"titles":["星塔探險者","元素征服者"]}
+		scene._press(scene.HOME_ADVENTURE.get_center(),0)
+		scene._press(scene._adv_cat_rect(6 if view=="long_infinite" else 5).get_center(),0)
+		if not view in ["long_tower","long_infinite"]:
+			scene._press(scene.ADV_START.get_center(),0)
+			for i in range(1,10 if view=="long_boss" else 11):
+				scene.battle.outcome="won"
+				scene.battle.run_turns=i
+				scene._finish_long_floor()
+			if view=="long_resume": scene._suspend_long()
+			if view=="long_result":
+				scene._choose_long_rest(0)
+				scene.battle.outcome="lost"
+				scene._finish_long_floor()
+
 	if OS.get_environment("RELIC_VIEW").begins_with("legacy_"):
 		var view=OS.get_environment("RELIC_VIEW")
 		for i in range(1,13):

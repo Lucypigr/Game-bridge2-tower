@@ -1,0 +1,1668 @@
+{
+  "regions": [
+    "遺忘之境",
+    "森林深處",
+    "古代王城",
+    "封印聖殿",
+    "元素神殿",
+    "灼熱深淵",
+    "神魔戰場",
+    "時序神域",
+    "星界禁地",
+    "虛空神域"
+  ],
+  "floors": [
+    {
+      "id": "T01",
+      "name": "殘碑巡兵",
+      "hp": 650,
+      "attack": 100,
+      "period": 2,
+      "element": 0,
+      "boss": false,
+      "art": "DR01",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 8,
+        "xp": 12
+      }
+    },
+    {
+      "id": "T02",
+      "name": "荒野雙衛",
+      "hp": 900,
+      "attack": 120,
+      "period": 3,
+      "element": 2,
+      "boss": false,
+      "art": "DR02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 8,
+        "xp": 12
+      },
+      "allies": [
+        {
+          "id": "T02A",
+          "name": "荒野雙衛護衛",
+          "hp": 495,
+          "attack": 60,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "DR02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 8,
+            "xp": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "name": "失落獵手",
+      "hp": 1400,
+      "attack": 160,
+      "period": 3,
+      "element": 4,
+      "boss": false,
+      "art": "DR03",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 8,
+        "xp": 13
+      }
+    },
+    {
+      "id": "T04",
+      "name": "遺跡泉靈",
+      "hp": 1800,
+      "attack": 65,
+      "period": 4,
+      "element": 1,
+      "boss": false,
+      "art": "DR04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 9,
+        "xp": 13
+      }
+    },
+    {
+      "id": "T05",
+      "name": "荒境守門者",
+      "hp": 2300,
+      "attack": 240,
+      "period": 2,
+      "element": 3,
+      "boss": true,
+      "art": "DR05",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 9,
+        "xp": 13
+      }
+    },
+    {
+      "id": "T06",
+      "name": "森冠斥候",
+      "hp": 3000,
+      "attack": 180,
+      "period": 3,
+      "element": 1,
+      "boss": false,
+      "art": "OL01",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 9,
+        "xp": 14
+      }
+    },
+    {
+      "id": "T07",
+      "name": "荊棘雙獸",
+      "hp": 3800,
+      "attack": 210,
+      "period": 3,
+      "element": 3,
+      "boss": false,
+      "art": "OL02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 9,
+        "xp": 14
+      },
+      "allies": [
+        {
+          "id": "T07A",
+          "name": "荊棘雙獸護衛",
+          "hp": 2090,
+          "attack": 105,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 9,
+            "xp": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "翠靈祭徒",
+      "hp": 5200,
+      "attack": 240,
+      "period": 3,
+      "element": 0,
+      "boss": false,
+      "art": "OL03",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "drain",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 10,
+        "xp": 14
+      }
+    },
+    {
+      "id": "T09",
+      "name": "靜林泉靈",
+      "hp": 6400,
+      "attack": 85,
+      "period": 4,
+      "element": 2,
+      "boss": false,
+      "art": "OL04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 10,
+        "xp": 15
+      }
+    },
+    {
+      "id": "T10",
+      "name": "翡翠樹王",
+      "hp": 8500,
+      "attack": 420,
+      "period": 3,
+      "element": 4,
+      "boss": true,
+      "art": "OL05",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "drain",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 10,
+        "xp": 15
+      },
+      "phases": [
+        {
+          "hp": 9690,
+          "attack": 453,
+          "period": 3,
+          "element": 0,
+          "art": "OL05",
+          "guards": [
+            {
+              "type": "natural",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "王城斥候",
+      "hp": 10000,
+      "attack": 330,
+      "period": 3,
+      "element": 2,
+      "boss": false,
+      "art": "DR01",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 400,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 10,
+        "xp": 15
+      }
+    },
+    {
+      "id": "T12",
+      "name": "鐵甲禁衛",
+      "hp": 12500,
+      "attack": 400,
+      "period": 3,
+      "element": 4,
+      "boss": false,
+      "art": "DR02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 400,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 11,
+        "xp": 16
+      },
+      "allies": [
+        {
+          "id": "T12A",
+          "name": "鐵甲禁衛護衛",
+          "hp": 6875,
+          "attack": 200,
+          "period": 3,
+          "element": 1,
+          "boss": false,
+          "art": "DR02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 11,
+            "xp": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "name": "王冠審判",
+      "hp": 14500,
+      "attack": 450,
+      "period": 2,
+      "element": 1,
+      "boss": false,
+      "art": "DR03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "natural",
+          "value": 3
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 11,
+        "xp": 16
+      }
+    },
+    {
+      "id": "T14",
+      "name": "王城泉靈",
+      "hp": 8000,
+      "attack": 100,
+      "period": 4,
+      "element": 3,
+      "boss": false,
+      "art": "DR04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 11,
+        "xp": 16
+      }
+    },
+    {
+      "id": "T15",
+      "name": "古王近衛",
+      "hp": 19000,
+      "attack": 650,
+      "period": 3,
+      "element": 0,
+      "boss": true,
+      "art": "DR05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "natural",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 11,
+        "xp": 17
+      }
+    },
+    {
+      "id": "T16",
+      "name": "晶紋侍者",
+      "hp": 20000,
+      "attack": 500,
+      "period": 3,
+      "element": 3,
+      "boss": false,
+      "art": "OL01",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "enhanced",
+          "value": 1
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 1,
+      "entry_enhanced": true,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 12,
+        "xp": 17
+      }
+    },
+    {
+      "id": "T17",
+      "name": "封印雙衛",
+      "hp": 23000,
+      "attack": 650,
+      "period": 2,
+      "element": 0,
+      "boss": false,
+      "art": "OL02",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 3
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 12,
+        "xp": 17
+      },
+      "allies": [
+        {
+          "id": "T17A",
+          "name": "封印雙衛護衛",
+          "hp": 12650,
+          "attack": 325,
+          "period": 2,
+          "element": 2,
+          "boss": false,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 12,
+            "xp": 17
+          }
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "name": "鎏金石像",
+      "hp": 26000,
+      "attack": 750,
+      "period": 3,
+      "element": 2,
+      "boss": false,
+      "art": "OL03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "enhanced",
+          "value": 1
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 1,
+      "entry_enhanced": true,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 12,
+        "xp": 18
+      }
+    },
+    {
+      "id": "T19",
+      "name": "聖殿泉靈",
+      "hp": 14000,
+      "attack": 120,
+      "period": 4,
+      "element": 4,
+      "boss": false,
+      "art": "OL04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 12,
+        "xp": 18
+      }
+    },
+    {
+      "id": "T20",
+      "name": "封印祭主",
+      "hp": 32000,
+      "attack": 950,
+      "period": 3,
+      "element": 1,
+      "boss": true,
+      "art": "OL05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "enhanced",
+          "value": 1
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 1,
+      "entry_enhanced": true,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 13,
+        "xp": 18
+      },
+      "phases": [
+        {
+          "hp": 36480,
+          "attack": 1026,
+          "period": 3,
+          "element": 2,
+          "art": "OL05",
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 1
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 1,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 0
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "name": "五曜巡守",
+      "hp": 26000,
+      "attack": 750,
+      "period": 2,
+      "element": 4,
+      "boss": false,
+      "art": "DR01",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "colors",
+          "value": 2
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 13,
+        "xp": 19
+      }
+    },
+    {
+      "id": "T22",
+      "name": "霜風守衛",
+      "hp": 30000,
+      "attack": 900,
+      "period": 3,
+      "element": 1,
+      "boss": false,
+      "art": "DR02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 3,
+      "hazard": 3,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 13,
+        "xp": 19
+      },
+      "allies": [
+        {
+          "id": "T22A",
+          "name": "霜風守衛護衛",
+          "hp": 16500,
+          "attack": 450,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "DR02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 13,
+            "xp": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "name": "元素使者",
+      "hp": 34000,
+      "attack": 1150,
+      "period": 3,
+      "element": 3,
+      "boss": false,
+      "art": "DR03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "colors",
+          "value": 3
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 13,
+        "xp": 19
+      }
+    },
+    {
+      "id": "T24",
+      "name": "元素泉靈",
+      "hp": 19000,
+      "attack": 140,
+      "period": 4,
+      "element": 0,
+      "boss": false,
+      "art": "DR04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 14,
+        "xp": 20
+      }
+    },
+    {
+      "id": "T25",
+      "name": "五曜神官",
+      "hp": 41000,
+      "attack": 1400,
+      "period": 2,
+      "element": 2,
+      "boss": true,
+      "art": "DR05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "colors",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 14,
+        "xp": 20
+      }
+    },
+    {
+      "id": "T26",
+      "name": "赤淵哨兵",
+      "hp": 34000,
+      "attack": 1100,
+      "period": 3,
+      "element": 0,
+      "boss": false,
+      "art": "OL01",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 4,
+      "hazard": 4,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 14,
+        "xp": 20
+      }
+    },
+    {
+      "id": "T27",
+      "name": "燃燼雙衛",
+      "hp": 39000,
+      "attack": 1350,
+      "period": 3,
+      "element": 2,
+      "boss": false,
+      "art": "OL02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 4,
+      "hazard": 4,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 14,
+        "xp": 21
+      },
+      "allies": [
+        {
+          "id": "T27A",
+          "name": "燃燼雙衛護衛",
+          "hp": 21450,
+          "attack": 675,
+          "period": 3,
+          "element": 4,
+          "boss": false,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 14,
+            "xp": 21
+          }
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "name": "熔岩巨獸",
+      "hp": 45000,
+      "attack": 1500,
+      "period": 3,
+      "element": 4,
+      "boss": false,
+      "art": "OL03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "forbid",
+          "value": 1
+        }
+      ],
+      "defense": 0,
+      "skill": "enrage",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 15,
+        "xp": 21
+      }
+    },
+    {
+      "id": "T29",
+      "name": "熄火泉靈",
+      "hp": 22000,
+      "attack": 160,
+      "period": 4,
+      "element": 1,
+      "boss": false,
+      "art": "OL04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 15,
+        "xp": 21
+      }
+    },
+    {
+      "id": "T30",
+      "name": "灼熱魔皇",
+      "hp": 52000,
+      "attack": 1900,
+      "period": 3,
+      "element": 3,
+      "boss": true,
+      "art": "OL05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "forbid",
+          "value": 1
+        }
+      ],
+      "defense": 0,
+      "skill": "enrage",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 15,
+        "xp": 22
+      },
+      "phases": [
+        {
+          "hp": 59279,
+          "attack": 2052,
+          "period": 3,
+          "element": 4,
+          "art": "OL05",
+          "guards": [
+            {
+              "type": "colors",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "enrage",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0
+        }
+      ]
+    },
+    {
+      "id": "T31",
+      "name": "神域斥候",
+      "hp": 40000,
+      "attack": 1500,
+      "period": 3,
+      "element": 1,
+      "boss": false,
+      "art": "DR01",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 1,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 15,
+        "xp": 22
+      }
+    },
+    {
+      "id": "T32",
+      "name": "魔族雙將",
+      "hp": 44000,
+      "attack": 1700,
+      "period": 3,
+      "element": 3,
+      "boss": false,
+      "art": "DR02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 1,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 16,
+        "xp": 22
+      },
+      "allies": [
+        {
+          "id": "T32A",
+          "name": "魔族雙將護衛",
+          "hp": 24200,
+          "attack": 850,
+          "period": 3,
+          "element": 0,
+          "boss": false,
+          "art": "DR02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 16,
+            "xp": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "T33",
+      "name": "禁術守衛",
+      "hp": 51000,
+      "attack": 2000,
+      "period": 2,
+      "element": 0,
+      "boss": false,
+      "art": "DR03",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 2,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 16,
+        "xp": 23
+      }
+    },
+    {
+      "id": "T34",
+      "name": "戰場泉靈",
+      "hp": 26000,
+      "attack": 180,
+      "period": 4,
+      "element": 2,
+      "boss": false,
+      "art": "DR04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 16,
+        "xp": 23
+      }
+    },
+    {
+      "id": "T35",
+      "name": "神魔統領",
+      "hp": 62000,
+      "attack": 2400,
+      "period": 3,
+      "element": 4,
+      "boss": true,
+      "art": "DR05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "natural",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 3,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 16,
+        "xp": 23
+      }
+    },
+    {
+      "id": "T36",
+      "name": "時輪侍者",
+      "hp": 48000,
+      "attack": 1900,
+      "period": 3,
+      "element": 2,
+      "boss": false,
+      "art": "OL01",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 3
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 2,
+      "drop": {
+        "gold": 17,
+        "xp": 24
+      }
+    },
+    {
+      "id": "T37",
+      "name": "時間雙衛",
+      "hp": 55000,
+      "attack": 2200,
+      "period": 2,
+      "element": 4,
+      "boss": false,
+      "art": "OL02",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first_element",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 2,
+      "drop": {
+        "gold": 17,
+        "xp": 24
+      },
+      "allies": [
+        {
+          "id": "T37A",
+          "name": "時間雙衛護衛",
+          "hp": 30250,
+          "attack": 1100,
+          "period": 2,
+          "element": 1,
+          "boss": false,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 17,
+            "xp": 24
+          }
+        }
+      ]
+    },
+    {
+      "id": "T38",
+      "name": "時序監守",
+      "hp": 61000,
+      "attack": 2500,
+      "period": 3,
+      "element": 1,
+      "boss": false,
+      "art": "OL03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 2,
+      "drop": {
+        "gold": 17,
+        "xp": 24
+      }
+    },
+    {
+      "id": "T39",
+      "name": "靜時泉靈",
+      "hp": 30000,
+      "attack": 200,
+      "period": 4,
+      "element": 3,
+      "boss": false,
+      "art": "OL04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 17,
+        "xp": 25
+      }
+    },
+    {
+      "id": "T40",
+      "name": "時序神君",
+      "hp": 72000,
+      "attack": 2800,
+      "period": 3,
+      "element": 0,
+      "boss": true,
+      "art": "OL05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 5
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 2,
+      "drop": {
+        "gold": 18,
+        "xp": 25
+      },
+      "phases": [
+        {
+          "hp": 82080,
+          "attack": 3024,
+          "period": 3,
+          "element": 1,
+          "art": "OL05",
+          "guards": [
+            {
+              "type": "first",
+              "value": 4
+            }
+          ],
+          "defense": 0,
+          "skill": "enrage",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0
+        }
+      ]
+    },
+    {
+      "id": "T41",
+      "name": "星界巡守",
+      "hp": 56000,
+      "attack": 2200,
+      "period": 2,
+      "element": 3,
+      "boss": false,
+      "art": "DR01",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 2,
+      "hazard": 2,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 18,
+        "xp": 25
+      }
+    },
+    {
+      "id": "T42",
+      "name": "冰火雙衛",
+      "hp": 64000,
+      "attack": 2500,
+      "period": 3,
+      "element": 0,
+      "boss": false,
+      "art": "DR02",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 2,
+      "hazard": 2,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 18,
+        "xp": 26
+      },
+      "allies": [
+        {
+          "id": "T42A",
+          "name": "冰火雙衛護衛",
+          "hp": 35200,
+          "attack": 1250,
+          "period": 3,
+          "element": 2,
+          "boss": false,
+          "art": "DR02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 18,
+            "xp": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "T43",
+      "name": "星核護甲",
+      "hp": 70000,
+      "attack": 3000,
+      "period": 3,
+      "element": 2,
+      "boss": false,
+      "art": "DR03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "enhanced",
+          "value": 2
+        },
+        {
+          "type": "natural",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 1,
+      "entry_enhanced": true,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 18,
+        "xp": 26
+      }
+    },
+    {
+      "id": "T44",
+      "name": "星光泉靈",
+      "hp": 33000,
+      "attack": 220,
+      "period": 4,
+      "element": 4,
+      "boss": false,
+      "art": "DR04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 19,
+        "xp": 26
+      }
+    },
+    {
+      "id": "T45",
+      "name": "星界霸主",
+      "hp": 83000,
+      "attack": 3400,
+      "period": 2,
+      "element": 1,
+      "boss": true,
+      "art": "DR05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "enhanced",
+          "value": 2
+        },
+        {
+          "type": "natural",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 1,
+      "entry_enhanced": true,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 19,
+        "xp": 27
+      }
+    },
+    {
+      "id": "T46",
+      "name": "虛空武士",
+      "hp": 66000,
+      "attack": 2900,
+      "period": 3,
+      "element": 4,
+      "boss": false,
+      "art": "OL01",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 19,
+        "xp": 27
+      }
+    },
+    {
+      "id": "T47",
+      "name": "破界雙衛",
+      "hp": 75000,
+      "attack": 3200,
+      "period": 3,
+      "element": 1,
+      "boss": false,
+      "art": "OL02",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "colors",
+          "value": 3
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 19,
+        "xp": 27
+      },
+      "allies": [
+        {
+          "id": "T47A",
+          "name": "破界雙衛護衛",
+          "hp": 41250,
+          "attack": 1600,
+          "period": 3,
+          "element": 3,
+          "boss": false,
+          "art": "OL02",
+          "fixed_stats": true,
+          "guards": [],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0,
+          "drop": {
+            "gold": 19,
+            "xp": 27
+          }
+        }
+      ]
+    },
+    {
+      "id": "T48",
+      "name": "虛空門將",
+      "hp": 83000,
+      "attack": 3800,
+      "period": 3,
+      "element": 3,
+      "boss": false,
+      "art": "OL03",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 4
+        },
+        {
+          "type": "colors",
+          "value": 3
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 20,
+        "xp": 28
+      }
+    },
+    {
+      "id": "T49",
+      "name": "虛界泉靈",
+      "hp": 36000,
+      "attack": 240,
+      "period": 4,
+      "element": 0,
+      "boss": false,
+      "art": "OL04",
+      "fixed_stats": true,
+      "guards": [],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 20,
+        "xp": 28
+      }
+    },
+    {
+      "id": "T50",
+      "name": "星辰終焉者",
+      "hp": 95000,
+      "attack": 4200,
+      "period": 3,
+      "element": 2,
+      "boss": true,
+      "art": "OL05",
+      "fixed_stats": true,
+      "guards": [
+        {
+          "type": "first",
+          "value": 4
+        }
+      ],
+      "defense": 0,
+      "skill": "",
+      "entry_mark": 0,
+      "hazard": 0,
+      "entry_enhanced": false,
+      "entry_cd": 0,
+      "skill_limit": 0,
+      "drop": {
+        "gold": 20,
+        "xp": 28
+      },
+      "phases": [
+        {
+          "hp": 108299,
+          "attack": 4536,
+          "period": 3,
+          "element": 3,
+          "art": "OL05",
+          "guards": [
+            {
+              "type": "colors",
+              "value": 3
+            }
+          ],
+          "defense": 0,
+          "skill": "enrage",
+          "entry_mark": 0,
+          "hazard": 0,
+          "entry_enhanced": false,
+          "entry_cd": 0,
+          "skill_limit": 0
+        },
+        {
+          "hp": 110000,
+          "attack": 4600,
+          "period": 3,
+          "element": 3,
+          "art": "OL05",
+          "guards": [
+            {
+              "type": "enhanced",
+              "value": 2
+            }
+          ],
+          "defense": 0,
+          "skill": "",
+          "entry_mark": 0,
+          "hazard": 1,
+          "entry_enhanced": true,
+          "entry_cd": 0,
+          "skill_limit": 2
+        }
+      ]
+    }
+  ]
+}

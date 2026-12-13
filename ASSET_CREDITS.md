@@ -233,3 +233,8 @@ Ten previously unused historical hand-illustrated portraits (source dates throug
 | OL05 | [tharis/masterofdarkness.png](https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/tharis/masterofdarkness.png) | inferno8 / Era of Magic contributors | CC BY-SA 4.0 |
 
 SP03/SP04 author credit: [Wesnoth project credits](https://wiki.wesnoth.org/Credits) and [Shyde historical attribution](https://commons.wikimedia.org/wiki/File:Wesnoth_Elvish_Shyde_Portrait.png). OL01 and OL03 exact source-path licenses/authors in [Wesnoth 1.18.5 copyright manifest](https://sources.debian.org/src/wesnoth-1.18/1%3A1.18.5-1/copyrights.csv) (fire-dragon and bear entries dated 2022-04-13). CC BY-SA 4.0 text: https://creativecommons.org/licenses/by-sa/4.0/legalcode.
+
+## V1.14.0 — trial tower
+- Reuses existing credited enemy/character portraits, backgrounds and audio; no new character art.
+- `assets/visual/astral_challenge.otf`: Noto Sans CJK TC, Noto project authors, Unicode subset and renamed Astral Challenge. SIL OFL 1.1 (existing bundled OFL notice).
+- Previous JewelSaviorFREE notification endpoint 404 remains unresolved; no new JewelSaviorFREE images were imported.

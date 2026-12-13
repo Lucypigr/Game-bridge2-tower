@@ -1,5 +1,8 @@
 extends RefCounted
 
+const Challenge=preload("res://scripts/challenge.gd")
+var challenge_run: Dictionary={}
+var challenge_records: Dictionary={}
 const Resonance=preload("res://scripts/resonance.gd")
 const Adventure=preload("res://scripts/adventure.gd")
 const Stages=preload("res://scripts/stages.gd")
@@ -40,6 +43,8 @@ const EVOLVE_COST=500
 const EVOLVE_BONUS=1.20
 
 func setup(cards: Array) -> void:
+	challenge_run.clear()
+	challenge_records.clear()
 	catalog.clear()
 	for card in cards:
 		catalog[str(card.id)]=card
@@ -229,7 +234,7 @@ func rename_preset(name_text: String) -> bool:
 
 func snapshot() -> Dictionary:
 	recheck_resonance()
-	return {"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"legacy_pity":legacy_pity.duplicate(true),"adventure_serial":adventure_serial,"adventure_settled":adventure_settled,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
+	return {"challenge_run":challenge_run.duplicate(true),"challenge_records":challenge_records.duplicate(true),"version":3,"presets":presets.duplicate(true),"preset_index":preset_index,"resonance":resonance_id,"owned":owned.duplicate(),"team":team_ids.duplicate(),"leader":leader_id,"gold":gold,"clears":clears,"growth":growth.duplicate(true),"free_summon_used":free_summon_used,"adventure_clears":adventure_clears.duplicate(true),"adventure_goals":adventure_goals.duplicate(true),"legacy_pity":legacy_pity.duplicate(true),"adventure_serial":adventure_serial,"adventure_settled":adventure_settled,"stage_clears":stage_clears.duplicate(true),"skill_levels":skill_levels.duplicate(true)}
 
 func restore(raw) -> bool:
 	if not raw is Dictionary or (raw.get("version",0)!=1 and raw.get("version",0)!=2 and raw.get("version",0)!=3):
@@ -378,6 +383,11 @@ func restore(raw) -> bool:
 	clears=int(wins)
 	free_summon_used=free_used
 	stage_clears=valid_clears
+	var saved_records=raw.get("challenge_records",{})
+	challenge_records=Challenge.validated_records(saved_records)
+	var saved_run=raw.get("challenge_run",{})
+	# Invalid optional challenge data must not erase the player's original profile.
+	challenge_run=saved_run.duplicate(true) if saved_run is Dictionary and Challenge.valid_run(saved_run,owned) else {}
 	return true
 
 func choose_leader(id: String) -> bool:
@@ -564,3 +574,61 @@ func save_progress(path: String=SAVE_PATH) -> bool:
 	file.store_string(contents)
 	file.close()
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path+".tmp"),ProjectSettings.globalize_path(path))==OK
+
+func challenge_unlocked(mode: String) -> bool:
+	if mode=="tower": return adventure_clears.has("M08")
+	return mode=="infinite" and int(challenge_records.get("tower",{}).get("highest",0))>=30
+
+func begin_long_challenge(mode: String, seed_value: int) -> bool:
+	if not challenge_unlocked(mode) or not challenge_run.is_empty(): return false
+	var locked_growth={}
+	var locked_skills={}
+	for id in team_ids:
+		locked_growth[id]=growth[id].duplicate(true)
+		locked_skills[id]=skill_level(id)
+	challenge_run={"mode":mode,"seed":str(seed_value),"floor":1,"cleared":0,"phase":"battle","team":team_ids.duplicate(),"leader":leader_id,"resonance":resonance_id,"growth":locked_growth,"skills":locked_skills,"rests":[],"gold":0,"xp":0,"pending_gold":0,"pending_xp":0,"record":false}
+	challenge_run.config=Challenge.floor_config(mode,1,seed_value)
+	return true
+
+# One atomic profile snapshot contains the cleared-floor ledger and reward balance.
+# A repeated win callback cannot pass the phase/cleared check.
+func settle_long_floor(b, board) -> bool:
+	var r=challenge_run
+	if r.is_empty() or r.phase!="battle" or b.outcome!="won" or int(r.cleared)!=int(r.floor)-1: return false
+	var floor=int(r.floor)
+	r.cleared=floor
+	r.state=Challenge.capture(b,board)
+	var record: Dictionary=challenge_records.get(r.mode,{"highest":0,"turns":0,"combo":0,"milestones":[],"titles":[]})
+	var old=int(record.highest)
+	if floor>old or (floor==old and b.run_turns<int(record.turns)):
+		record.highest=floor
+		record.turns=b.run_turns
+		record.team=r.team.duplicate()
+		record.leader=r.leader
+		record.resonance=r.resonance
+		r.record=r.record or floor>old
+	record.combo=maxi(int(record.combo),b.run_max_combo)
+	for unit in [r.config]+r.config.get("allies",[]):
+		r.pending_gold=int(r.get("pending_gold",0))+int(unit.get("drop",{}).get("gold",0))
+		r.pending_xp=int(r.get("pending_xp",0))+int(unit.get("drop",{}).get("xp",0))
+	var step=5 if r.mode=="tower" else 10
+	var limit=50 if r.mode=="tower" else 100
+	# General repeat rewards only after actual cleared blocks, never upon entry.
+	if floor%step==0:
+		var coins=int(r.pending_gold)
+		var xp=int(r.pending_xp)
+		r.pending_gold=0
+		r.pending_xp=0
+		if floor<=limit and not floor in record.milestones:
+			record.milestones.append(floor)
+			coins+=120+floor*3
+			xp+=floor*4
+			var name_text=Challenge.TITLES[r.mode].get(str(floor),"")
+			if not name_text.is_empty(): record.titles.append(name_text)
+		gold=mini(1000000000,gold+coins)
+		for id in r.team: add_xp(id,xp)
+		r.gold+=coins
+		r.xp+=xp
+	challenge_records[r.mode]=record
+	r.phase="rest" if floor%10==0 and not (r.mode=="tower" and floor==50) else "next"
+	return true
