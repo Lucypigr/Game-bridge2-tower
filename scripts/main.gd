@@ -2210,10 +2210,10 @@ func _draw() -> void:
 	_plate(INVENTORY_RECT,Color("#203c49"),GOLD)
 	_center_text("隊伍鎖定" if not long_mode.is_empty() else "背包 %d/%d" % [profile.owned.size(),catalog_cards.size()],INVENTORY_RECT.get_center()+Vector2(0,6),16,GOLD)
 	_draw_skill()
-	_draw_artifact_modal()
 	_draw_enemy_help()
 	_draw_adventure_result()
 	_draw_long_overlay()
+	_draw_artifact_modal()
 	_draw_inventory()
 	_draw_card_detail()
 
@@ -3055,7 +3055,7 @@ func _draw_artifact_catalog() -> void:
 		_plate(r,Color("#285a56") if equipped else Color("#1b3043"),GOLD if artifact_selection==rule.id else Color("#67788b"),artifact_selection==rule.id)
 		_draw_artifact_icon(rule,Rect2(r.get_center().x-26,r.position.y+3,52,52))
 		_center_text(str(rule.name),r.get_center()+Vector2(0,20),16,GOLD if owned else Color("#b8c4d0"))
-		_center_text(("已裝備" if equipped else ("已取得" if owned else "未取得"))+" · "+str(rule.cost)+"能",r.get_center()+Vector2(0,42),13)
+		_center_text(("已裝備" if equipped else ("已取得" if owned else "未取得"))+" · "+str(int(rule.cost))+"能",r.get_center()+Vector2(0,42),13)
 	var selected_rule=Artifact.get_rule(artifact_selection)
 	var selected_owned=artifact_selection in profile.artifact_owned
 	_plate(Rect2(24,700,492,130),Color("#162c40"),GOLD,true)

@@ -215,6 +215,7 @@ with sync_playwright() as pw:
     capture("artifact-confirm")
     tap(159,646)
     cancelled=capture("artifact-cancelled")
+    assert sum(ImageStat.Stat(ImageChops.difference(board(charged),board(cancelled))).mean)/3 < 1.0, "Cancelling modified board or failed to dismiss confirmation"
     tap(435,344)
     tap(381,646)
     page.wait_for_timeout(1000)
