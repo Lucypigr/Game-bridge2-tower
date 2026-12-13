@@ -451,7 +451,7 @@ func _press(pos: Vector2, id: int) -> void:
 		elapsed=0.0
 
 func _summon_pool_rect(index: int) -> Rect2:
-	return Rect2(20+index*84,170,80,52)
+	return Rect2(20+(index%5)*100,150+(index/5)*49,94,44)
 
 func _summon_press(pos: Vector2) -> void:
 	if time_clock<summon_reveal_until:
@@ -546,6 +546,22 @@ func _inventory_card_rect(index: int) -> Rect2:
 func _page_count() -> int:
 	return maxi(1,ceili(float(catalog_cards.size())/PAGE_SIZE))
 
+func _inventory_page_tab_rect(index: int) -> Rect2:
+	return Rect2(94+index*88,212,86,27)
+
+func _inventory_page_series(page: int) -> Array[String]:
+	var series: Array[String]=[]
+	for i in range(page*PAGE_SIZE,mini((page+1)*PAGE_SIZE,catalog_cards.size())):
+		var label=str(catalog_cards[i].get("series","初始卡"))
+		if not label in series:
+			series.append(label)
+	return series
+
+func _select_inventory_page(page: int) -> void:
+	inventory_page=clampi(page,0,_page_count()-1)
+	if not catalog_cards.is_empty():
+		inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE].id)
+
 func _can_equip() -> bool:
 	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
 
@@ -581,13 +597,16 @@ func _inventory_press(pos: Vector2) -> void:
 					break
 			return
 	if INVENTORY_PREV.has_point(pos):
-		inventory_page=maxi(0,inventory_page-1)
-		inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE].id)
+		_select_inventory_page(inventory_page-1)
 		return
 	if INVENTORY_NEXT.has_point(pos):
-		inventory_page=mini(_page_count()-1,inventory_page+1)
-		inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE].id)
+		_select_inventory_page(inventory_page+1)
 		return
+	if _page_count()<=4:
+		for page in range(_page_count()):
+			if _inventory_page_tab_rect(page).has_point(pos):
+				_select_inventory_page(page)
+				return
 	for i in range(mini(PAGE_SIZE,catalog_cards.size()-inventory_page*PAGE_SIZE)):
 		if _inventory_card_rect(i).has_point(pos):
 			inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE+i].id)
@@ -837,7 +856,17 @@ func _draw_inventory() -> void:
 		_center_text("隊長" if card.id==profile.leader_id else "隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if card.id==profile.leader_id or i==inventory_slot else Color("#c2cddd"))
 	_center_text("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍",Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
-	_center_text("卡片圖鑑  %d/%d" % [inventory_page+1,_page_count()],Vector2(270,233),16,GOLD)
+	if _page_count()<=4:
+		for page in range(_page_count()):
+			var tab=_inventory_page_tab_rect(page)
+			var series=_inventory_page_series(page)
+			_plate(tab,Color("#345c66") if page==inventory_page else Color("#192938"),GOLD,page==inventory_page)
+			var first="·".join(series.slice(0,2))
+			var second="·".join(series.slice(2,4)) if series.size()>2 else "%d/%d" % [page+1,_page_count()]
+			_center_text(first,tab.get_center()+Vector2(0,-2),11,GOLD if page==inventory_page else Color("#d6e3ee"))
+			_center_text(second,tab.get_center()+Vector2(0,10),11,GOLD if page==inventory_page else Color("#d6e3ee"))
+	else:
+		_center_text("卡片圖鑑 %d/%d" % [inventory_page+1,_page_count()],Vector2(270,233),16,GOLD)
 	_plate(INVENTORY_PREV,Color("#294361") if inventory_page>0 else Color("#192938"),GOLD)
 	_plate(INVENTORY_NEXT,Color("#294361") if inventory_page<_page_count()-1 else Color("#192938"),GOLD)
 	_center_text("上一頁",INVENTORY_PREV.get_center()+Vector2(0,5),13)
@@ -878,7 +907,7 @@ func _draw_inventory() -> void:
 		if card.has("leader_skill"):
 			_text("隊長技能："+str(card.leader_skill.name),32,816,15,GOLD)
 			_detail_fit_text(_skill_description(card.leader_skill.effects[0]),32,838,474,14)
-		var note="存檔失敗：瀏覽器儲存受限" if save_failed else (("未取得：黑金召喚／地獄級" if card.get("black_gold",false) else ("未取得：星界級首通" if card.get("trial_exclusive",false) else "未取得：完成關卡可解鎖新卡")) if not card.id in profile.owned else "已取得")
+		var note="存檔失敗：瀏覽器儲存受限" if save_failed else (("未取得：黑金召喚／地獄級" if card.get("black_gold",false) else ("未取得：星界級首通" if card.get("trial_exclusive",false) else "未取得：星界召喚／關卡獎勵")) if not card.id in profile.owned else "已取得")
 		_text(note,32,864,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
 		_plate(INVENTORY_GROWTH,Color("#285a56"),GOLD,true)
 		_center_text("成長／強化",INVENTORY_GROWTH.get_center()+Vector2(0,5),15,GOLD)
@@ -1466,7 +1495,7 @@ func _draw_summon() -> void:
 	_text(str(profile.gold),416,123,21,Color("#ffdda0"))
 	for i in range(Profile.SUMMON_POOLS.size()):
 		var r=_summon_pool_rect(i)
-		_plate(r,Color("#4e3820") if i==summon_pool and i==5 else (Color("#345c66") if i==summon_pool else Color("#182c42")),GOLD,i==summon_pool)
+		_plate(r,Color("#4e3820") if i==summon_pool and Profile.SUMMON_POOLS[i]=="黑金" else (Color("#345c66") if i==summon_pool else Color("#182c42")),GOLD,i==summon_pool)
 		_center_text(Profile.SUMMON_POOLS[i],r.get_center()+Vector2(0,6),17,GOLD if i==summon_pool else Color("#c5d3e4"))
 	var pool: String=Profile.SUMMON_POOLS[summon_pool]
 	var count=profile.summon_candidates(pool).size()
