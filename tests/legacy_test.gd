@@ -93,6 +93,7 @@ func _run():
 		board.set_mark(1,Board.Mark.BURNING)
 		board.set_mark(2,Board.Mark.LOCKED)
 		var base_cd=b.cooldown
+		b.skill_cd[0]=0 # Ready-skill fixture.
 		var r=b.cast_skill(0,board)
 		check(not r.is_empty() and b.skill_cd[0]>0,"cast "+id)
 		match id:

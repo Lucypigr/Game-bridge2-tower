@@ -475,7 +475,7 @@ func reset() -> void:
 	turn_data={}
 	phase_changed=false
 	for card in team:
-		skill_cd.append(0)
+		skill_cd.append(int(card.skill.cooldown_turns))
 		energy.append(0)
 	growth_ward_used=false
 	growth_spent.clear()
@@ -490,8 +490,8 @@ func reset() -> void:
 	resonance_event=""
 	_entry_interference()
 	for i in range(team.size()):
-		if team[i].get("asc_ability","")=="cooldown" and skill_cd[i]>0:
-			skill_cd[i]-=1
+		if team[i].get("asc_ability","")=="cooldown":
+			skill_cd[i]=maxi(0,skill_cd[i]-1)
 			growth_spent.append("cd:"+team[i].id)
 	_resonance_entry()
 
@@ -693,10 +693,6 @@ func cast_skill(index: int, board) -> Dictionary:
 		growth_barrier=maxi(growth_barrier,roundi(max_hp*0.1))
 	encounter_started=true
 	skill_cd[index]=int(skill.cooldown_turns)
-	var cd_key="cd:"+team[index].id
-	if team[index].get("asc_ability","")=="cooldown" and not cd_key in growth_spent:
-		skill_cd[index]=maxi(1,skill_cd[index]-1)
-		growth_spent.append(cd_key)
 	_charge_energy(index)
 	_resonance_cast(index)
 	result["resonance_event"]=resonance_event

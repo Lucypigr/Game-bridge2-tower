@@ -55,6 +55,7 @@ func _initialize() -> void:
 	assert(result.damage==679 and result.received==0 and battle.outcome=="won")
 	assert(battle.resolve([]).is_empty())
 	battle.reset()
+	battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	battle.hp=1
 	battle.cooldown=1
 	result=battle.resolve([])
@@ -62,8 +63,9 @@ func _initialize() -> void:
 	battle.reset()
 	assert(battle.hp==1360 and battle.enemy_hp==Battle.ENEMY_MAX and battle.outcome=="active")
 	print("PASS: card stats, affinity, combo damage, healing cap, enemy countdown, win/loss, reset")
-	# The initial encounter has charged skills; each successful cast recharges by completed turn.
-	assert(battle.skill_cd==[0,0,0,0,0,0])
+	# Fresh encounter starts at effective CD; the following skill-effect fixture starts ready.
+	assert(battle.skill_cd==battle.team.map(func(card): return int(card.skill.cooldown_turns)))
+	battle.skill_cd.fill(0)
 	b.reset(77)
 	b.cells.assign([1,1,1,1,1,1,1,2,2,2,2,2,4,4,4,4,4,3,3,3,3,3,3,5,5,5,5,5,0,0])
 	var skill_result=battle.cast_skill(0,b)
@@ -84,22 +86,26 @@ func _initialize() -> void:
 	battle.resolve([])
 	assert(battle.skill_cd[0]==0)
 	battle.reset()
+	battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.cells.fill(0)
 	assert(battle.cast_skill(0,b).is_empty() and battle.skill_cd[0]==0)
 	assert(battle.cast_skill(-1,b).is_empty())
 	print("PASS: starter active skills, no-target and full HP rejection, cooldown, shield expiry and reset")
 	# Leader selection is locked after a successful skill or completed turn.
 	battle.reset()
+	battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(battle.leader_index==0 and battle.set_leader(1))
 	result=battle.resolve([{"type":1,"size":3},{"type":0,"size":3}])
 	assert(result.member_hits[1]==188 and result.member_hits[0]==189)
 	assert(not battle.set_leader(2))
 	battle.reset()
+	battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(battle.leader_index==1 and battle.set_leader(2))
 	assert(battle.recovery==380)
 	battle.hp=500
 	assert(battle.resolve([{"type":5,"size":3}]).heal==380)
 	battle.reset()
+	battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(battle.set_leader(5) and battle.recovery==364)
 	assert(battle.cast_skill(5,b).shield==2 and not battle.set_leader(0))
 	# Additional catalog effects are ready for the later team-building stage.
@@ -128,6 +134,7 @@ func _initialize() -> void:
 	# Full encounter progression: no counter when defeated, no free heal/recharge on transition.
 	var dungeon=Battle.new()
 	dungeon.setup(raw.cards)
+	dungeon.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(dungeon.encounters.size()==3 and dungeon.floor_index==0)
 	dungeon.hp=1000
 	dungeon.skill_cd[0]=4
@@ -161,6 +168,7 @@ func _initialize() -> void:
 	assert(result.member_hits[3]==170 and result.received==0 and dungeon.outcome=="won")
 	assert(not dungeon.advance_floor())
 	dungeon.reset()
+	dungeon.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(dungeon.floor_index==0 and dungeon.enemy_hp==1500 and not dungeon.enraged and dungeon.hp==dungeon.max_hp)
 	dungeon.hp=1
 	dungeon.cooldown=1
@@ -224,6 +232,7 @@ func _initialize() -> void:
 	# Newly earned active skills have model effects rather than placeholder descriptions.
 	var advanced_skills=Battle.new()
 	advanced_skills.setup(raw.cards,["W003","F002","G003","L003","D002","D003"])
+	advanced_skills.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.cells.fill(0)
 	assert(not advanced_skills.cast_skill(0,b).is_empty() and advanced_skills.cooldown==3)
 	assert(advanced_skills.cast_skill(1,b).damage==620 and advanced_skills.enemy_hp==880)
@@ -240,6 +249,7 @@ func _initialize() -> void:
 	assert(advanced_skills.resolve([]).effective_combo==0 and advanced_skills.move_limit()==5.0)
 	var mixed=Battle.new()
 	mixed.setup(raw.cards,["F003","G002","L002","W001","F001","G001"])
+	mixed.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.cells.fill(4)
 	assert(mixed.cast_skill(0,b).changed.size()==6 and mixed.cast_skill(1,b).shield==1)
 	b.cells.fill(3)
@@ -250,6 +260,7 @@ func _initialize() -> void:
 	myth.leader_enabled=false
 	for card in raw.cards.slice(15,60):
 		myth.setup(raw.cards,[card.id])
+		myth.skill_cd.fill(0) # Ready-skill effect fixture.
 		myth.hp=myth.max_hp/2
 		b.cells.assign([0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5])
 		assert(myth.skill_reason(0,b)=="")
@@ -258,22 +269,29 @@ func _initialize() -> void:
 		assert(myth.cast_skill(0,b).is_empty() and b.cells.size()==30)
 		assert(myth.leader_effects().is_empty())
 	myth.setup(raw.cards,["MY01"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	var five=myth.resolve([{"type":3,"size":3},{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3},{"type":4,"size":3}])
 	assert(five.member_hits[0]==roundi(170*1.8*1.35))
 	myth.reset()
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(myth.resolve([{"type":3,"size":3}]).member_hits[0]==170)
 	myth.setup(raw.cards,["MY07"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(myth.recovery==117)
 	myth.setup(raw.cards,["MY11","MY13"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(is_equal_approx(myth.move_limit(),6.75))
 	myth.setup(raw.cards,["MY03","MY15","W001","F001","L001","D001"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	myth.hp=myth.max_hp/2
 	myth.cooldown=1
 	assert(myth.resolve([]).received==roundi(260*0.88*0.85))
 	myth.reset()
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	myth.cooldown=1
 	assert(myth.resolve([]).received==260)
 	myth.setup(raw.cards,["MY02"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.cells.fill(1)
 	assert(myth.cast_skill(0,b).changed.size()==8 and b.cells.count(0)==8)
 	print("PASS: 40 mythology, faction and black-gold actives, four passive families, cooldown, generated orbs and leader opt-out")
@@ -310,6 +328,7 @@ func _initialize() -> void:
 	# New active skills only affect the matching board marks.
 	var mark_battle=Battle.new()
 	mark_battle.setup(raw.cards,["MY03"])
+	mark_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(15)
 	b.set_mark(0,Board.Mark.LOCKED)
 	b.set_mark(1,Board.Mark.FROZEN)
@@ -319,6 +338,7 @@ func _initialize() -> void:
 	assert(b.mark_at(0)==Board.Mark.NORMAL and b.mark_at(1)==Board.Mark.NORMAL and b.mark_at(2)==Board.Mark.NORMAL)
 	assert(b.mark_at(3)==Board.Mark.ENHANCED)
 	mark_battle.setup(raw.cards,["MY01"])
+	mark_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(15)
 	b.cells.fill(3)
 	b.set_mark(0,Board.Mark.FROZEN)
@@ -330,6 +350,7 @@ func _initialize() -> void:
 	# Greek oracle: bounded weighted refill and nonleader activation, no guarantee of matches.
 	var oracle=Battle.new()
 	oracle.setup(raw.cards,["MY02","MY04"])
+	oracle.skill_cd.fill(0) # Ready-skill effect fixture.
 	var water_match=[{"type":0,"size":3}]
 	var fire_match=[{"type":1,"size":3}]
 	assert(oracle.skyfall_weights(1,fire_match).is_empty())
@@ -348,6 +369,7 @@ func _initialize() -> void:
 	oracle.resolve([])
 	assert(oracle.skyfall_weights(3,water_match).is_empty())
 	oracle.setup(raw.cards,["MY02"])
+	oracle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(44)
 	assert(not oracle.cast_skill(0,b).is_empty())
 	assert(is_equal_approx(oracle.skyfall_weights(1,water_match)[0],4.0))
@@ -370,6 +392,7 @@ func _initialize() -> void:
 	target_spec.element=4
 	target_spec.element_guard=2
 	egypt.setup(raw.cards,["MY06","W001"],[target_spec])
+	egypt.skill_cd.fill(0) # Ready-skill effect fixture.
 	var egypt_matched: Array[int]=[3,3,3,3,0,0]
 	assert(is_equal_approx(egypt.attack_multiplier(egypt.team[0],egypt_matched,4),1.55*1.5))
 	assert(is_equal_approx(egypt.attack_multiplier(egypt.team[1],egypt_matched,4),1.5))
@@ -387,6 +410,7 @@ func _initialize() -> void:
 	egypt.resolve([])
 	assert(is_equal_approx(egypt._normal_shield_multiplier(3,4,egypt.team[0]),0.25))
 	egypt.setup(raw.cards,["MY06","MY07"],[target_spec])
+	egypt.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(7)
 	b.set_mark(0,Board.Mark.FROZEN)
 	b.set_mark(1,Board.Mark.LOCKED)
@@ -402,9 +426,11 @@ func _initialize() -> void:
 	shrine_target.period=20
 	shrine_target.element=4
 	shrine.setup(raw.cards,["JP01","W001"],[shrine_target])
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	var shrine_result=shrine.resolve([{"type":3,"size":3}])
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],1.5))
 	shrine.reset()
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	shrine_result=shrine.resolve([{"type":3,"size":3},{"type":5,"size":3}])
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],2.25))
 	assert(is_equal_approx(shrine_result.leader_multipliers[1],1.5))
@@ -414,6 +440,7 @@ func _initialize() -> void:
 	assert(b.cells.count(3)==6)
 	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==5)
 	shrine.setup(raw.cards,["JP02"],[shrine_target])
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(123)
 	b.cells.fill(1)
 	assert(shrine.cast_skill(0,b).changed.size()==7 and b.cells.count(0)==7)
@@ -422,6 +449,7 @@ func _initialize() -> void:
 	assert(shrine_result.damage==roundi(shrine.team[0].attack*1.75*1.5))
 	assert(shrine.buffs.is_empty())
 	shrine.reset()
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(123)
 	b.cells.fill(1)
 	assert(not shrine.cast_skill(0,b).is_empty())
@@ -429,16 +457,19 @@ func _initialize() -> void:
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],1.5*1.65))
 	assert(shrine_result.damage==roundi(shrine.team[0].attack*2.0*1.2*1.5*1.65*1.5))
 	shrine.setup(raw.cards,["JP03","W001"],[shrine_target])
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	shrine.skill_cd[1]=3
 	assert(not shrine.cast_skill(0,b).is_empty() and shrine.skill_cd[1]==2)
 	var natural_groups=[{"type":4,"size":3},{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3}]
 	shrine_result=shrine.resolve(natural_groups)
 	assert(shrine_result.effective_combo==6 and is_equal_approx(shrine_result.leader_multipliers[0],1.3))
 	shrine.reset()
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	natural_groups.append_array([{"type":3,"size":3},{"type":5,"size":3}])
 	shrine_result=shrine.resolve(natural_groups)
 	assert(shrine_result.effective_combo==6 and is_equal_approx(shrine_result.leader_multipliers[0],1.3*1.75))
 	shrine.setup(raw.cards,["JP04","W001"],[shrine_target])
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	shrine.hp=1
 	b.reset(123)
 	b.cells.fill(1)
@@ -446,9 +477,11 @@ func _initialize() -> void:
 	shrine_result=shrine.resolve([{"type":5,"size":6},{"type":2,"size":3}])
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],1.45*1.6))
 	shrine.reset()
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	shrine_result=shrine.resolve([{"type":5,"size":6}])
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],1.45))
 	shrine.setup(raw.cards,["JP05"],[shrine_target])
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(123)
 	b.cells.fill(0)
 	assert(not shrine.cast_skill(0,b).is_empty() and b.cells.count(1)==7)
@@ -459,6 +492,7 @@ func _initialize() -> void:
 	assert(shrine_result.damage==shrine_base+roundi(shrine_base*0.8))
 	assert(shrine.buffs.is_empty())
 	shrine.reset()
+	shrine.skill_cd.fill(0) # Ready-skill effect fixture.
 	shrine_result=shrine.resolve([{"type":1,"size":8,"enhanced":2}])
 	assert(is_equal_approx(shrine_result.leader_multipliers[0],1.55))
 	print("PASS: Japanese shrine five active skills and leaders, separate groups, natural combo, enhancement, expiry and exact burst damage")
@@ -471,6 +505,7 @@ func _initialize() -> void:
 	five_target.period=20
 	five_target.element=0
 	five_battle.setup(raw.cards,["CN01","W001"],[five_target,five_target])
+	five_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(12)
 	b.cells.fill(1)
 	assert(five_battle.cast_skill(0,b).changed.size()==6 and b.cells.count(3)==6)
@@ -490,8 +525,10 @@ func _initialize() -> void:
 	assert(five_battle.leader_streak_progress().current==0 and is_equal_approx(five_result.leader_multipliers[0],1.4))
 	five_battle.resolve([{"type":3,"size":3}])
 	five_battle.reset()
+	five_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(five_battle.leader_streak_progress().current==0)
 	five_battle.setup(raw.cards,["CN02","CN03"],[five_target])
+	five_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(12)
 	b.cells.assign([0,0,0,0,0,0,0,0,4,4,4,4,4,4,4,4,2,2,2,2,2,2,2,2,5,5,5,5,5,5])
 	b.set_mark(0,Board.Mark.LOCKED)
@@ -505,6 +542,7 @@ func _initialize() -> void:
 	five_result=five_battle.resolve([{"type":1,"size":3}])
 	assert(is_equal_approx(five_result.leader_multipliers[0],1.55) and five_battle.buffs.is_empty())
 	five_battle.setup(raw.cards,["CN03","W001"],[five_target])
+	five_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	five_battle.hp=1
 	five_battle.skill_cd[1]=3
 	b.reset(12)
@@ -522,6 +560,7 @@ func _initialize() -> void:
 	five_result=five_battle.resolve(five_colors)
 	assert(is_equal_approx(five_result.leader_multipliers[0],1.25*1.65*1.25))
 	five_battle.setup(raw.cards,["CN04","CN01"],[five_target])
+	five_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(12)
 	b.cells.assign([2,2,2,2,2,2,1,1,1,1,1,1,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5])
 	assert(five_battle.cast_skill(0,b).changed.size()==12 and b.cells.count(0)==6 and b.cells.count(3)==6)
@@ -532,6 +571,7 @@ func _initialize() -> void:
 	five_battle.resolve([])
 	assert(five_battle.buffs.is_empty())
 	five_battle.setup(raw.cards,["CN05"],[five_target])
+	five_battle.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(12)
 	b.cells.fill(3)
 	var delay_before=five_battle.cooldown
@@ -567,33 +607,39 @@ func _initialize() -> void:
 		var rune_power: float=spec[6]
 		var other: String="D001" if rune_type!=4 else "W001"
 		norse.setup(raw.cards,[spec[0],spec[1],spec[2],other],[norse_target])
+		norse.skill_cd.fill(0) # Ready-skill effect fixture.
 		var rune_group=[{"type":rune_type,"size":3,"enhanced":2}]
 		var rune_result=norse.resolve(rune_group)
 		assert(is_equal_approx(rune_result.leader_multipliers[0],rune_base))
 		assert(is_equal_approx(rune_result.leader_multipliers[3],1.0))
 		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*(1.0+2*(0.15+rune_power))*rune_base*Battle.affinity(rune_type,4)))
 		norse.setup(raw.cards,[spec[0],spec[1],spec[2],spec[3],other],[norse_target])
+		norse.skill_cd.fill(0) # Ready-skill effect fixture.
 		rune_result=norse.resolve(rune_group)
 		assert(is_equal_approx(rune_result.leader_multipliers[0],rune_base*1.5))
 		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*(1.0+2*(0.15+rune_power))*rune_base*1.5*Battle.affinity(rune_type,4)))
 		assert(is_equal_approx(norse._rune_power_bonus(rune_type),rune_power))
 		assert(is_equal_approx(norse._rune_power_bonus((rune_type+1)%5),0.0))
 		norse.reset()
+		norse.skill_cd.fill(0) # Ready-skill effect fixture.
 		rune_result=norse.resolve([{"type":rune_type,"size":3}])
 		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*rune_base*1.5*Battle.affinity(rune_type,4)))
 		norse.reset()
+		norse.skill_cd.fill(0) # Ready-skill effect fixture.
 		norse.leader_enabled=false
 		rune_result=norse.resolve(rune_group)
 		assert(rune_result.member_hits[0]==roundi(norse.team[0].attack*1.3*Battle.affinity(rune_type,4)))
 		norse.leader_enabled=true
 	# Verify each active, including marks, direct damage, healing and shield.
 	norse.setup(raw.cards,["MY11"],[norse_target])
+	norse.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(7)
 	b.cells.fill(4)
 	var move_before=norse.move_limit()
 	assert(norse.cast_skill(0,b).changed.size()==8 and is_equal_approx(norse.move_limit(),move_before+3))
 	assert(norse.resolve([{"type":4,"size":3}]).effective_combo==3 and norse.buffs.is_empty())
 	norse.setup(raw.cards,["MY12"],[norse_target])
+	norse.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(7)
 	b.cells.fill(2)
 	b.set_mark(0,Board.Mark.LOCKED)
@@ -601,17 +647,20 @@ func _initialize() -> void:
 	assert(hammer.damage==roundi(norse.team[0].attack*4*1.5) and b.cells.count(3)==8 and b.cells[0]==2)
 	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==8)
 	norse.setup(raw.cards,["MY13"],[norse_target])
+	norse.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(7)
 	b.cells.assign([0,0,0,0,0,0,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5])
 	assert(not norse.cast_skill(0,b).is_empty() and b.cells.count(1)==12)
 	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==8)
 	norse.setup(raw.cards,["MY14"],[norse_target])
+	norse.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(7)
 	b.cells.fill(1)
 	norse.hp=1
 	assert(norse.cast_skill(0,b).heal==roundi(norse.max_hp*0.35) and b.cells.count(2)==7)
 	assert(range(30).filter(func(i): return b.mark_at(i)==Board.Mark.ENHANCED).size()==7)
 	norse.setup(raw.cards,["MY15"],[norse_target])
+	norse.skill_cd.fill(0) # Ready-skill effect fixture.
 	b.reset(7)
 	b.cells.fill(1)
 	assert(norse.cast_skill(0,b).shield==2 and b.cells.count(0)==7)
@@ -648,9 +697,11 @@ func _initialize() -> void:
 	assert(loaded_draw.summon("非法卡池")=="" and loaded_draw.gold==100)
 	assert(loaded_draw.equip(0,first))
 	myth.setup(raw.cards,["CN03","W001"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	myth.skill_cd[1]=3
 	assert(not myth.cast_skill(0,b).is_empty() and myth.skill_cd[1]==2 and myth.skill_cd[0]==7)
 	myth.setup(raw.cards,["JP01"])
+	myth.skill_cd.fill(0) # Ready-skill effect fixture.
 	myth.hp=50
 	b.cells.fill(1)
 	assert(not myth.cast_skill(0,b).is_empty())
@@ -700,6 +751,7 @@ func _initialize() -> void:
 	star.leader_enabled=false
 	var shield_enemy=[{"id":"test","name":"test","hp":999999,"attack":1,"period":99,"element":2,"skill":"","natural_guard":5}]
 	star.setup(raw.cards,["AS04"],shield_enemy)
+	star.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(star._shield_multiplier(3,7,false,4)==0.25)
 	assert(star._shield_multiplier(3,5,false,5)==1.0)
 	assert(star._shield_multiplier(3,0,true)==0.25)
@@ -709,6 +761,7 @@ func _initialize() -> void:
 	var fake_combo=star.resolve(four)
 	assert(fake_combo.effective_combo==6)
 	star.reset()
+	star.skill_cd.fill(0) # Ready-skill effect fixture.
 	star.enemy.erase("natural_guard")
 	assert(not star.cast_skill(0,b).is_empty())
 	var full=star.resolve(four)
@@ -770,6 +823,7 @@ func _expansion(cards: Array) -> void:
 		assert(not card.id in ids and card.rarity==6 and card.max_level==99)
 		ids.append(card.id)
 		test.setup(cards,[card.id,"W001"],dummy)
+		test.skill_cd.fill(0) # Ready-skill effect fixture.
 		test.hp=roundi(test.max_hp*.35)
 		test.skill_cd[1]=4
 		b.reset(123)
@@ -786,6 +840,7 @@ func _expansion(cards: Array) -> void:
 		assert(damage.member_hits[0]>0)
 		assert(test.skill_cd[0]==int(card.active_skill.cooldown_turns)-1)
 		test.setup(cards,[card.id,"W001"],dummy)
+		test.skill_cd.fill(0) # Ready-skill effect fixture.
 		assert(test.set_leader(1) and test.leader_effects()==test.team[1].leader.effects)
 	# All new cards can be pulled, equipped, trained/evolved, and restored without migration.
 	var p=Profile.new()
@@ -807,6 +862,7 @@ func _expansion(cards: Array) -> void:
 	# Energy is independent, earned once per cast and own-element completed turn.
 	test.leader_enabled=false
 	test.setup(cards,["MC01","MC02"],dummy)
+	test.skill_cd.fill(0) # Ready-skill effect fixture.
 	var water=[{"type":0,"size":3}]
 	b.reset(12)
 	assert(test.energy==[0,0])
@@ -820,9 +876,11 @@ func _expansion(cards: Array) -> void:
 	test.resolve([{"type":1,"size":3},{"type":1,"size":3}])
 	assert(test.energy==[0,1])
 	test.reset()
+	test.skill_cd.fill(0) # Ready-skill effect fixture.
 	assert(test.energy==[0,0])
 	for id in ["MC01","MC02","MC03","MC04","MC05"]:
 		test.setup(cards,[id],dummy)
+		test.skill_cd.fill(0) # Ready-skill effect fixture.
 		var cap=int(test.energy_effect(0).cap)
 		# Explicitly test cap in the isolated generic helper.
 		for j in range(cap+2):
@@ -835,6 +893,7 @@ func _expansion(cards: Array) -> void:
 		assert(test.energy[0]==0)
 	# Exact threshold: two water groups yield one follow-up; one group does not.
 	test.setup(cards,["WB01"],dummy)
+	test.skill_cd.fill(0) # Ready-skill effect fixture.
 	var single=test.resolve(water).member_hits[0]
 	var double=test.resolve([{"type":0,"size":3},{"type":0,"size":3}]).member_hits[0]
 	var raw=roundi(test.team[0].attack*2*1.2)
@@ -842,6 +901,7 @@ func _expansion(cards: Array) -> void:
 	# Consecutive fire streak resets on missed turn, unlike legacy BG charge.
 	test.leader_enabled=true
 	test.setup(cards,["CE02"],dummy)
+	test.skill_cd.fill(0) # Ready-skill effect fixture.
 	var fire=[{"type":1,"size":3}]
 	test.resolve(fire)
 	test.resolve(fire)
@@ -859,11 +919,13 @@ func _expansion(cards: Array) -> void:
 		assert(not existing.is_empty())
 		race_ids[5]=existing[0].id
 		test.setup(cards,race_ids,dummy)
+		test.skill_cd.fill(0) # Ready-skill effect fixture.
 		var pure=test.resolve([{"type":0,"size":3}]).leader_multipliers[0]
 		assert(pure>2.0)
 		race_ids[5]="F001" if test.team[5].race!=cards[1].race else "W001"
 		if cards.filter(func(c):return c.id==race_ids[5])[0].race==race:
 			race_ids[5]="CE01"
 		test.setup(cards,race_ids,dummy)
+		test.skill_cd.fill(0) # Ready-skill effect fixture.
 		assert(test.resolve([{"type":0,"size":3}]).leader_multipliers[0]<pure)
 	print("PASS: 20 expansion actives, cooldown, 4 pools/growth/save, energy cap and reset, follow-up, consecutive streak and pure race leadership")

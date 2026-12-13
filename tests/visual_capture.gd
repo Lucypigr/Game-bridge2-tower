@@ -9,6 +9,23 @@ func _run() -> void:
 	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW").begins_with("polish_"):
+		var view=OS.get_environment("RELIC_VIEW")
+		if view=="polish_multi":
+			scene.stage_region=0
+			scene._reset_run()
+		if view=="polish_cooldown":
+			scene._press(Vector2(62,398),0)
+		if view in ["polish_result","polish_home"]:
+			scene.battle._load_floor(scene.battle.encounters.size()-1)
+			scene.battle.outcome="won"
+			scene.battle.run_turns=9
+			scene.battle.run_max_combo=6
+			await scene._finish_encounter()
+			if view=="polish_home": scene._press(scene.RESULT_CONFIRM.get_center(),0)
+		if view=="polish_defeat":
+			scene.battle.outcome="lost"
+			await scene._finish_encounter()
 	if OS.get_environment("RELIC_VIEW").begins_with("artifact_"):
 		var view=OS.get_environment("RELIC_VIEW")
 		for i in range(1,13): scene.profile.award_adventure("M%02d"%i,{"won":true})

@@ -299,11 +299,15 @@ func _run() -> void:
 	assert(scene.profile.clears==1)
 	scene._press(scene._center(0),0)
 	assert(scene.selected==-1)
-	scene._press(scene.RESET_RECT.get_center(),0)
+	scene._press(scene.RESULT_CONFIRM.get_center(),0)
+	assert(scene.home_open and scene.result_data.is_empty())
+	scene.home_input_unlock=0.0
+	scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	assert(scene.battle.outcome=="active" and scene.turns==0 and scene.battle.hp==scene.battle.max_hp)
 	assert(scene.UI_FONT.has_char(0x51b7) and scene.UI_FONT.has_char(0x65bd))
 	scene.model.reset(17)
 	scene.model.cells[0]=1
+	scene.battle.skill_cd.fill(0) # Ready-skill UI fixture.
 	var snapshot=scene.model.cells.duplicate()
 	scene._press(Vector2(62,398),0)
 	assert(scene.skill_index==0)
@@ -370,6 +374,7 @@ func _run() -> void:
 	print("PASS: growth UI purchase, stat update, max-level gate and evolution confirmation")
 	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
 	assert(not scene.inventory_open)
+	scene.battle.skill_cd[0]=0
 	scene._press(Vector2(62,398),0)
 	scene._press(scene.SKILL_CAST.get_center(),0)
 	assert(scene.battle.skill_cd[0]==8 and scene.battle.cooldown==3)
@@ -385,6 +390,7 @@ func _run() -> void:
 	assert(scene.profile.equip(0,"MY02"))
 	assert(scene.profile.leader_id=="MY02" or scene.profile.choose_leader("MY02"))
 	scene._reset_run()
+	scene.battle.skill_cd.fill(0) # Ready-skill UI fixture.
 	scene.model.reset(42)
 	scene._press(Vector2(62,398),0)
 	scene._press(scene.SKILL_CAST.get_center(),0)
@@ -408,6 +414,7 @@ func _run() -> void:
 	assert(scene.profile.equip(0,"MY06"))
 	assert(scene.profile.leader_id=="MY06" or scene.profile.choose_leader("MY06"))
 	scene._reset_run()
+	scene.battle.skill_cd.fill(0) # Ready-skill UI fixture.
 	scene.model.reset(42)
 	scene._press(Vector2(62,398),0)
 	scene._press(scene.SKILL_CAST.get_center(),0)
@@ -426,6 +433,7 @@ func _run() -> void:
 	assert(scene.profile.equip(0,"JP02"))
 	assert(scene.profile.leader_id=="JP02" or scene.profile.choose_leader("JP02"))
 	scene._reset_run()
+	scene.battle.skill_cd.fill(0) # Ready-skill UI fixture.
 	scene.model.reset(42)
 	scene._press(Vector2(62,398),0)
 	scene._press(scene.SKILL_CAST.get_center(),0)
@@ -450,6 +458,7 @@ func _run() -> void:
 	assert(scene.profile.equip(0,"CN01"))
 	assert(scene.profile.leader_id=="CN01" or scene.profile.choose_leader("CN01"))
 	scene._reset_run()
+	scene.battle.skill_cd.fill(0) # Ready-skill UI fixture.
 	scene.model.reset(42)
 	scene._press(Vector2(62,398),0)
 	scene._press(scene.SKILL_CAST.get_center(),0)
@@ -479,6 +488,7 @@ func _run() -> void:
 			assert(scene.profile.equip(i,dark_team[i]))
 	assert(scene.profile.leader_id=="MY11" or scene.profile.choose_leader("MY11"))
 	scene._reset_run()
+	scene.battle.skill_cd.fill(0) # Ready-skill UI fixture.
 	scene.model.reset(42)
 	scene.model.cells.assign([4,4,4,1,2,3,1,2,3,4,5,1,2,3,4,1,2,3,3,4,5,1,2,3,4,5,1,2,3,4])
 	scene._press(Vector2(62,398),0)

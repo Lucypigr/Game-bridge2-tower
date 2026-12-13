@@ -519,7 +519,7 @@ func award_stage(region: int,difficulty: int) -> Dictionary:
 	clears+=1
 	for member in team_ids:
 		add_xp(member,CLEAR_XP)
-	return {"first":first,"gold":money,"card":drop}
+	return {"first":first,"gold":money,"xp":CLEAR_XP,"first_gold":Stages.FIRST_BONUS[difficulty] if first else 0,"card":drop}
 
 func adventure_unlocked(id: String) -> bool:
 	var stage=Adventure.get_stage(id)
@@ -571,12 +571,12 @@ func award_adventure(id: String, result: Dictionary, run_id: int=0, members: Arr
 			legacy_pity.erase(id)
 		else:
 			legacy_pity[id]=count
-	return {"first":first,"gold":money,"xp":int(drops.xp),"goals":newly,"card":card,"pity":int(legacy_pity.get(id,0))}
+	return {"first":first,"gold":money,"xp":int(drops.xp),"first_gold":int(reward.first_gold) if first else 0,"objective_gold":newly.size()*int(reward.objective_gold),"goals":newly,"card":card,"pity":int(legacy_pity.get(id,0))}
 
 func load_progress(path: String=SAVE_PATH) -> bool:
 	var contents=""
 	if OS.has_feature("web") and path==SAVE_PATH:
-		var result=JavaScriptBridge.eval("try { localStorage.getItem("+JSON.stringify(WEB_KEY)+") || '' } catch(e) { '' }",true)
+		var result=JavaScriptBridge.eval("(function(){try { return localStorage.getItem("+JSON.stringify(WEB_KEY)+") || ''; } catch(e) { return ''; }})()",true)
 		if result is String:
 			contents=result
 	elif FileAccess.file_exists(path):
@@ -592,7 +592,8 @@ func load_progress(path: String=SAVE_PATH) -> bool:
 func save_progress(path: String=SAVE_PATH) -> bool:
 	var contents=JSON.stringify(snapshot())
 	if OS.has_feature("web") and path==SAVE_PATH:
-		return JavaScriptBridge.eval("try { localStorage.setItem("+JSON.stringify(WEB_KEY)+","+JSON.stringify(contents)+"); true } catch(e) { false }",true)==true
+		var result=JavaScriptBridge.eval("(function(){try { const key="+JSON.stringify(WEB_KEY)+", value="+JSON.stringify(contents)+"; localStorage.setItem(key,value); return localStorage.getItem(key)===value ? 'saved' : 'failed'; } catch(e) { return 'failed'; }})()",true)
+		return str(result)=="saved"
 	var file=FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if file==null:
 		return false
@@ -647,14 +648,38 @@ func settle_long_floor(b, board) -> bool:
 		r.pending_xp=0
 		if floor<=limit and not floor in record.milestones:
 			record.milestones.append(floor)
+			if not r.has("new_milestones"): r.new_milestones=[]
+			r.new_milestones.append(floor)
 			coins+=120+floor*3
 			xp+=floor*4
 			var name_text=Challenge.TITLES[r.mode].get(str(floor),"")
-			if not name_text.is_empty(): record.titles.append(name_text)
+			if not name_text.is_empty():
+				record.titles.append(name_text)
+				if not r.has("new_titles"): r.new_titles=[]
+				r.new_titles.append(name_text)
+		var previous_gold=gold
 		gold=mini(1000000000,gold+coins)
-		for id in r.team: add_xp(id,xp)
+		if not r.has("xp_actual"):
+			r.legacy_xp=int(r.xp)
+			r.xp_actual=0
+		if not r.has("level_changes"): r.level_changes=[]
+		for id in r.team:
+			var before=state_for(id).duplicate(true)
+			add_xp(id,xp)
+			var after=state_for(id)
+			var gained=int(after.xp)-int(before.xp)
+			for lv in range(int(before.level),int(after.level)): gained+=xp_needed(lv)
+			r.xp_actual+=maxi(0,gained)
+			if int(after.level)>int(before.level):
+				var prefix=str(catalog[id].name)+" "
+				var initial=int(before.level)
+				for i in range(r.level_changes.size()-1,-1,-1):
+					if str(r.level_changes[i]).begins_with(prefix):
+						initial=int(str(r.level_changes[i]).get_slice("Lv",1).get_slice(" ",0))
+						r.level_changes.remove_at(i)
+				r.level_changes.append("%sLv%d → %d" % [prefix,initial,after.level])
 		record_growth_clear(b.team)
-		r.gold+=coins
+		r.gold+=gold-previous_gold
 		r.xp+=xp
 	challenge_records[r.mode]=record
 	r.phase="rest" if floor%10==0 and not (r.mode=="tower" and floor==50) else "next"

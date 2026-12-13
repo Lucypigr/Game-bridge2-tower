@@ -1,7 +1,7 @@
 extends RefCounted
 const COSTS=[100,200,400,600]
 const CLEARS=[3,6,10,15]
-const LABELS={"attack":"實消自身屬性時個人攻擊 +8%","recovery":"消心珠時個人回復 +10%","orb":"成功轉珠或強化技能後強化2粒自身符石","ward":"首次有效敵攻減傷8%（全隊一次）","cooldown":"首次進場冷卻 -1；若已就緒首次施技冷卻 -1"}
+const LABELS={"attack":"實消自身屬性時個人攻擊 +8%","recovery":"消心珠時個人回復 +10%","orb":"成功轉珠或強化技能後強化2粒自身符石","ward":"首次有效敵攻減傷8%（全隊一次）","cooldown":"新戰鬥初始冷卻 -1（最低0）"}
 static var data: Dictionary={}
 static func rules() -> Dictionary:
 	if data.is_empty(): data=JSON.parse_string(FileAccess.get_file_as_string("res://data/growth.json"))

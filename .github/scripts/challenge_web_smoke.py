@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.16.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.16.1")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -229,4 +229,52 @@ with sync_playwright() as pw:
     assert sum(ImageStat.Stat(ImageChops.difference(board(start_view),board(restored_view))).mean)/3 < 1.0
     assert save()["challenge_run"] == run
     print("PASS: mobile artifact equip, natural-match charge, cancel, cast, reload",flush=True)
+    # End-to-end victory via real touch on a legal controlled last-floor checkpoint.
+    finish_fixture = save()
+    finish_run = finish_fixture["challenge_run"]
+    finish_run["floor"] = 50
+    finish_run["cleared"] = 49
+    finish_run["config"]["hp"] = 1
+    finish_run["config"]["defense"] = 0
+    finish_run["config"]["guards"] = []
+    finish_run["config"].pop("allies", None)
+    finish_run["config"].pop("phases", None)
+    finish_run["state"]["cells"] = [(i%6+i//6)%6 for i in range(30)]
+    finish_run["state"]["cells"][:6] = [0,0,1,0,4,5]
+    finish_run["state"]["marks"] = [0]*30
+    finish_run["state"]["skill_cd"] = [3,4,5,6,7,8]
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(finish_fixture))})")
+    page.reload(wait_until="domcontentloaded", timeout=90000)
+    ready()
+    tap(270,703)
+    capture("polish-cooldown")
+    tap(270,32)
+    capture("polish-enemy-detail")
+    tap(270,735)
+    cdp = context.new_cdp_session(page)
+    x,y=position(229,511)
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[{"x":x,"y":y}]})
+    for px in (250,275,311):
+        x,y=position(px,511)
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchMove","touchPoints":[{"x":x,"y":y}]})
+        page.wait_for_timeout(90)
+    cdp.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+    page.wait_for_function(f"Object.keys(JSON.parse(localStorage.getItem({json.dumps(KEY)})).challenge_run).length === 0", timeout=20000)
+    page.wait_for_timeout(600)
+    result = capture("polish-victory")
+    gold = save()["gold"]
+    assert save()["challenge_records"]["tower"]["highest"] == 50
+    # The new bottom confirmation must return to the original home screen.
+    page.touchscreen.tap(*position(270,900))
+    page.touchscreen.tap(*position(270,900))
+    page.wait_for_timeout(650)
+    home = capture("polish-return-home")
+    assert save()["gold"] == gold
+    assert sum(ImageStat.Stat(ImageChops.difference(Image.open(io.BytesIO(result)).convert("RGB"),Image.open(io.BytesIO(home)).convert("RGB"))).mean)/3 > 8
+    tap(270,703)
+    capture("polish-fresh-battle")
+    page.reload(wait_until="domcontentloaded", timeout=90000)
+    ready()
+    assert save()["gold"] == gold
+    print("PASS: mobile real touch victory, full-screen result, rapid confirmation, home and reload",flush=True)
     browser.close()

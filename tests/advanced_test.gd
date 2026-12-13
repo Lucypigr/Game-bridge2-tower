@@ -75,6 +75,7 @@ func _run() -> void:
 		board.set_mark(i,Board.Mark.LOCKED)
 	assert(fight.skill_reason(0,board)!="")
 	board.set_mark(0,Board.Mark.NORMAL)
+	fight.skill_cd[0]=0 # Ready-skill fixture.
 	assert(not fight.cast_skill(0,board).is_empty() and board.cells[1]==1)
 	print("PASS: boss phase, elemental guard and locked conversion")
 	fight.leader_enabled=true
@@ -109,15 +110,18 @@ func _run() -> void:
 	board.cells.fill(4)
 	board.set_mark(0,Board.Mark.LOCKED)
 	board.set_mark(1,Board.Mark.FROZEN)
+	fight.skill_cd[0]=0 # Ready-skill fixture.
 	assert(not fight.cast_skill(0,board).is_empty() and board.cells[0]==4 and board.cells[1]==4 and board.cells[2]==0 and board.cells[3]==1 and board.cells[15]==5)
 	result=fight.resolve([{"type":0,"size":3},{"type":1,"size":3},{"type":2,"size":3},{"type":3,"size":3}])
 	assert(result.effective_combo==8)
 	fight.setup(cards,["BG05"],immortal)
 	board.reset(42)
+	fight.skill_cd[0]=0 # Ready-skill fixture.
 	result=fight.cast_skill(0,board)
 	assert(result.sacrifice>0 and fight.hp>0 and float(fight.hp)/fight.max_hp<=0.4 and fight.skill_cd[0]==9)
 	fight.reset()
 	fight.hp=1
+	fight.skill_cd[0]=0 # Ready-skill fixture.
 	assert(not fight.cast_skill(0,board).is_empty() and fight.hp==1)
 	print("PASS: black gold heart echo, accumulated burst, overheal guard, fixed board and blood pact")
 	var profile=Profile.new()

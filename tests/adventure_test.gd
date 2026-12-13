@@ -134,13 +134,14 @@ func _run():
 	direct.resolve([g(0),g(1),g(2)])
 	var direct_board=Board.new()
 	direct_board.reset(42)
+	direct.skill_cd[0]=0 # Ready-skill fixture.
 	var direct_result=direct.cast_skill(0,direct_board)
 	check(direct_result.damage==roundi(roundi(direct.team[0].attack*4*0.75)*0.2),"active cannot use previous-turn matching")
 	var d=dummy()
 	d.entry_cd=3
 	d.skill_limit=1
 	b=fight(P.STARTERS,[d])
-	check(b.skill_cd==[3,3,3,3,3,3],"entry interference")
+	check(b.skill_cd==b.team.map(func(card): return int(card.skill.cooldown_turns)+3),"entry interference")
 	var board=Board.new()
 	board.reset(42)
 	b.skill_cd.fill(0)
@@ -160,6 +161,7 @@ func _run():
 	check(b.outcome=="won","phase 3 defeated")
 	b=fight(direct_ids,[boss])
 	direct_board.reset(42)
+	b.skill_cd.fill(0) # Ready-skill fixture.
 	check(b.cast_skill(0,direct_board).damage==10 and b.enemy_hp==20,"direct overkill phase gate")
 	check(b.cast_skill(1,direct_board).damage==0 and b.enemy_hp==20,"same-turn direct cannot skip phase")
 	b.resolve([g(0),g(1),g(2)])

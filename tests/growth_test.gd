@@ -47,6 +47,7 @@ func _run():
 				var board=Board.new()
 				board.reset(22)
 				b.hp=roundi(b.max_hp*0.4)
+				b.skill_cd[0]=0 # Ready-skill fixture.
 				var cast=b.cast_skill(0,board)
 				check(not cast.is_empty(),"cast branch "+id+" "+str(branch_id))
 			check(p.gold==coins-p.potential_cost(id),"free switch "+id)
@@ -131,6 +132,7 @@ func _run():
 		elif kind=="orb":
 			var board=Board.new()
 			board.reset(15)
+			bb.skill_cd[0]=0 # Ready-skill fixture.
 			var cast=bb.cast_skill(0,board)
 			check(not cast.is_empty() and board.marks.count(Board.Mark.ENHANCED)>0,"ascension marks")
 	print("PASS: growth checks ",checks," failures=",failures)

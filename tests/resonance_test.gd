@@ -113,6 +113,7 @@ func _run() -> void:
 	b.skill_cd[0]=0
 	check(not b.cast_skill(0,board).is_empty() and b.energy[0]==2 and b.energy[1]==3 and b.energy[2]==1,"machine first cast cap")
 	var energy_before=b.energy.duplicate()
+	b.skill_cd[3]=0 # Ready-skill fixture.
 	check(not b.cast_skill(3,board).is_empty() and b.energy[2]==energy_before[2] and b.energy[3]==energy_before[3]+1,"machine no second award")
 	b.reset()
 	check(not b.resonance_cast_used and b.energy[0]==0,"machine reset")
@@ -123,6 +124,8 @@ func _run() -> void:
 	board.reset(42)
 	var other_board=Board.new()
 	other_board.reset(42)
+	b.skill_cd[0]=0
+	base.skill_cd[0]=0 # Ready-skill fixture.
 	check(not b.cast_skill(0,board).is_empty() and not base.cast_skill(0,other_board).is_empty() and b.skill_cd[1]==base.skill_cd[1]-2,"circuit first cast extra recharge")
 	b.skill_cd[0]=6
 	b.skill_cd[1]=0
