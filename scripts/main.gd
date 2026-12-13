@@ -57,7 +57,7 @@ const FILTER_OPTIONS=[
 	["全部","已取得","未取得"],
 	["全部","水","火","木","光","暗"],
 	["全部","人類","獸族","精靈","機械","神族","魔族","龍族"],
-	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界","凱爾特","美索不達米亞","星界機械","荒野獸靈","遠古精靈","太古霸主"],
+	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界","凱爾特","美索不達米亞","星界機械","荒野獸靈","遠古精靈","太古霸主","印度","希臘第二篇","人族遠征軍","原初龍裔","深淵契約","幻境妖靈"],
 	["全部","3★","4★","5★","6★","7★","8★"]
 ]
 const FILTER_RACES=["human","beast","spirit","construct","god","demon","dragon"]
@@ -103,6 +103,8 @@ const SUMMON_CLOSE=Rect2(65,835,195,65)
 const SUMMON_BAG=Rect2(280,835,195,65)
 var summon_open=false
 var summon_pool=0
+var summon_pool_page=0
+const SUMMON_PAGE=Rect2(24,105,240,36)
 var summon_card=""
 var summon_reveal_until=0.0
 var summon_notice=""
@@ -278,100 +280,167 @@ const HERO_ART = {
 	"WB03":preload("res://assets/visual/WB03.jpg"),
 	"WB04":preload("res://assets/visual/WB04.jpg"),
 	"WB05":preload("res://assets/visual/WB05.jpg"),
+	"IN01":preload("res://assets/visual/IN01.jpg"),
+	"IN02":preload("res://assets/visual/IN02.jpg"),
+	"IN03":preload("res://assets/visual/IN03.jpg"),
+	"IN04":preload("res://assets/visual/IN04.jpg"),
+	"IN05":preload("res://assets/visual/IN05.jpg"),
+	"GH01":preload("res://assets/visual/GH01.jpg"),
+	"GH02":preload("res://assets/visual/GH02.jpg"),
+	"GH03":preload("res://assets/visual/GH03.jpg"),
+	"GH04":preload("res://assets/visual/GH04.jpg"),
+	"GH05":preload("res://assets/visual/GH05.jpg"),
+	"HM01":preload("res://assets/visual/HM01.jpg"),
+	"HM02":preload("res://assets/visual/HM02.jpg"),
+	"HM03":preload("res://assets/visual/HM03.jpg"),
+	"HM04":preload("res://assets/visual/HM04.jpg"),
+	"HM05":preload("res://assets/visual/HM05.jpg"),
+	"PD01":preload("res://assets/visual/PD01.jpg"),
+	"PD02":preload("res://assets/visual/PD02.jpg"),
+	"PD03":preload("res://assets/visual/PD03.jpg"),
+	"PD04":preload("res://assets/visual/PD04.jpg"),
+	"PD05":preload("res://assets/visual/PD05.jpg"),
+	"DC01":preload("res://assets/visual/DC01.jpg"),
+	"DC02":preload("res://assets/visual/DC02.jpg"),
+	"DC03":preload("res://assets/visual/DC03.jpg"),
+	"DC04":preload("res://assets/visual/DC04.jpg"),
+	"DC05":preload("res://assets/visual/DC05.jpg"),
+	"FS01":preload("res://assets/visual/FS01.jpg"),
+	"FS02":preload("res://assets/visual/FS02.jpg"),
+	"FS03":preload("res://assets/visual/FS03.jpg"),
+	"FS04":preload("res://assets/visual/FS04.jpg"),
+	"FS05":preload("res://assets/visual/FS05.jpg"),
 }
 const FULL_HERO_ART = {
-	"SP01":preload("res://assets/visual/portraits/SP01.webp"),
-	"SP02":preload("res://assets/visual/portraits/SP02.webp"),
-	"SP03":preload("res://assets/visual/portraits/SP03.webp"),
-	"SP04":preload("res://assets/visual/portraits/SP04.webp"),
-	"SP05":preload("res://assets/visual/portraits/SP05.webp"),
-	"OL01":preload("res://assets/visual/portraits/OL01.webp"),
-	"OL02":preload("res://assets/visual/portraits/OL02.webp"),
-	"OL03":preload("res://assets/visual/portraits/OL03.webp"),
-	"OL04":preload("res://assets/visual/portraits/OL04.webp"),
-	"OL05":preload("res://assets/visual/portraits/OL05.webp"),
+	"SP01":"res://assets/visual/portraits/SP01.webp",
+	"SP02":"res://assets/visual/portraits/SP02.webp",
+	"SP03":"res://assets/visual/portraits/SP03.webp",
+	"SP04":"res://assets/visual/portraits/SP04.webp",
+	"SP05":"res://assets/visual/portraits/SP05.webp",
+	"OL01":"res://assets/visual/portraits/OL01.webp",
+	"OL02":"res://assets/visual/portraits/OL02.webp",
+	"OL03":"res://assets/visual/portraits/OL03.webp",
+	"OL04":"res://assets/visual/portraits/OL04.webp",
+	"OL05":"res://assets/visual/portraits/OL05.webp",
 
-	"D001":preload("res://assets/visual/portraits/D001.webp"),
-	"D002":preload("res://assets/visual/portraits/D002.webp"),
-	"D003":preload("res://assets/visual/portraits/D003.webp"),
-	"F001":preload("res://assets/visual/portraits/F001.webp"),
-	"F002":preload("res://assets/visual/portraits/F002.webp"),
-	"F003":preload("res://assets/visual/portraits/F003.webp"),
-	"G001":preload("res://assets/visual/portraits/G001.webp"),
-	"G002":preload("res://assets/visual/portraits/G002.webp"),
-	"G003":preload("res://assets/visual/portraits/G003.webp"),
-	"L001":preload("res://assets/visual/portraits/L001.webp"),
-	"L002":preload("res://assets/visual/portraits/L002.webp"),
-	"L003":preload("res://assets/visual/portraits/L003.webp"),
-	"W001":preload("res://assets/visual/portraits/W001.webp"),
-	"W002":preload("res://assets/visual/portraits/W002.webp"),
-	"W003":preload("res://assets/visual/portraits/W003.webp"),
-	"MY01":preload("res://assets/visual/portraits/MY01.webp"),
-	"MY02":preload("res://assets/visual/portraits/MY02.webp"),
-	"MY03":preload("res://assets/visual/portraits/MY03.webp"),
-	"MY04":preload("res://assets/visual/portraits/MY04.webp"),
-	"MY05":preload("res://assets/visual/portraits/MY05.webp"),
-	"MY06":preload("res://assets/visual/portraits/MY06.webp"),
-	"MY07":preload("res://assets/visual/portraits/MY07.webp"),
-	"MY08":preload("res://assets/visual/portraits/MY08.webp"),
-	"MY09":preload("res://assets/visual/portraits/MY09.webp"),
-	"MY10":preload("res://assets/visual/portraits/MY10.webp"),
-	"MY11":preload("res://assets/visual/portraits/MY11.webp"),
-	"MY12":preload("res://assets/visual/portraits/MY12.webp"),
-	"MY13":preload("res://assets/visual/portraits/MY13.webp"),
-	"MY14":preload("res://assets/visual/portraits/MY14.webp"),
-	"MY15":preload("res://assets/visual/portraits/MY15.webp"),
-	"CN01":preload("res://assets/visual/portraits/CN01.webp"),
-	"CN02":preload("res://assets/visual/portraits/CN02.webp"),
-	"CN03":preload("res://assets/visual/portraits/CN03.webp"),
-	"CN04":preload("res://assets/visual/portraits/CN04.webp"),
-	"CN05":preload("res://assets/visual/portraits/CN05.webp"),
-	"JP01":preload("res://assets/visual/portraits/JP01.webp"),
-	"JP02":preload("res://assets/visual/portraits/JP02.webp"),
-	"JP03":preload("res://assets/visual/portraits/JP03.webp"),
-	"JP04":preload("res://assets/visual/portraits/JP04.webp"),
-	"JP05":preload("res://assets/visual/portraits/JP05.webp"),
-	"DM01":preload("res://assets/visual/portraits/DM01.webp"),
-	"DM02":preload("res://assets/visual/portraits/DM02.webp"),
-	"DM03":preload("res://assets/visual/portraits/DM03.webp"),
-	"DM04":preload("res://assets/visual/portraits/DM04.webp"),
-	"DM05":preload("res://assets/visual/portraits/DM05.webp"),
-	"DR01":preload("res://assets/visual/portraits/DR01.webp"),
-	"DR02":preload("res://assets/visual/portraits/DR02.webp"),
-	"DR03":preload("res://assets/visual/portraits/DR03.webp"),
-	"DR04":preload("res://assets/visual/portraits/DR04.webp"),
-	"DR05":preload("res://assets/visual/portraits/DR05.webp"),
-	"BG01":preload("res://assets/visual/portraits/BG01.webp"),
-	"BG02":preload("res://assets/visual/portraits/BG02.webp"),
-	"BG03":preload("res://assets/visual/portraits/BG03.webp"),
-	"BG04":preload("res://assets/visual/portraits/BG04.webp"),
-	"BG05":preload("res://assets/visual/portraits/BG05.webp"),
-	"AS01":preload("res://assets/visual/portraits/AS01.webp"),
-	"AS02":preload("res://assets/visual/portraits/AS02.webp"),
-	"AS03":preload("res://assets/visual/portraits/AS03.webp"),
-	"AS04":preload("res://assets/visual/portraits/AS04.webp"),
-	"AS05":preload("res://assets/visual/portraits/AS05.webp"),
-	"CE01":preload("res://assets/visual/portraits/CE01.webp"),
-	"CE02":preload("res://assets/visual/portraits/CE02.webp"),
-	"CE03":preload("res://assets/visual/portraits/CE03.webp"),
-	"CE04":preload("res://assets/visual/portraits/CE04.webp"),
-	"CE05":preload("res://assets/visual/portraits/CE05.webp"),
-	"ME01":preload("res://assets/visual/portraits/ME01.webp"),
-	"ME02":preload("res://assets/visual/portraits/ME02.webp"),
-	"ME03":preload("res://assets/visual/portraits/ME03.webp"),
-	"ME04":preload("res://assets/visual/portraits/ME04.webp"),
-	"ME05":preload("res://assets/visual/portraits/ME05.webp"),
-	"MC01":preload("res://assets/visual/portraits/MC01.webp"),
-	"MC02":preload("res://assets/visual/portraits/MC02.webp"),
-	"MC03":preload("res://assets/visual/portraits/MC03.webp"),
-	"MC04":preload("res://assets/visual/portraits/MC04.webp"),
-	"MC05":preload("res://assets/visual/portraits/MC05.webp"),
-	"WB01":preload("res://assets/visual/portraits/WB01.webp"),
-	"WB02":preload("res://assets/visual/portraits/WB02.webp"),
-	"WB03":preload("res://assets/visual/portraits/WB03.webp"),
-	"WB04":preload("res://assets/visual/portraits/WB04.webp"),
-	"WB05":preload("res://assets/visual/portraits/WB05.webp"),
+	"D001":"res://assets/visual/portraits/D001.webp",
+	"D002":"res://assets/visual/portraits/D002.webp",
+	"D003":"res://assets/visual/portraits/D003.webp",
+	"F001":"res://assets/visual/portraits/F001.webp",
+	"F002":"res://assets/visual/portraits/F002.webp",
+	"F003":"res://assets/visual/portraits/F003.webp",
+	"G001":"res://assets/visual/portraits/G001.webp",
+	"G002":"res://assets/visual/portraits/G002.webp",
+	"G003":"res://assets/visual/portraits/G003.webp",
+	"L001":"res://assets/visual/portraits/L001.webp",
+	"L002":"res://assets/visual/portraits/L002.webp",
+	"L003":"res://assets/visual/portraits/L003.webp",
+	"W001":"res://assets/visual/portraits/W001.webp",
+	"W002":"res://assets/visual/portraits/W002.webp",
+	"W003":"res://assets/visual/portraits/W003.webp",
+	"MY01":"res://assets/visual/portraits/MY01.webp",
+	"MY02":"res://assets/visual/portraits/MY02.webp",
+	"MY03":"res://assets/visual/portraits/MY03.webp",
+	"MY04":"res://assets/visual/portraits/MY04.webp",
+	"MY05":"res://assets/visual/portraits/MY05.webp",
+	"MY06":"res://assets/visual/portraits/MY06.webp",
+	"MY07":"res://assets/visual/portraits/MY07.webp",
+	"MY08":"res://assets/visual/portraits/MY08.webp",
+	"MY09":"res://assets/visual/portraits/MY09.webp",
+	"MY10":"res://assets/visual/portraits/MY10.webp",
+	"MY11":"res://assets/visual/portraits/MY11.webp",
+	"MY12":"res://assets/visual/portraits/MY12.webp",
+	"MY13":"res://assets/visual/portraits/MY13.webp",
+	"MY14":"res://assets/visual/portraits/MY14.webp",
+	"MY15":"res://assets/visual/portraits/MY15.webp",
+	"CN01":"res://assets/visual/portraits/CN01.webp",
+	"CN02":"res://assets/visual/portraits/CN02.webp",
+	"CN03":"res://assets/visual/portraits/CN03.webp",
+	"CN04":"res://assets/visual/portraits/CN04.webp",
+	"CN05":"res://assets/visual/portraits/CN05.webp",
+	"JP01":"res://assets/visual/portraits/JP01.webp",
+	"JP02":"res://assets/visual/portraits/JP02.webp",
+	"JP03":"res://assets/visual/portraits/JP03.webp",
+	"JP04":"res://assets/visual/portraits/JP04.webp",
+	"JP05":"res://assets/visual/portraits/JP05.webp",
+	"DM01":"res://assets/visual/portraits/DM01.webp",
+	"DM02":"res://assets/visual/portraits/DM02.webp",
+	"DM03":"res://assets/visual/portraits/DM03.webp",
+	"DM04":"res://assets/visual/portraits/DM04.webp",
+	"DM05":"res://assets/visual/portraits/DM05.webp",
+	"DR01":"res://assets/visual/portraits/DR01.webp",
+	"DR02":"res://assets/visual/portraits/DR02.webp",
+	"DR03":"res://assets/visual/portraits/DR03.webp",
+	"DR04":"res://assets/visual/portraits/DR04.webp",
+	"DR05":"res://assets/visual/portraits/DR05.webp",
+	"BG01":"res://assets/visual/portraits/BG01.webp",
+	"BG02":"res://assets/visual/portraits/BG02.webp",
+	"BG03":"res://assets/visual/portraits/BG03.webp",
+	"BG04":"res://assets/visual/portraits/BG04.webp",
+	"BG05":"res://assets/visual/portraits/BG05.webp",
+	"AS01":"res://assets/visual/portraits/AS01.webp",
+	"AS02":"res://assets/visual/portraits/AS02.webp",
+	"AS03":"res://assets/visual/portraits/AS03.webp",
+	"AS04":"res://assets/visual/portraits/AS04.webp",
+	"AS05":"res://assets/visual/portraits/AS05.webp",
+	"CE01":"res://assets/visual/portraits/CE01.webp",
+	"CE02":"res://assets/visual/portraits/CE02.webp",
+	"CE03":"res://assets/visual/portraits/CE03.webp",
+	"CE04":"res://assets/visual/portraits/CE04.webp",
+	"CE05":"res://assets/visual/portraits/CE05.webp",
+	"ME01":"res://assets/visual/portraits/ME01.webp",
+	"ME02":"res://assets/visual/portraits/ME02.webp",
+	"ME03":"res://assets/visual/portraits/ME03.webp",
+	"ME04":"res://assets/visual/portraits/ME04.webp",
+	"ME05":"res://assets/visual/portraits/ME05.webp",
+	"MC01":"res://assets/visual/portraits/MC01.webp",
+	"MC02":"res://assets/visual/portraits/MC02.webp",
+	"MC03":"res://assets/visual/portraits/MC03.webp",
+	"MC04":"res://assets/visual/portraits/MC04.webp",
+	"MC05":"res://assets/visual/portraits/MC05.webp",
+	"WB01":"res://assets/visual/portraits/WB01.webp",
+	"WB02":"res://assets/visual/portraits/WB02.webp",
+	"WB03":"res://assets/visual/portraits/WB03.webp",
+	"WB04":"res://assets/visual/portraits/WB04.webp",
+	"WB05":"res://assets/visual/portraits/WB05.webp",	"IN01":"res://assets/visual/portraits/IN01.webp",
+	"IN02":"res://assets/visual/portraits/IN02.webp",
+	"IN03":"res://assets/visual/portraits/IN03.webp",
+	"IN04":"res://assets/visual/portraits/IN04.webp",
+	"IN05":"res://assets/visual/portraits/IN05.webp",
+	"GH01":"res://assets/visual/portraits/GH01.webp",
+	"GH02":"res://assets/visual/portraits/GH02.webp",
+	"GH03":"res://assets/visual/portraits/GH03.webp",
+	"GH04":"res://assets/visual/portraits/GH04.webp",
+	"GH05":"res://assets/visual/portraits/GH05.webp",
+	"HM01":"res://assets/visual/portraits/HM01.webp",
+	"HM02":"res://assets/visual/portraits/HM02.webp",
+	"HM03":"res://assets/visual/portraits/HM03.webp",
+	"HM04":"res://assets/visual/portraits/HM04.webp",
+	"HM05":"res://assets/visual/portraits/HM05.webp",
+	"PD01":"res://assets/visual/portraits/PD01.webp",
+	"PD02":"res://assets/visual/portraits/PD02.webp",
+	"PD03":"res://assets/visual/portraits/PD03.webp",
+	"PD04":"res://assets/visual/portraits/PD04.webp",
+	"PD05":"res://assets/visual/portraits/PD05.webp",
+	"DC01":"res://assets/visual/portraits/DC01.webp",
+	"DC02":"res://assets/visual/portraits/DC02.webp",
+	"DC03":"res://assets/visual/portraits/DC03.webp",
+	"DC04":"res://assets/visual/portraits/DC04.webp",
+	"DC05":"res://assets/visual/portraits/DC05.webp",
+	"FS01":"res://assets/visual/portraits/FS01.webp",
+	"FS02":"res://assets/visual/portraits/FS02.webp",
+	"FS03":"res://assets/visual/portraits/FS03.webp",
+	"FS04":"res://assets/visual/portraits/FS04.webp",
+	"FS05":"res://assets/visual/portraits/FS05.webp",
 }
+var full_art_cache: Dictionary={}
+func _full_hero_texture(id: String,fallback: Texture2D=null) -> Texture2D:
+	if not FULL_HERO_ART.has(id): return fallback
+	if full_art_cache.has(id): return full_art_cache[id]
+	var texture: Texture2D=load(FULL_HERO_ART[id])
+	if full_art_cache.size()>=4: full_art_cache.erase(full_art_cache.keys()[0])
+	full_art_cache[id]=texture
+	return texture
 const STAGE_ART=[preload("res://assets/visual/stages/water.jpg"),preload("res://assets/visual/stages/fire.jpg"),preload("res://assets/visual/stages/wood.jpg"),preload("res://assets/visual/stages/light.jpg"),preload("res://assets/visual/stages/dark.jpg")]
 const ARENA_ART=preload("res://assets/visual/arena.jpg")
 const TOWER_ART=preload("res://assets/visual/tower_home.jpg")
@@ -415,7 +484,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf"),preload("res://assets/visual/astral_mythic.otf"),preload("res://assets/visual/astral_resonance.otf"),preload("res://assets/visual/astral_adventure.otf"),preload("res://assets/visual/astral_legacy.otf"),preload("res://assets/visual/astral_challenge.otf"),preload("res://assets/visual/astral_growth.otf"),preload("res://assets/visual/astral_artifact.otf"),preload("res://assets/visual/astral_gods.otf")]
 	name_editor=LineEdit.new()
 	name_editor.position=Vector2(60,470)
 	name_editor.size=Vector2(420,54)
@@ -672,6 +741,7 @@ func _press(pos: Vector2, id: int) -> void:
 		elapsed=0.0
 
 func _summon_pool_rect(index: int) -> Rect2:
+	index%=14
 	return Rect2(20+(index%5)*100,150+(index/5)*40,94,36)
 
 func _summon_press(pos: Vector2) -> void:
@@ -693,7 +763,13 @@ func _summon_press(pos: Vector2) -> void:
 					inventory_page=i/PAGE_SIZE
 					break
 		return
-	for i in range(Profile.SUMMON_POOLS.size()):
+	if SUMMON_PAGE.has_point(pos):
+		summon_pool_page=1-summon_pool_page
+		summon_pool=summon_pool_page*14
+		summon_card=""
+		summon_notice=""
+		return
+	for i in range(summon_pool_page*14,mini((summon_pool_page+1)*14,Profile.SUMMON_POOLS.size())):
 		if _summon_pool_rect(i).has_point(pos):
 			summon_pool=i
 			summon_card=""
@@ -799,7 +875,7 @@ func _filtered_cards() -> Array:
 	return result
 
 func _filter_option_rect(group: int,index: int) -> Rect2:
-	var y: int=[110,230,350,508,727][group]
+	var y: int=[110,230,350,476,727][group]
 	var columns=4 if group==2 else 5
 	var width=492.0/columns
 	return Rect2(24+(index%columns)*width,y+(index/columns)*(43 if group==3 else 42),width-5,38)
@@ -837,8 +913,12 @@ func _page_count() -> int:
 	return maxi(1,ceili(float(_filtered_cards().size())/PAGE_SIZE))
 
 func _inventory_page_tab_rect(index: int) -> Rect2:
-	var width=352.0/maxi(4,_page_count())
-	return Rect2(94+index*width,212,width-2,27)
+	var width=88.0
+	return Rect2(94+(index%4)*width,212,width-2,27)
+
+func _visible_page_tabs() -> Array:
+	var start=(inventory_page/4)*4
+	return range(start,mini(start+4,_page_count()))
 
 func _inventory_page_series(page: int) -> Array[String]:
 	var series: Array[String]=[]
@@ -908,7 +988,7 @@ func _inventory_press(pos: Vector2) -> void:
 	if INVENTORY_NEXT.has_point(pos):
 		_select_inventory_page(inventory_page+1)
 		return
-	for page in range(_page_count()):
+	for page in _visible_page_tabs():
 		if _inventory_page_tab_rect(page).has_point(pos):
 			_select_inventory_page(page)
 			return
@@ -1018,7 +1098,7 @@ func _draw_growth() -> void:
 	_plate(Rect2(24,18,492,930),Color("#182c42"),GOLD,true)
 	_center_text("角色養成",Vector2(270,55),28,GOLD)
 	var art: Texture2D=custom_assets.texture_for(inventory_card)
-	if art==null: art=FULL_HERO_ART.get(inventory_card)
+	if art==null: art=_full_hero_texture(inventory_card)
 	if art==null: art=_card_texture(inventory_card,element)
 	var area=Rect2(48,74,180,210)
 	_panel(area,Color("#142238"),COLORS[element],5)
@@ -1148,7 +1228,7 @@ func _draw_card_detail() -> void:
 	# Fit the complete artwork without stretching or cropping the character.
 	var art: Texture2D=custom_assets.texture_for(detail_card)
 	if art==null:
-		art=FULL_HERO_ART.get(detail_card)
+		art=_full_hero_texture(detail_card)
 	if art==null:
 		art=_card_texture(detail_card,element)
 	if art!=null:
@@ -1156,6 +1236,9 @@ func _draw_card_detail() -> void:
 		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
 		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
 	draw_rect(art_rect,accent,false,2)
+	if card.has("description"):
+		draw_rect(Rect2(22,355,496,24),Color(0.035,0.06,0.11,0.86))
+		_detail_fit_text(card.description,30,373,480,14,Color.WHITE)
 	if int(state.get("ascension",0))>0:
 		_plate(Rect2(25,100,126,33),Color("#285a56"),GOLD,true)
 		_center_text("潛能已解放" if state.get("potential",false) else "昇華 %d" % int(state.ascension),Vector2(88,122),15,GOLD)
@@ -1408,7 +1491,7 @@ func _draw_inventory() -> void:
 		_center_text("隊長" if card.id==profile.leader_id else "隊伍 %d" % (i+1),rect.position+Vector2(38,75),11,GOLD if card.id==profile.leader_id or i==inventory_slot else Color("#c2cddd"))
 	_center_text(profile.resonance_notice if not profile.resonance_notice.is_empty() else ("點卡面看詳情 · 點卡名選擇編隊" if not battle.encounter_started or battle.outcome!="active" else "戰鬥中不可更換隊伍"),Vector2(270,209),13,Color("#a7bbcf"))
 	draw_line(Vector2(24,225),Vector2(516,225),Color(GOLD,0.55),1,true)
-	for page in range(_page_count()):
+	for page in _visible_page_tabs():
 		var tab=_inventory_page_tab_rect(page)
 		var series=_inventory_page_series(page)
 		_plate(tab,Color("#345c66") if page==inventory_page else Color("#192938"),GOLD,page==inventory_page)
@@ -1576,6 +1659,7 @@ func _skill_description(effect: Dictionary) -> String:
 		"leader_overheal_guard": return "溢出的回復抵擋本回合敵方攻擊，上限生命 %d%%" % roundi(float(effect.fraction)*100)
 		"leader_combo_bonus": return "消除至少 4 種攻擊符石，額外 %d Combo" % int(effect.amount)
 		"pattern_board": return "排成六色三連符石陣（保留異常限制）"
+		"sacrifice_hp": return "消耗當前生命 %d%%（至少保留1點）" % roundi(float(effect.fraction)*100)
 		"blood_pact": return "將生命降至不超過 %d%%，不會死亡" % roundi(float(effect.fraction)*100)
 		"leader_time": return "轉珠時間 +%s 秒" % str(effect.seconds)
 		"leader_guard":
@@ -1583,7 +1667,7 @@ func _skill_description(effect: Dictionary) -> String:
 			return (condition+"，" if not condition.is_empty() else "")+"全隊減傷 %d%%" % roundi(float(effect.fraction)*100)
 		"cleanse_marks":
 			var label="鎖定、冰凍或燃燒"
-			if effect.has("marks"): label="冰凍" if int(effect.marks[0])==3 else "燃燒" if int(effect.marks[0])==4 else label
+			if effect.has("marks"): label="冰凍" if int(effect.marks[0])==3 else "燃燒" if int(effect.marks[0])==4 else "鎖定" if effect.marks.size()==1 else label
 			return "解除最多 %d 顆符石的%s" % [int(effect.count),label]
 		"regen": return "%d回合每回合回復最大生命 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
 		"armor_break": return "%d回合敵方防禦降低 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
@@ -1603,7 +1687,7 @@ func _skill_description(effect: Dictionary) -> String:
 			return "恢復隊伍最大生命的 %d%%" % roundi(float(effect.fraction)*100)
 		"damage_reduction":
 			return "%d 回合內受到傷害降低 %d%%" % [int(effect.turns),roundi(float(effect.fraction)*100)]
-		"enemy_delay": return "敵方攻擊延遲 %d 回合" % int(effect.turns)
+		"enemy_delay": return ("敵方攻擊延遲 %d 回合" % int(effect.turns))+("（全隊共用3回合限制）" if effect.get("limited",false) else "")
 		"direct_damage":
 			var desc="立即造成攻擊力 ×%s 傷害" % str(effect.multiplier)
 			if effect.has("pierce_fraction"):
@@ -2101,7 +2185,9 @@ func _draw_summon() -> void:
 	_text("選擇卡池，隨機取得新角色",96,87,17,Color("#d6e3ee"))
 	_glyph("coin",Vector2(392,115),GOLD)
 	_text(str(profile.gold),416,123,21,Color("#ffdda0"))
-	for i in range(Profile.SUMMON_POOLS.size()):
+	_plate(SUMMON_PAGE,Color("#294361"),GOLD,true)
+	_center_text("卡池 %d/2  ·  切換" % (summon_pool_page+1),SUMMON_PAGE.get_center()+Vector2(0,6),17,GOLD)
+	for i in range(summon_pool_page*14,mini((summon_pool_page+1)*14,Profile.SUMMON_POOLS.size())):
 		var r=_summon_pool_rect(i)
 		_plate(r,Color("#4e3820") if i==summon_pool and Profile.SUMMON_POOLS[i]=="黑金" else (Color("#345c66") if i==summon_pool else Color("#182c42")),GOLD,i==summon_pool)
 		_center_text(Profile.SUMMON_POOLS[i],r.get_center()+Vector2(0,6),13 if Profile.SUMMON_POOLS[i].length()>4 else 17,GOLD if i==summon_pool else Color("#c5d3e4"))
@@ -2553,7 +2639,7 @@ func _draw_adventure() -> void:
 		_center_text(stage.name,Vector2(270,52),27,GOLD)
 		_crop_texture(STAGE_ART[int(stage.background)],Rect2(24,85,492,155))
 		if stage.has("card_reward"):
-			var art=FULL_HERO_ART[stage.card_reward.id]
+			var art=_full_hero_texture(stage.card_reward.id)
 			var sz=art.get_size()*minf(195.0/art.get_width(),110.0/art.get_height())
 			draw_texture_rect(art,Rect2(Vector2(155,141)-sz/2,sz),false)
 			_crop_texture(HERO_ART[stage.card_reward.id],Rect2(286,92,98,98))
@@ -2611,7 +2697,7 @@ func _enemy_help_rect(i: int) -> Rect2:
 
 func _enemy_art_rect(i: int,data: Dictionary) -> Rect2:
 	var area=_enemy_area(i)
-	var sprite: Texture2D=FULL_HERO_ART.get(str(data.get("art","")),ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)])
+	var sprite: Texture2D=_full_hero_texture(str(data.get("art","")),ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)])
 	var dim=sprite.get_size()
 	var bottom=316.0 if not battle.artifact.is_empty() or not long_mode.is_empty() else 350.0
 	var size=dim*minf(minf(area.size.x-16,410.0)/dim.x,(bottom-66.0)/dim.y)
@@ -2742,7 +2828,7 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 	var area=_enemy_area(index)
 	var x=area.get_center().x
 	var multi=battle.enemies.size()>1
-	var sprite: Texture2D=FULL_HERO_ART.get(str(data.get("art","")),ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)])
+	var sprite: Texture2D=_full_hero_texture(str(data.get("art","")),ENEMY_ARTS[clampi(battle.floor_index,0,ENEMY_ARTS.size()-1)])
 	var art=_enemy_art_rect(index,data)
 	var tint=Color("#ffc3ca") if state.enraged else Color.WHITE
 	if fx_mode=="impact" and fx_target_index==index and time_clock-fx_start<ATTACK_IMPACT:

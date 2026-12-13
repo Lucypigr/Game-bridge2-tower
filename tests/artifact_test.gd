@@ -9,7 +9,7 @@ func _run():
 	cards=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json")).cards
 	var p=P.new()
 	p.setup(cards)
-	check(R.all().size()==15 and cards.size()==90,"catalog size")
+	check(R.all().size()==15 and cards.size()==120,"catalog size")
 	check(not p.equip_artifact("AR01"),"locked")
 	for i in range(1,13):
 		p.award_adventure("M%02d"%i,{"won":true})

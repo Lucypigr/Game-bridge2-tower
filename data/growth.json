@@ -359,6 +359,126 @@
     "OL05": {
       "type": "attack",
       "element": "dark"
+    },
+    "IN01": {
+      "type": "orb",
+      "element": "water"
+    },
+    "IN02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "IN03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "IN04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "IN05": {
+      "type": "cooldown",
+      "element": "dark"
+    },
+    "GH01": {
+      "type": "recovery",
+      "element": "water"
+    },
+    "GH02": {
+      "type": "orb",
+      "element": "fire"
+    },
+    "GH03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "GH04": {
+      "type": "attack",
+      "element": "light"
+    },
+    "GH05": {
+      "type": "cooldown",
+      "element": "dark"
+    },
+    "HM01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "HM02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "HM03": {
+      "type": "cooldown",
+      "element": "wood"
+    },
+    "HM04": {
+      "type": "ward",
+      "element": "light"
+    },
+    "HM05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "PD01": {
+      "type": "attack",
+      "element": "water"
+    },
+    "PD02": {
+      "type": "orb",
+      "element": "fire"
+    },
+    "PD03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "PD04": {
+      "type": "ward",
+      "element": "light"
+    },
+    "PD05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "DC01": {
+      "type": "cooldown",
+      "element": "water"
+    },
+    "DC02": {
+      "type": "attack",
+      "element": "fire"
+    },
+    "DC03": {
+      "type": "attack",
+      "element": "wood"
+    },
+    "DC04": {
+      "type": "ward",
+      "element": "light"
+    },
+    "DC05": {
+      "type": "attack",
+      "element": "dark"
+    },
+    "FS01": {
+      "type": "recovery",
+      "element": "water"
+    },
+    "FS02": {
+      "type": "orb",
+      "element": "fire"
+    },
+    "FS03": {
+      "type": "recovery",
+      "element": "wood"
+    },
+    "FS04": {
+      "type": "orb",
+      "element": "light"
+    },
+    "FS05": {
+      "type": "cooldown",
+      "element": "dark"
     }
   },
   "branches": {

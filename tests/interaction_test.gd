@@ -6,7 +6,7 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	assert(scene.db_count==90)
+	assert(scene.db_count==120)
 	assert(scene.default_sounds.size()==14)
 	assert(scene.default_sounds.match is AudioStreamWAV)
 	assert(scene.default_sounds.match.data.size()>0)
@@ -19,13 +19,13 @@ func _run() -> void:
 	scene._press(scene.SETTINGS_CLOSE.get_center(),0)
 	assert(not scene.settings_open)
 	assert(scene.battle.team.size()==6)
-	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==90)
+	assert(scene.GEM_ART.size()==6 and scene.HERO_ART.size()==120)
 	for tex in scene.GEM_ART:
 		assert(tex.get_width()>64)
 	for card in scene.catalog_cards:
 		assert(scene.HERO_ART.has(card.id))
 		assert(scene.HERO_ART[card.id].get_width()>=300)
-		assert(scene.FULL_HERO_ART.has(card.id) and scene.FULL_HERO_ART[card.id].get_height()>=350)
+		assert(scene.FULL_HERO_ART.has(card.id) and scene._full_hero_texture(card.id).get_height()>=350)
 	assert(scene.ENEMY_ARTS.size()==3 and scene.ENEMY_ARTS[0]!=scene.ENEMY_ARTS[1])
 	assert(scene.music_player.stream is AudioStreamOggVorbis and scene.music_player.stream.loop)
 	for stream in scene.default_sounds.values():
@@ -85,6 +85,7 @@ func _run() -> void:
 	# Visit each actual card tile once, including all unowned cards.
 	var seen=[]
 	for page in range(scene._page_count()):
+		if page==4: scene._press(scene.INVENTORY_NEXT.get_center(),0)
 		scene._press(scene._inventory_page_tab_rect(page).get_center(),0)
 		for i in range(mini(15,scene.catalog_cards.size()-page*15)):
 			scene._press(scene._inventory_card_rect(i).get_center(),0)
@@ -92,7 +93,7 @@ func _run() -> void:
 			seen.append(scene.detail_card)
 			assert(not scene.profile.acquisition_for(scene.detail_card).is_empty())
 			scene._press(scene.DETAIL_CLOSE.get_center(),0)
-	assert(seen.size()==90)
+	assert(seen.size()==120)
 	# Apply each choice through the same touch hitboxes players use.
 	for group in range(scene.FILTER_OPTIONS.size()):
 		for index in range(1,scene.FILTER_OPTIONS[group].size()):
@@ -130,23 +131,24 @@ func _run() -> void:
 	scene._press(scene.FILTER_BUTTON.get_center(),0)
 	scene._press(scene.FILTER_RESET.get_center(),0)
 	scene._press(scene.FILTER_DONE.get_center(),0)
-	assert(scene._filtered_cards().size()==90)
-	print("PASS: all 90 card touch entries, every filter option, combined filters and empty results")
+	assert(scene._filtered_cards().size()==120)
+	print("PASS: all 120 card touch entries, every filter option, combined filters and empty results")
 
 	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
 
 	var before_summon=scene.profile.snapshot()
 	scene._press(scene.HOME_SUMMON.get_center(),0)
 	assert(scene.summon_open and scene.home_open)
-	for series in ["希臘","埃及","北歐","中國","日本","魔族","龍族","旅者","黑金","凱爾特","美索不達米亞","星界機械","荒野獸靈"]:
+	for series in ["希臘","埃及","北歐","中國","日本","魔族","龍族","旅者","黑金","凱爾特","美索不達米亞","星界機械","荒野獸靈","印度","人族遠征軍","原初龍裔","深淵契約","幻境妖靈"]:
 		var pool_index=scene.profile.SUMMON_POOLS.find(series)
 		assert(pool_index>=0)
+		if pool_index>=14 and scene.summon_pool_page==0: scene._press(scene.SUMMON_PAGE.get_center(),0)
 		scene._press(scene._summon_pool_rect(pool_index).get_center(),0)
 		assert(scene.summon_pool==pool_index)
 		var candidates=scene.profile.summon_candidates(series)
-		assert(candidates.size()==(9 if series=="旅者" else 5))
+		assert(candidates.size()==(10 if series=="希臘" else 9 if series=="旅者" else 5))
 		for id in candidates:
-			assert(scene.profile.series_for(id)==series and not scene.profile.catalog[id].get("trial_exclusive",false))
+			assert(scene.profile.summon_pool_for(id)==series and not scene.profile.catalog[id].get("trial_exclusive",false))
 		var before_pool=scene.profile.snapshot()
 		scene.profile.gold=500
 		var myth_id=scene.profile.summon(series)
@@ -156,6 +158,7 @@ func _run() -> void:
 	for id in scene.profile.summon_candidates("全部"):
 		assert(not scene.profile.catalog[id].get("black_gold",false) and not scene.profile.catalog[id].get("trial_exclusive",false))
 	print("PASS: every dedicated summon pool and restricted rewards")
+	if scene.summon_pool_page==1: scene._press(scene.SUMMON_PAGE.get_center(),0)
 	scene._press(scene._summon_pool_rect(1).get_center(),0)
 	assert(scene.summon_pool==1)
 	scene._press(scene.SUMMON_DRAW.get_center(),0)

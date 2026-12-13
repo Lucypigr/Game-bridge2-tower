@@ -8,7 +8,7 @@ func _run():
 	var p=P.new()
 	p.setup(cards)
 	var legacy=A.by_category("legacy")
-	check(legacy.size()==10 and cards.size()==90 and A.all().filter(func(s): return s.category!="awakening").size()==34,"catalog totals")
+	check(legacy.size()==10 and cards.size()==120 and A.all().filter(func(s): return s.category!="awakening").size()==34,"catalog totals")
 	var total=0
 	var ids=[]
 	for stage in legacy:
@@ -23,7 +23,7 @@ func _run():
 	check(total==50,"50 floors")
 	for pool in P.SUMMON_POOLS:
 		for id in ids: check(not id in p.summon_candidates(pool),"excluded "+pool+" "+id)
-	for i in range(90):
+	for i in range(120):
 		check(not p.award_clear() in ids,"tutorial exclusion")
 	p.setup(cards)
 	var initial=p.snapshot()

@@ -36,7 +36,7 @@ const SKILL_MAX=5
 const SKILL_COST=80
 const SUMMON_COST=100
 const BLACK_SUMMON_COST=500
-const SUMMON_POOLS=["全部","中國","日本","魔族","龍族","黑金","希臘","埃及","北歐","旅者","凱爾特","美索不達米亞","星界機械","荒野獸靈"]
+const SUMMON_POOLS=["全部","中國","日本","魔族","龍族","黑金","希臘","埃及","北歐","旅者","凱爾特","美索不達米亞","星界機械","荒野獸靈","印度","人族遠征軍","原初龍裔","深淵契約","幻境妖靈"]
 var summon_rng=RandomNumberGenerator.new()
 var growth: Dictionary={}
 const TRAIN_COST=25
@@ -434,6 +434,10 @@ func equip(slot: int, id: String) -> bool:
 func series_for(id: String) -> String:
 	return str(catalog[id].get("series","旅者"))
 
+func summon_pool_for(id: String) -> String:
+	var series=series_for(id)
+	return "希臘" if series=="希臘第二篇" else series
+
 func acquisition_for(id: String) -> String:
 	if catalog[id].has("adventure_exclusive"):
 		return "傳承秘境 · "+Adventure.get_stage(catalog[id].adventure_exclusive).name+" 限定"
@@ -441,7 +445,7 @@ func acquisition_for(id: String) -> String:
 		return Stages.NAMES[Stages.ASCENSION_REWARDS.find(id)]+" 星界級首通"
 	if catalog[id].get("black_gold",false):
 		return "黑金召喚／"+Stages.NAMES[Stages.BLACK_REWARDS.find(id)]+" 地獄級首通"
-	var result="普通召喚（"+series_for(id)+"）／教學通關"
+	var result="普通召喚（"+summon_pool_for(id)+"）／教學通關"
 	if id in STARTERS:
 		result="初始角色／"+result
 	elif id in Stages.REWARDS:
@@ -453,7 +457,7 @@ func summon_candidates(pool: String) -> Array[String]:
 	if not pool in SUMMON_POOLS:
 		return result
 	for id in catalog:
-		if not id in owned and not catalog[id].get("trial_exclusive",false) and not catalog[id].has("adventure_exclusive") and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or series_for(id)==pool))):
+		if not id in owned and not catalog[id].get("trial_exclusive",false) and not catalog[id].has("adventure_exclusive") and ((pool=="黑金" and catalog[id].get("black_gold",false)) or (pool!="黑金" and not catalog[id].get("black_gold",false) and (pool=="全部" or summon_pool_for(id)==pool))):
 			result.append(id)
 	return result
 

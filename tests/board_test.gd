@@ -195,9 +195,9 @@ func _initialize() -> void:
 	invalid.team[0]="unknown"
 	assert(not reload.restore(invalid) and reload.clears==2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
-	for i in range(70-8):
+	for i in range(100-8):
 		profile.award_clear()
-	assert(profile.owned.size()==70 and profile.award_clear()=="" and profile.gold==6500)
+	assert(profile.owned.size()==100 and profile.award_clear()=="" and profile.gold==9500)
 	# Version-one saves retain ownership, formation and gold; new progress defaults to level one.
 	var legacy=profile.snapshot()
 	legacy.version=1
@@ -712,7 +712,7 @@ func _initialize() -> void:
 	var trials=Profile.new()
 	trials.setup(raw.cards)
 	assert(trials.summon_price("黑金")==500 and trials.summon_candidates("黑金").size()==5)
-	assert(trials.summon_candidates("全部").size()==64)
+	assert(trials.summon_candidates("全部").size()==94)
 	assert(trials.summon("黑金")=="" and not trials.free_summon_used)
 	for region in range(5):
 		assert(trials.stage_unlocked(region,0) and not trials.stage_unlocked(region,2))
@@ -814,7 +814,7 @@ func _initialize() -> void:
 
 
 func _expansion(cards: Array) -> void:
-	assert(cards.size()==90)
+	assert(cards.size()==120)
 	var test=Battle.new()
 	var dummy=[{"id":"dummy","name":"Dummy","hp":99999999,"attack":100,"period":99,"element":0,"skill":"","boss":false}]
 	var b=Board.new()

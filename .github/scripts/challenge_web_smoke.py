@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.17.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.18.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -315,4 +315,55 @@ with sync_playwright() as pw:
     ready()
     assert save()["adventure_clears"].get("M12") and not save()["adventure_clears"].get("M13")
     print("PASS: chapter four mobile touch, floor preview, battle entry and old-save reload",flush=True)
+    # Actual new-pool summon, detail, equip and reload. Own the other four
+    # expedition cards in a synthetic legacy save, so HM01 is deterministic.
+    gods_fixture = dict(version=1, owned=team + ["HM02","HM03","HM04","HM05"],
+                        team=team, leader=team[0], gold=1000, clears=0,
+                        adventure_clears={f"M{i:02}": True for i in range(1,9)})
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(gods_fixture))})")
+    page.reload(wait_until="domcontentloaded", timeout=90000)
+    ready()
+    tap(332,884)
+    tap(144,123)
+    tap(167,168)
+    capture("gods-pools")
+    tap(270,779)
+    page.wait_for_timeout(1000)
+    assert "HM01" in save()["owned"], "New expedition summon did not grant HM01"
+    capture("gods-draw")
+    tap(270,440)
+    capture("gods-card-detail")
+    tap(462,47)
+    tap(378,867)
+    capture("gods-album")
+    tap(396,922)
+    assert save()["team"][0]=="HM01", "New summon failed to equip"
+    tap(144,922)
+    tap(362,178)
+    tap(365,106)
+    tap(396,922)
+    page.wait_for_function(f"JSON.parse(localStorage.getItem({json.dumps(KEY)})).challenge_run?.mode === 'tower'",timeout=15000)
+    gods_start=save()
+    assert gods_start["challenge_run"]["team"][0]=="HM01"
+    assert gods_start["challenge_run"]["state"]["skill_cd"][0]>0
+    # Isolated, controlled ready-skill checkpoint; actual activation uses touch.
+    gods_start["challenge_run"]["state"]["skill_cd"][0]=0
+    gods_start["challenge_run"]["state"]["cells"]=[(i%6+i//6)%6 for i in range(30)]
+    gods_start["challenge_run"]["state"]["marks"]=[0]*30
+    page.evaluate(f"localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(gods_start))})")
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    ready()
+    tap(270,703)
+    before_skill=capture("gods-battle-before")
+    tap(62,398)
+    capture("gods-skill")
+    tap(381,649)
+    page.wait_for_timeout(1000)
+    after_skill=capture("gods-battle-after")
+    assert region_delta(before_skill,after_skill,(24,470,516,878))>0.5, "New card cast made no visible board change"
+    page.reload(wait_until="domcontentloaded",timeout=90000)
+    ready()
+    assert save()["team"][0]=="HM01" and "HM01" in save()["owned"]
+    assert save()["challenge_run"]==gods_start["challenge_run"]
+    print("PASS: new series summon, card details, equip, opening CD, controlled ready-skill touch, save/reload",flush=True)
     browser.close()

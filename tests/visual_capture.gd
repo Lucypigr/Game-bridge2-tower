@@ -6,9 +6,33 @@ func _run() -> void:
 	var scene=MainScene.instantiate()
 	scene.save_enabled=false
 	root.add_child(scene)
-	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW").begins_with("chapter4_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
+	if not OS.get_environment("RELIC_VIEW").begins_with("legacy_") and not OS.get_environment("RELIC_VIEW").begins_with("long_") and not OS.get_environment("RELIC_VIEW").begins_with("artifact_") and not OS.get_environment("RELIC_VIEW").begins_with("chapter4_") and not OS.get_environment("RELIC_VIEW").begins_with("gods_") and not OS.get_environment("RELIC_VIEW") in ["home","summon","trial","trial_boss","advanced","phase","expansion_energy","expansion_summon","team_resonance","team_resonance_detail","adventure_list","adventure_detail","adventure_battle","adventure_enemy"]:
 		scene._press(scene.HOME_CHALLENGE.get_center(),0)
 	scene.model.reset(42)
+	if OS.get_environment("RELIC_VIEW").begins_with("gods_"):
+		var view=OS.get_environment("RELIC_VIEW")
+		if view in ["gods_album1","gods_album2"]:
+			scene._press(scene.HOME_BAG.get_center(),0)
+			scene.inventory_page=6 if view=="gods_album1" else 7
+			scene.inventory_card=scene.catalog_cards[scene.inventory_page*15].id
+		elif view=="gods_summon":
+			scene._press(scene.HOME_SUMMON.get_center(),0)
+			scene._press(scene.SUMMON_PAGE.get_center(),0)
+		else:
+			var prefix=view.trim_prefix("gods_team_").to_upper()
+			var ids:Array[String]=[]
+			for i in range(1,6): ids.append(prefix+"%02d"%i)
+			ids.append("W001")
+			scene.profile.owned.assign(ids)
+			scene.profile.team_ids.assign(ids)
+			for id in ids:
+				scene.profile.growth[id]=scene.Profile.default_growth()
+				scene.profile.growth[id].level=60
+			scene.profile.leader_id=ids[0]
+			scene._load_team()
+			scene._press(scene.HOME_CHALLENGE.get_center(),0)
+			scene._sync_display()
+
 	if OS.get_environment("RELIC_VIEW").begins_with("polish_"):
 		var view=OS.get_environment("RELIC_VIEW")
 		if view=="polish_multi":
@@ -179,6 +203,7 @@ func _run() -> void:
 				scene._press(scene.FILTER_DONE.get_center(),0)
 				scene._press(scene._inventory_card_rect(0).get_center(),0)
 		if OS.get_environment("RELIC_VIEW") in ["expansion_detail","expansion_inventory"]:
+			scene.inventory_page=4
 			scene._press(scene._inventory_page_tab_rect(4).get_center(),0)
 			if OS.get_environment("RELIC_VIEW")=="expansion_detail":
 				scene._press(scene._inventory_card_rect(10).get_center(),0)

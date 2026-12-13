@@ -30,7 +30,7 @@ func g(typ: int) -> Dictionary:
 
 func _run() -> void:
 	cards=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json")).cards
-	check(cards.size()==90,"90 cards")
+	check(cards.size()==120,"120 cards")
 	var teams={
 		"element":["W001","W002","W003","CE01","ME01","MC01"],
 		"rainbow":Profile.STARTERS,

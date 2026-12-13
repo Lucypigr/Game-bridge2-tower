@@ -616,6 +616,8 @@ func skill_reason(index: int, board) -> String:
 		return "本回合技能次數已滿"
 	if skill_cd[index]>0:
 		return "冷卻中"
+	if team[index].skill.get("once_per_turn",false) and buffs.any(func(b): return b.type=="new_cast_lock" and int(b.source)==index):
+		return "本回合已使用"
 	var effects: Array=team[index].skill.get("effects",[])
 	var reason="無技能"
 	var useful=false
@@ -662,10 +664,15 @@ func skill_reason(index: int, board) -> String:
 			"pattern_board":
 				if effect.layout.size()==board.cells.size() and range(board.cells.size()).any(func(i): return board.can_convert(i) and board.cells[i]!=ORBS.find(effect.layout[i])):
 					useful=true
+			"sacrifice_hp":
+				if hp<=1: return "生命不足"
+				useful=true
 			"blood_pact":
 				if hp>maxi(1,roundi(max_hp*float(effect.fraction))):
 					useful=true
-			"enemy_delay","direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce","regen","armor_break":
+			"enemy_delay":
+				if not effect.get("limited",false) or _can_limited_delay(): useful=true
+			"direct_damage","recovery_buff","attack_buff","extend_move_time","extra_combo","extra_attack","enemy_defense_reduction","skyfall_buff","guard_pierce","regen","armor_break":
 				useful=true
 			_:
 				return "尚未開放"
@@ -678,6 +685,8 @@ func cast_skill(index: int, board) -> Dictionary:
 	phase_changed=false
 	phase_event=""
 	var skill: Dictionary=team[index].skill
+	if skill.get("once_per_turn",false):
+		buffs.append({"type":"new_cast_lock","turns":1,"source":index})
 	var result={"changed":[],"heal":0,"shield":0,"damage":0,"target":target_index,"sacrifice":0}
 	for effect in skill.effects:
 		_apply_player_effect(effect,board,result,index)
@@ -746,6 +755,10 @@ func _apply_player_effect(effect: Dictionary, board, result: Dictionary, index: 
 					if typ>=0 and board.can_convert(cell) and board.cells[cell]!=typ:
 						board.cells[cell]=typ
 						result.changed.append(cell)
+		"sacrifice_hp":
+			var cost=mini(hp-1,maxi(1,roundi(hp*clampf(float(effect.fraction),0.0,1.0))))
+			hp-=cost
+			result.sacrifice+=cost
 		"blood_pact":
 			var new_hp=mini(hp,maxi(1,int(floor(max_hp*float(effect.fraction)))))
 			result.sacrifice+=hp-new_hp
@@ -761,6 +774,11 @@ func _apply_player_effect(effect: Dictionary, board, result: Dictionary, index: 
 				result.shield=shield_turns
 				artifact_shield=index<0
 		"enemy_delay":
+			if effect.get("limited",false):
+				if _can_limited_delay():
+					cooldown+=int(effect.turns)
+					buffs.append({"type":"new_delay_lock","turns":3,"source":index})
+				return
 			if effect.get("all_enemies",false):
 				_save_target()
 				var saved_target=target_index
@@ -794,6 +812,9 @@ func _apply_player_effect(effect: Dictionary, board, result: Dictionary, index: 
 			var buff: Dictionary=effect.duplicate(true)
 			buff.source=index
 			buffs.append(buff)
+
+func _can_limited_delay() -> bool:
+	return enemy_hp>0 and not enemy.get("delay_immune",false) and not enemy.get("control_immune",false) and not enemy.get("phase_locked",false) and not buffs.any(func(b): return b.type=="new_delay_lock")
 
 func _artifact_delay_target(state: Dictionary) -> bool:
 	return int(state.hp)>0 and not state.data.get("delay_immune",false) and not state.data.get("control_immune",false) and not state.data.get("phase_locked",false)

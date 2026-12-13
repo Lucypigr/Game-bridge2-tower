@@ -6,7 +6,7 @@ func _run():
 	cards=JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json")).cards
 	var p=P.new()
 	p.setup(cards)
-	check(G.rules().abilities.size()==90 and G.rules().branches.size()==16,"90 ascensions / 16 potentials")
+	check(G.rules().abilities.size()==120 and G.rules().branches.size()==16,"120 ascensions / 16 potentials")
 	for card in cards:
 		var id: String=card.id
 		if not id in p.owned: p.owned.append(id)
