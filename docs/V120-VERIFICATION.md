@@ -1,6 +1,6 @@
 # V1.20.0 驗證報告｜2026-12-14 台灣
 
-遊戲來源版本：V1.19.0。發布候選：a7931ba0b3225ca427c87f429dda86a195915ec5。
+遊戲來源版本：V1.19.0。遊戲程式修正提交：a7931ba0b3225ca427c87f429dda86a195915ec5；正式發布：4d041819c381615214c1bd4dfe6cf5d96d474463。
 本報告的實戰平衡是受控盤面策略、非真人試玩；Chrome 操作為真實瀏覽器觸控事件，非 iPhone 真機。
 
 ## 生命值與戰鬥實測
@@ -127,5 +127,5 @@ X03/X04各80 RNG 種子有合法首回合路徑；X04三粒冰凍保留。首回
 - 初始程式提交與冰凍修正：a183cf4、a7931ba。先前 Pages 工作兩次因平台 `deployment_queued` 最後回報 `Deployment failed, try again later`，並非 Godot 匯入與測試失敗。
 - f23a2e4 精簡公開預覽；原尺寸畫面獨立附件保存。初次壓縮工具因 runner 預設 Python 3.14 與 Pillow 11.1.0 不相容失敗，4d04181 固定 Python 3.12，核對同源碼並重用64張原始畫面後成功匯出。
 - **正式發布提交 [4d04181](https://github.com/Lucypigr/Game-bridge2-tower/commit/4d041819c381615214c1bd4dfe6cf5d96d474463)**；[Godot Pages Actions](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044032) 建置及重試部署成功，正式 version.json 確認版本 1.20.0、同 SHA。公開 Pages 套件由 100,944,465 bytes 降至 76,407,712 bytes；遊戲 PCK 正式大小 50,507,040 bytes。
-- [正式遊玩](https://lucypigr.github.io/Game-bridge2-tower/)；[版本資訊](https://lucypigr.github.io/Game-bridge2-tower/version.json)。正式網址、favicon、ASSET_CREDITS、Web HTML/JS/WASM/PCK/音訊兩個 worklet 與 9 張預覽共21項 HTTP 200。
-- [正式站 Chrome 流程](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044060) 執行中；本地同一遊戲源碼的 Chrome 完整實測已通過。iPhone 真機未測。
+- [正式遊玩](https://lucypigr.github.io/Game-bridge2-tower/)；[版本資訊](https://lucypigr.github.io/Game-bridge2-tower/version.json)。正式網址、favicon、ASSET_CREDITS、Web HTML/JS/WASM/PCK/音訊兩個 worklet 與 9 張預覽共23項 HTTP 200。
+- [正式站 Chrome 流程](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044060) 成功，正式提交4d04181的8項實際流程全部通過（觸控轉珠與重載、養成與潛能、神器、勝利結算、第四章、召喚與技能、法則試煉及新版X04首回合路線）；實際轉珠畫面差異2.643，恢復後差異0.0；未見HTTP 4xx/5xx、請求失敗或頁面錯誤。iPhone 真機未測。

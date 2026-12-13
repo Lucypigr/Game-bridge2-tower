@@ -141,5 +141,5 @@ V1.8 advanced combat:
 
 - 修正極限 X04 首回合 8 Combo 路線與冰凍衝突：將路線上的冰凍移至非路線正常格，保留三粒冰凍；X03/X04 各80 RNG 種子均具可行路線。另驗證全部16個7/8 Combo 原始盤面（32斷言）。
 
-- 正式發布確認：V1.20.0 `4d041819c381615214c1bd4dfe6cf5d96d474463`，https://lucypigr.github.io/Game-bridge2-tower/ 的 version.json 已確認，正式21項必要資源與畫面 HTTP 200。[建置與部署 Actions](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044032) 建置成功、平台部署重試成功。完整實際截圖保留獨立附件，公開預覽壓縮後套件 76.4 MB；正式 PCK 50.507 MB。Python 3.12 固定版本避免工具相容性問題。
-- 驗證證據：[docs/V120-VERIFICATION.md](docs/V120-VERIFICATION.md) 含43個關卡生命值表、九組前後實際比較圖、三尺寸 Chrome 真實8 Combo +140%、原始64張Godot 截圖附件。滿等四階昇華＋合法技能滿級＋終焉神核12回合受控平均207,477、最高499,295。正式 Chrome Actions 追蹤中，iPhone 真機未測。
+- 正式發布確認：V1.20.0 `4d041819c381615214c1bd4dfe6cf5d96d474463`，https://lucypigr.github.io/Game-bridge2-tower/ 的 version.json 已確認，正式23項必要資源與畫面 HTTP 200。[建置與部署 Actions](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044032) 建置成功、平台部署重試成功。完整實際截圖保留獨立附件，公開預覽壓縮後套件 76.4 MB；正式 PCK 50.507 MB。Python 3.12 固定版本避免工具相容性問題。
+- 驗證證據：[docs/V120-VERIFICATION.md](docs/V120-VERIFICATION.md) 含44個關卡生命值表、九組前後實際比較圖、三尺寸 Chrome 真實8 Combo +140%、原始64張Godot 截圖附件。滿等四階昇華＋合法技能滿級＋終焉神核12回合受控平均207,477、最高499,295。正式 Chrome Actions 全部8項實際流程通過（49160044060，正式提交4d04181，未見HTTP 4xx/5xx、請求失敗或頁面錯誤）；iPhone 真機未測。
