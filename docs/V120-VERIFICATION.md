@@ -101,6 +101,31 @@ X03/X04各80 RNG 種子有合法首回合路徑；X04三粒冰凍保留。首回
 舊版其餘畫面見 [v120-before](v120-before/)。正式新版截圖由 Godot Actions 實際渲染。
 實際素材來源、下載、授權及修改見 [ASSET_CREDITS.md](../ASSET_CREDITS.md)。
 
-## CI
-- [Godot 建置與 Pages 部署](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49158335962)：Godot 測試、64張540×960實際渲染、Web匯出及 Pages artifact 上傳成功；正式部署追蹤中。
-- [正式站 Chrome 測試](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49158336008)：執行中。
+## 九組實際前後比較圖
+
+- [主選單](v120-evidence/comparison-home.jpg)
+- [冒險關卡](v120-evidence/comparison-adventure.jpg)
+- [實際戰鬥](v120-evidence/comparison-battle.jpg)
+- [Boss](v120-evidence/comparison-boss.jpg)
+- [敵技詳情](v120-evidence/comparison-enemy-help.jpg)
+- [高 Combo：同盤面同路徑](v120-evidence/comparison-combo.jpg)
+- [角色詳情](v120-evidence/comparison-card.jpg)
+- [隊伍編成](v120-evidence/comparison-team.jpg)
+- [通關結算](v120-evidence/comparison-result.jpg)
+
+原版畫面來自 V1.19.0 正式發布截圖；新版畫面來自 V1.20.0 Godot 4.4.1 540×960 原始渲染附件，同盤面 Combo 比較使用兩版實際 Chrome 觸控。畫面並排只是方便比較，並未生成或模擬遊戲畫面。
+
+另以 360×780 與 390×844 的 Chrome 實際點擊、開啟敵技說明並按合法路徑連續拖珠，兩者均顯示首消8、自然8、攻擊+140%：
+- [360×780 實際 8 Combo](v120-evidence/mobile-360x780-8combo.jpg)
+- [390×844 實際 8 Combo](v120-evidence/mobile-390x844-8combo.jpg)
+- [540×960 實際 8 Combo](v120-evidence/first-turn-8-combo.jpg)
+
+[64 張原尺寸 PNG 附件](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49159411924/artifacts/16695241765)（來源碼完全相同，後續建置重新核對並重用）。
+
+## 正式發布驗證（台灣 2026-12-14）
+
+- 初始程式提交與冰凍修正：a183cf4、a7931ba。先前 Pages 工作兩次因平台 `deployment_queued` 最後回報 `Deployment failed, try again later`，並非 Godot 匯入與測試失敗。
+- f23a2e4 精簡公開預覽；原尺寸畫面獨立附件保存。初次壓縮工具因 runner 預設 Python 3.14 與 Pillow 11.1.0 不相容失敗，4d04181 固定 Python 3.12，核對同源碼並重用64張原始畫面後成功匯出。
+- **正式發布提交 [4d04181](https://github.com/Lucypigr/Game-bridge2-tower/commit/4d041819c381615214c1bd4dfe6cf5d96d474463)**；[Godot Pages Actions](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044032) 建置及重試部署成功，正式 version.json 確認版本 1.20.0、同 SHA。公開 Pages 套件由 100,944,465 bytes 降至 76,407,712 bytes；遊戲 PCK 正式大小 50,507,040 bytes。
+- [正式遊玩](https://lucypigr.github.io/Game-bridge2-tower/)；[版本資訊](https://lucypigr.github.io/Game-bridge2-tower/version.json)。正式網址、favicon、ASSET_CREDITS、Web HTML/JS/WASM/PCK/音訊兩個 worklet 與 9 張預覽共21項 HTTP 200。
+- [正式站 Chrome 流程](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044060) 執行中；本地同一遊戲源碼的 Chrome 完整實測已通過。iPhone 真機未測。
