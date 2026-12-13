@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/challenge-browser.yml'
+      - '.github/workflows/godot-pages.yml'
       - '.github/scripts/challenge_web_smoke.py'
       - 'scripts/**'
       - 'data/**'

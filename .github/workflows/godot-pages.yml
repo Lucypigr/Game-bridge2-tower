@@ -97,6 +97,12 @@ jobs:
             xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
             test -s "$RELIC_SCREENSHOT_PATH"
           done
+      - name: Save full-resolution actual screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: v120-full-resolution-screenshots
+          path: ${{ runner.temp }}/relic-*.png
+          retention-days: 30
       - name: Export Web
         run: |
           release_id="${GITHUB_SHA:0:12}"
@@ -145,10 +151,27 @@ jobs:
           for view in expansion_inventory expansion_detail expansion_summon expansion_energy team_resonance team_resonance_detail adventure_list adventure_detail adventure_battle adventure_enemy legacy_list legacy_detail legacy_boss legacy_drop legacy_codex long_tower long_infinite long_boss long_rest long_resume long_result ascension potential awakening artifact_catalog artifact_team artifact_battle artifact_cast polish_single polish_multi polish_cooldown polish_result polish_defeat polish_home chapter4_list chapter4_detail chapter4_boss gods_album1 gods_album2 gods_summon gods_team_in gods_team_gh gods_team_hm gods_team_pd gods_team_dc gods_team_fs law_list law_runes law_terrain law_enemy law_boss fantasy_combo; do
             cp "$RUNNER_TEMP/relic-$view.png" "$release_dir/$view-preview.png"
           done
+          # The original snapshots are retained as a separate Actions artifact.
+          # Reduce public preview size, not runtime resources or game quality.
+          python3 -m venv "$RUNNER_TEMP/preview-tools"
+          "$RUNNER_TEMP/preview-tools/bin/pip" -q install pillow==11.1.0
+          "$RUNNER_TEMP/preview-tools/bin/python" - "$release_dir" <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import sys
+          root = Path(sys.argv[1])
+          files = list(root.glob("*preview.png"))
+          before = sum(p.stat().st_size for p in files)
+          for p in files:
+              with Image.open(p) as source:
+                  source.convert("RGB").quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(p, optimize=True)
+          after = sum(p.stat().st_size for p in files)
+          print(f"Public preview PNG total {before:,} -> {after:,} bytes ({len(files)} images)")
+          PY
           cp -r docs/v120-before "$release_dir/before"
           cp ASSET_CREDITS.md build/web/ASSET_CREDITS.md
           cp -r assets/licenses build/web/art-licenses
-          cp "$RUNNER_TEMP/relic-battle.png" build/web/preview.png
+          cp "$release_dir/preview.png" build/web/preview.png
           app_version="$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' project.godot)"
           printf '{"commit":"%s","path":"releases/%s/","version":"%s"}\n' "$GITHUB_SHA" "$release_id" "$app_version" > build/web/version.json
           printf '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" type="image/png" href="favicon.png"><meta http-equiv="refresh" content="0;url=releases/%s/"><title>星痕祕境</title><p><a href="releases/%s/">開啟最新遊戲</a></p></html>\n' "$release_id" "$release_id" > build/web/index.html
