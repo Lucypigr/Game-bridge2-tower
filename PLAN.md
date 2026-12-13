@@ -44,3 +44,5 @@ V1.8 advanced combat:
 - 背包新增隊伍編成入口：五組命名預設、隊長、隊員、屬性種族、隊伍數值、共鳴資格／詳細條件；觸發資訊沿用戰鬥狀態列。實際開始結算或成功施技後鎖定配置直到戰鬥結束。
 - 存檔升級 v3，舊 v1/v2 隊伍遷移第一組，收藏、養成、金幣、試煉保留。新字型補字使用 Noto Sans CJK TC（OFL），沒有新立繪。
 - Godot 4.4.1 本地匯入、既有三套回歸、共鳴測試 68 項斷言通過；CI 將再跑全套及 18 張 540×960 預覽、Web 匯出／Pages 部署。遠端驗證待補記，iPhone 真機未驗。
+
+- 遠端驗證補記：main 程式提交 3aacb4454a2d497a57a522533d776e7e9f3ded25；[Actions 49084121657](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49084121657) build / deploy 均 completed / success，Godot 4.4.1 匯入與四套測試（新增 68 項斷言）、18 張 540×960 擷取、Web 匯出及 Pages 成功。正式 [version.json](https://lucypigr.github.io/Game-bridge2-tower/version.json) 已核對 V1.11.0 與此 SHA，入口與 release HTML 可載入；目視檢查 [編隊共鳴](https://lucypigr.github.io/Game-bridge2-tower/releases/3aacb4454a2d/team_resonance-preview.png) 及 [共鳴詳情](https://lucypigr.github.io/Game-bridge2-tower/releases/3aacb4454a2d/team_resonance_detail-preview.png)，未見明顯溢出。iPhone 真機操作與長期平衡仍待確認；舊資源清理警告不影響退出碼。
