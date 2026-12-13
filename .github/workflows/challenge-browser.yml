@@ -24,7 +24,7 @@ jobs:
       - name: Production mobile-size touch and reload
         env:
           TARGET_VERSION: '1.15.0'
-          TARGET_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
+          TARGET_SHA: '4090f52171a0840c42dc001f99452f3fd4ac1bdd' # V1.15.0 game release (test-only commits do not deploy)
         run: python .github/scripts/challenge_web_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
