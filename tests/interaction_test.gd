@@ -82,25 +82,80 @@ func _run() -> void:
 	assert(scene.inventory_page==0)
 	print("PASS: direct mythology collection tab and unowned Norse portrait")
 
+	# Visit each actual card tile once, including all unowned cards.
+	var seen=[]
+	for page in range(scene._page_count()):
+		scene._press(scene._inventory_page_tab_rect(page).get_center(),0)
+		for i in range(15):
+			scene._press(scene._inventory_card_rect(i).get_center(),0)
+			assert(not scene.detail_card.is_empty() and not scene.detail_card in seen)
+			seen.append(scene.detail_card)
+			assert(not scene.profile.acquisition_for(scene.detail_card).is_empty())
+			scene._press(scene.DETAIL_CLOSE.get_center(),0)
+	assert(seen.size()==60)
+	# Apply each choice through the same touch hitboxes players use.
+	for group in range(scene.FILTER_OPTIONS.size()):
+		for index in range(1,scene.FILTER_OPTIONS[group].size()):
+			scene._press(scene.FILTER_BUTTON.get_center(),0)
+			assert(scene.filter_open)
+			scene._press(scene.FILTER_RESET.get_center(),0)
+			scene._press(scene._filter_option_rect(group,index).get_center(),0)
+			scene._press(scene.FILTER_DONE.get_center(),0)
+			assert(not scene.filter_open and scene.inventory_page==0)
+			var expected=[]
+			for card in scene.catalog_cards:
+				var match_filter=false
+				match group:
+					0: match_filter=(card.id in scene.profile.owned)==(index==1)
+					1: match_filter=card.element==scene.Battle.ELEMENTS[index-1]
+					2: match_filter=card.race==scene.FILTER_RACES[index-1]
+					3: match_filter=scene.profile.series_for(card.id)==scene.FILTER_OPTIONS[group][index]
+					4: match_filter=scene.profile.rarity_for(card.id)==index+2
+				if match_filter:
+					expected.append(card)
+			assert(scene._filtered_cards()==expected)
+			if expected.is_empty():
+				assert(scene.inventory_card=="" and not scene._can_equip())
+			else:
+				scene._press(scene._inventory_card_rect(0).get_center(),0)
+				assert(scene.detail_card==expected[0].id)
+				scene._press(scene.DETAIL_CLOSE.get_center(),0)
+	scene._press(scene.FILTER_BUTTON.get_center(),0)
+	scene._press(scene.FILTER_RESET.get_center(),0)
+	scene._press(scene._filter_option_rect(0,2).get_center(),0)
+	scene._press(scene._filter_option_rect(1,3).get_center(),0)
+	scene._press(scene._filter_option_rect(3,10).get_center(),0)
+	scene._press(scene.FILTER_DONE.get_center(),0)
+	assert(scene._filtered_cards().size()==1 and scene.inventory_card=="AS03")
+	scene._press(scene.FILTER_BUTTON.get_center(),0)
+	scene._press(scene.FILTER_RESET.get_center(),0)
+	scene._press(scene.FILTER_DONE.get_center(),0)
+	assert(scene._filtered_cards().size()==60)
+	print("PASS: all 60 card touch entries, every filter option, combined filters and empty results")
+
 	scene._press(scene.INVENTORY_CLOSE.get_center(),0)
 
 	var before_summon=scene.profile.snapshot()
 	scene._press(scene.HOME_SUMMON.get_center(),0)
 	assert(scene.summon_open and scene.home_open)
-	for series in ["希臘","埃及","北歐"]:
+	for series in ["希臘","埃及","北歐","中國","日本","魔族","龍族","旅者","黑金"]:
 		var pool_index=scene.profile.SUMMON_POOLS.find(series)
 		assert(pool_index>=0)
 		scene._press(scene._summon_pool_rect(pool_index).get_center(),0)
 		assert(scene.summon_pool==pool_index)
 		var candidates=scene.profile.summon_candidates(series)
-		assert(candidates.size()==5)
+		assert(candidates.size()==(9 if series=="旅者" else 5))
 		for id in candidates:
-			assert(scene.profile.catalog[id].series==series)
+			assert(scene.profile.series_for(id)==series and not scene.profile.catalog[id].get("trial_exclusive",false))
 		var before_pool=scene.profile.snapshot()
+		scene.profile.gold=500
 		var myth_id=scene.profile.summon(series)
 		assert(myth_id in candidates and myth_id in scene.profile.owned)
 		assert(scene.profile.restore(before_pool))
-	print("PASS: Greek, Egyptian and Norse dedicated summon pools")
+	assert(scene.profile.summon_candidates("星界").is_empty())
+	for id in scene.profile.summon_candidates("全部"):
+		assert(not scene.profile.catalog[id].get("black_gold",false) and not scene.profile.catalog[id].get("trial_exclusive",false))
+	print("PASS: every dedicated summon pool and restricted rewards")
 	scene._press(scene._summon_pool_rect(1).get_center(),0)
 	assert(scene.summon_pool==1)
 	scene._press(scene.SUMMON_DRAW.get_center(),0)
@@ -126,6 +181,7 @@ func _run() -> void:
 		assert(scene.FULL_HERO_ART.has(card.id))
 		assert(scene.DETAIL_RACES.has(card.race))
 		assert(not scene._detail_effect_lines(card.active_skill.effects,"").has("效果資訊尚未提供"))
+		assert(not scene._detail_effect_lines(card.get("passive_skill",{}).get("effects",[]),"無被動技能").has("效果資訊尚未提供"))
 		assert(not card.leader_skill.effects.is_empty())
 		assert(not scene._detail_effect_lines(card.leader_skill.effects,"").has("效果資訊尚未提供"))
 		for line in scene._detail_effect_lines(card.leader_skill.effects,"")+scene._detail_effect_lines(card.active_skill.effects,"") + [card.active_skill.name,card.leader_skill.name] if str(card.id).begins_with("JP") or str(card.id).begins_with("CN") or card.get("series","")=="北歐" or str(card.id).begins_with("BG") else scene._detail_effect_lines(card.leader_skill.effects,""):

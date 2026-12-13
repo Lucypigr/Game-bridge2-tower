@@ -152,3 +152,19 @@ Same JewelSaviorFREE archive and terms as V1.3; original gameplay and fantasy in
 - AS01–AS05: original water, fire, wood, light and dark fantasy characters, generated with OpenAI image generation for this project (2026-12-13). One transparent atlas was split into five full-body WebP portraits and element-colored JPEG card tiles. No existing commercial game characters or reference images were used.
 - Locations: assets/visual/AS01.jpg through AS05.jpg, assets/visual/portraits/AS01.webp through AS05.webp.
 - astral_star.otf: subset of Noto Sans CJK TC Regular (SIL OFL 1.1, bundled FONT_LICENSE.txt), includes additional Traditional Chinese glyphs.
+
+## V1.9.1 — Star Guardian hand-illustrated replacement
+The V1.9 generated AS01–AS05 art listed above is superseded, not used in the active release.
+Five previously unused character illustrations from the 2014-05-16 JewelSaviorFREE jewel-s-free101j archive linked at https://jewel-s.jp/ (download https://drive.google.com/file/d/1_E8zT-Qc5iCTTaENTUeBNqu-zyWMreV6/view). The archive's bundled terms permit reproduction, public transmission and adaptation; the game includes the mandatory JewelSaviorFREE title and URL on its home screen. Original filenames and source terms are retained here; the public-release report form returned HTTP 404 on 2026-12-13, so reporting remains outstanding and an alternative contact is not confirmed. Public use is subject to the bundled terms, including reporting within four weeks. No original commercial card names, card layouts or gameplay data imported.
+
+| Card | Original archive file | Adaptation |
+|---|---|---|
+| AS01 | image/character/f142.png | Blue armored swordsman |
+| AS02 | image/character/f244.png | Red twin-sword knight |
+| AS03 | image/character/f242.png | Green forest guardian |
+| AS04 | image/character/f197.png | Golden winged construct |
+| AS05 | image/character/f220.png | Dark blue orb mage |
+
+Each source is alpha-trimmed and resized to a transparent WebP full illustration and cropped onto an element-colored JPEG card tile (existing paths unchanged). No generated or procedural character illustration is used.
+
+- astral_archive.otf: renamed subset of Noto Sans CJK TC Regular, SIL OFL 1.1 (FONT_LICENSE.txt), covering the added collection labels.

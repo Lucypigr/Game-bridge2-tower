@@ -13,6 +13,20 @@ var inventory_open=false
 var inventory_slot=0
 var inventory_card=""
 var inventory_page=0
+var filter_open=false
+var filters=[0,0,0,0,0]
+const FILTER_BUTTON=Rect2(294,24,108,54)
+const FILTER_RESET=Rect2(24,850,240,64)
+const FILTER_DONE=Rect2(276,850,240,64)
+const FILTER_LABELS=["收藏","屬性","種族","系列","星級"]
+const FILTER_OPTIONS=[
+	["全部","已取得","未取得"],
+	["全部","水","火","木","光","暗"],
+	["全部","人類","獸族","精靈","機械","神族","魔族","龍族"],
+	["全部","旅者","希臘","埃及","北歐","中國","日本","魔族","龍族","黑金","星界"],
+	["全部","3★","4★","5★","6★","7★","8★"]
+]
+const FILTER_RACES=["human","beast","spirit","construct","god","demon","dragon"]
 var detail_card=""
 const DETAIL_CLOSE=Rect2(410,24,104,46)
 const DETAIL_BACK=Rect2(18,896,244,54)
@@ -268,7 +282,7 @@ var time_clock = 0.0
 var panel_cache: Dictionary = {}
 
 func _ready() -> void:
-	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf")]
+	UI_FONT.fallbacks=[preload("res://assets/visual/astral_supplement.otf"),preload("res://assets/visual/astral_star.otf"),preload("res://assets/visual/astral_archive.otf")]
 	asset_panel.assets=custom_assets
 	add_child(asset_panel)
 	model.reset()
@@ -495,6 +509,8 @@ func _summon_press(pos: Vector2) -> void:
 
 func _open_inventory() -> void:
 	inventory_open=true
+	filters=[0,0,0,0,0]
+	filter_open=false
 	inventory_slot=0
 	inventory_card=profile.team_ids[0]
 	inventory_page=0
@@ -543,36 +559,95 @@ func _inventory_team_rect(index: int) -> Rect2:
 func _inventory_card_rect(index: int) -> Rect2:
 	return Rect2(18+(index%5)*102,241+(index/5)*115,96,108)
 
+func _filtered_cards() -> Array:
+	var result=[]
+	for card in catalog_cards:
+		var id: String=card.id
+		if filters[0]==1 and not id in profile.owned or filters[0]==2 and id in profile.owned:
+			continue
+		if filters[1]>0 and card.element!=Battle.ELEMENTS[filters[1]-1]:
+			continue
+		if filters[2]>0 and card.race!=FILTER_RACES[filters[2]-1]:
+			continue
+		if filters[3]>0 and profile.series_for(id)!=FILTER_OPTIONS[3][filters[3]]:
+			continue
+		if filters[4]>0 and profile.rarity_for(id)!=filters[4]+2:
+			continue
+		result.append(card)
+	return result
+
+func _filter_option_rect(group: int,index: int) -> Rect2:
+	var y: int=[110,230,350,520,690][group]
+	var columns=4 if group==2 else 5
+	var width=492.0/columns
+	return Rect2(24+(index%columns)*width,y+(index/columns)*48,width-5,43)
+
+func _filter_press(pos: Vector2) -> void:
+	if FILTER_RESET.has_point(pos):
+		filters=[0,0,0,0,0]
+	elif FILTER_DONE.has_point(pos):
+		filter_open=false
+		_select_inventory_page(0)
+	else:
+		for group in range(FILTER_OPTIONS.size()):
+			for index in range(FILTER_OPTIONS[group].size()):
+				if _filter_option_rect(group,index).has_point(pos):
+					filters[group]=index
+					return
+
+func _draw_filters() -> void:
+	draw_rect(Rect2(0,0,540,960),Color("#101d30"))
+	_center_text("圖鑑篩選",Vector2(270,55),30,GOLD)
+	for group in range(FILTER_OPTIONS.size()):
+		_text(FILTER_LABELS[group],24,_filter_option_rect(group,0).position.y-11,20,GOLD)
+		for index in range(FILTER_OPTIONS[group].size()):
+			var rect=_filter_option_rect(group,index)
+			var chosen=filters[group]==index
+			_plate(rect,Color("#345c66") if chosen else Color("#192938"),GOLD,chosen)
+			_center_text(FILTER_OPTIONS[group][index],rect.get_center()+Vector2(0,6),17,GOLD if chosen else Color.WHITE)
+	_center_text("符合 %d / %d 張" % [_filtered_cards().size(),catalog_cards.size()],Vector2(270,825),22,GOLD)
+	_plate(FILTER_RESET,Color("#253c50"),GOLD)
+	_center_text("清除篩選",FILTER_RESET.get_center()+Vector2(0,7),22)
+	_plate(FILTER_DONE,Color("#285a56"),GOLD,true)
+	_center_text("顯示結果",FILTER_DONE.get_center()+Vector2(0,7),22,GOLD)
+
 func _page_count() -> int:
-	return maxi(1,ceili(float(catalog_cards.size())/PAGE_SIZE))
+	return maxi(1,ceili(float(_filtered_cards().size())/PAGE_SIZE))
 
 func _inventory_page_tab_rect(index: int) -> Rect2:
 	return Rect2(94+index*88,212,86,27)
 
 func _inventory_page_series(page: int) -> Array[String]:
 	var series: Array[String]=[]
-	for i in range(page*PAGE_SIZE,mini((page+1)*PAGE_SIZE,catalog_cards.size())):
-		var label=str(catalog_cards[i].get("series","初始卡"))
+	var cards=_filtered_cards()
+	for i in range(page*PAGE_SIZE,mini((page+1)*PAGE_SIZE,cards.size())):
+		var label=str(cards[i].get("series","初始卡"))
 		if not label in series:
 			series.append(label)
 	return series
 
 func _select_inventory_page(page: int) -> void:
 	inventory_page=clampi(page,0,_page_count()-1)
-	if not catalog_cards.is_empty():
-		inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE].id)
+	var cards=_filtered_cards()
+	inventory_card=str(cards[inventory_page*PAGE_SIZE].id) if not cards.is_empty() else ""
 
 func _can_equip() -> bool:
 	return (not battle.encounter_started or battle.outcome!="active") and inventory_card in profile.owned and inventory_card!=profile.team_ids[inventory_slot]
 
 func _inventory_press(pos: Vector2) -> void:
+	if filter_open:
+		_filter_press(pos)
+		return
+	if not growth_open and FILTER_BUTTON.has_point(pos):
+		filter_open=true
+		return
 	if growth_open:
 		_growth_press(pos)
 		return
 	if DETAIL_PREVIEW.has_point(pos):
 		_open_card_detail(inventory_card)
 		return
-	if INVENTORY_GROWTH.has_point(pos):
+	if INVENTORY_GROWTH.has_point(pos) and not inventory_card.is_empty():
 		growth_open=true
 		growth_confirm=false
 		growth_notice=""
@@ -590,6 +665,7 @@ func _inventory_press(pos: Vector2) -> void:
 	for i in range(profile.team_ids.size()):
 		if _inventory_team_rect(i).has_point(pos):
 			inventory_slot=i
+			filters=[0,0,0,0,0]
 			inventory_card=profile.team_ids[i]
 			for j in range(catalog_cards.size()):
 				if catalog_cards[j].id==inventory_card:
@@ -607,9 +683,10 @@ func _inventory_press(pos: Vector2) -> void:
 			if _inventory_page_tab_rect(page).has_point(pos):
 				_select_inventory_page(page)
 				return
-	for i in range(mini(PAGE_SIZE,catalog_cards.size()-inventory_page*PAGE_SIZE)):
+	var visible_cards=_filtered_cards()
+	for i in range(mini(PAGE_SIZE,visible_cards.size()-inventory_page*PAGE_SIZE)):
 		if _inventory_card_rect(i).has_point(pos):
-			inventory_card=str(catalog_cards[inventory_page*PAGE_SIZE+i].id)
+			inventory_card=str(visible_cards[inventory_page*PAGE_SIZE+i].id)
 			# The name strip selects the card without opening the portrait.
 			if pos.y<_inventory_card_rect(i).position.y+86:
 				_open_card_detail(inventory_card)
@@ -768,7 +845,7 @@ func _draw_card_detail() -> void:
 	var owned: bool=detail_card in profile.owned
 	var state: Dictionary=profile.state_for(detail_card)
 	var stats: Dictionary=profile.stats_for(detail_card)
-	var series: String=str(card.get("series","旅者"))
+	var series: String=profile.series_for(detail_card)
 	var race: String=str(DETAIL_RACES.get(str(card.get("race","")),"未知"))
 	var black: bool=card.get("black_gold",false)
 	draw_rect(Rect2(0,0,540,960),Color("#0b1425"))
@@ -780,7 +857,7 @@ func _draw_card_detail() -> void:
 	_detail_fit_text("%s屬 · %s · %d★%s" % [ELEMENT_NAMES[element],race,profile.rarity_for(detail_card)," · 黑金" if black else ""],88,76,310,17,accent.lightened(0.4))
 	_panel(DETAIL_CLOSE,Color("#21354d"),Color("#6583a4"),8)
 	_center_text("返回",DETAIL_CLOSE.get_center()+Vector2(0,6),20)
-	var art_rect=Rect2(18,102,504,320)
+	var art_rect=Rect2(18,91,504,292)
 	_panel(art_rect,Color("#101d30"),accent,8)
 	# Fit the complete artwork without stretching or cropping the character.
 	var art: Texture2D=custom_assets.texture_for(detail_card)
@@ -793,10 +870,10 @@ func _draw_card_detail() -> void:
 		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
 		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
 	draw_rect(art_rect,accent,false,2)
-	var tag=Rect2(228,361,284,51)
+	var tag=Rect2(18,386,504,43)
 	_panel(tag,Color(0.035,0.06,0.11,0.94),accent,7)
-	_detail_fit_text(series+"系列  ·  "+race,240,381,262,15,accent.lightened(0.5))
-	_detail_fit_text(str(card.name)+"   #"+detail_card,240,403,262,18,GOLD if black else Color.WHITE)
+	_detail_fit_text(series+"系列  ·  "+race+"   #"+detail_card,30,402,480,15,accent.lightened(0.5))
+	_detail_fit_text("取得："+profile.acquisition_for(detail_card),30,422,480,15,GOLD if black else Color.WHITE)
 	_panel(Rect2(18,434,504,97),Color("#172b40"),Color("#46617a"),9)
 	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],32,459,24,GOLD)
 	_text("已取得" if owned else "未取得 · Lv.1",310,459,17,Color("#b6cfdf"))
@@ -838,12 +915,17 @@ func _draw_card_detail() -> void:
 func _draw_inventory() -> void:
 	if not inventory_open:
 		return
+	if filter_open:
+		_draw_filters()
+		return
 	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.25,0.30,0.42))
 	draw_rect(Rect2(0,0,540,960),Color(0.035,0.065,0.11,0.82))
 	_plate(Rect2(14,12,512,83),Color("#192e42"),GOLD,true)
 	_glyph("cards",Vector2(46,52),GOLD)
 	_text("卡片背包",81,48,27,GOLD)
 	_text("收藏 %d/%d  ·  通關 %d" % [profile.owned.size(),catalog_cards.size(),profile.clears],81,76,16,Color("#d9e2eb"))
+	_plate(FILTER_BUTTON,Color("#285a56") if filters!=[0,0,0,0,0] else Color("#253c50"),GOLD,true)
+	_center_text("篩選 %d" % _filtered_cards().size(),FILTER_BUTTON.get_center()+Vector2(0,5),16,GOLD)
 	_glyph("coin",Vector2(422,42),GOLD)
 	_text(str(profile.gold),445,48,18,GOLD)
 	for i in range(profile.team_ids.size()):
@@ -871,8 +953,9 @@ func _draw_inventory() -> void:
 	_plate(INVENTORY_NEXT,Color("#294361") if inventory_page<_page_count()-1 else Color("#192938"),GOLD)
 	_center_text("上一頁",INVENTORY_PREV.get_center()+Vector2(0,5),13)
 	_center_text("下一頁",INVENTORY_NEXT.get_center()+Vector2(0,5),13)
-	for i in range(mini(PAGE_SIZE,catalog_cards.size()-inventory_page*PAGE_SIZE)):
-		var card: Dictionary=catalog_cards[inventory_page*PAGE_SIZE+i]
+	var visible_cards=_filtered_cards()
+	for i in range(mini(PAGE_SIZE,visible_cards.size()-inventory_page*PAGE_SIZE)):
+		var card: Dictionary=visible_cards[inventory_page*PAGE_SIZE+i]
 		var rect=_inventory_card_rect(i)
 		var element=Battle.ELEMENTS.find(card.element)
 		var owned_card=card.id in profile.owned
@@ -887,6 +970,8 @@ func _draw_inventory() -> void:
 		draw_rect(Rect2(rect.position+Vector2(4,69),Vector2(88,17)),Color(0.03,0.06,0.11,0.90))
 		_center_text("Lv.%d" % profile.state_for(str(card.id)).level if owned_card else "未取得",rect.position+Vector2(48,82),11,GOLD if owned_card else Color("#b3bdc7"))
 		_center_text(str(card.name),rect.position+Vector2(48,101),12,Color("#e8e4d6") if owned_card else Color("#909eae"))
+	if visible_cards.is_empty():
+		_center_text("沒有符合條件的卡片",Vector2(270,400),22,GOLD)
 	var card: Dictionary=profile.catalog.get(inventory_card,{})
 	_plate(Rect2(18,590,504,291),Color("#1c3044"),GOLD,true)
 	if not card.is_empty():
@@ -907,8 +992,8 @@ func _draw_inventory() -> void:
 		if card.has("leader_skill"):
 			_text("隊長技能："+str(card.leader_skill.name),32,816,15,GOLD)
 			_detail_fit_text(_skill_description(card.leader_skill.effects[0]),32,838,474,14)
-		var note="存檔失敗：瀏覽器儲存受限" if save_failed else (("未取得：黑金召喚／地獄級" if card.get("black_gold",false) else ("未取得：星界級首通" if card.get("trial_exclusive",false) else "未取得：星界召喚／關卡獎勵")) if not card.id in profile.owned else "已取得")
-		_text(note,32,864,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
+		var note="存檔失敗：瀏覽器儲存受限" if save_failed else ("已取得" if card.id in profile.owned else profile.acquisition_for(inventory_card))
+		_detail_fit_text(note,32,864,315,13,Color("#ffbb98") if save_failed else Color("#adddcc"))
 		_plate(INVENTORY_GROWTH,Color("#285a56"),GOLD,true)
 		_center_text("成長／強化",INVENTORY_GROWTH.get_center()+Vector2(0,5),15,GOLD)
 	_plate(INVENTORY_CLOSE,Color("#243b50"),GOLD)
@@ -1500,6 +1585,7 @@ func _draw_summon() -> void:
 	var pool: String=Profile.SUMMON_POOLS[summon_pool]
 	var count=profile.summon_candidates(pool).size()
 	_center_text("尚有 %d 張未取得 · 不會重複" % count,Vector2(270,254),17,Color("#d5ddeb"))
+	_center_text("星界守衛：星界級首通限定" if pool!="黑金" else "黑金也可由地獄級首通取得",Vector2(270,278),14,GOLD)
 	var pulse=0.6+0.22*sin(time_clock*2.5)
 	var center=Vector2(270,445)
 	draw_circle(center,153,Color(0.12,0.32,0.42,0.30))

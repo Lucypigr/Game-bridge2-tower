@@ -362,7 +362,10 @@ func skyfall_weights(wave: int, groups: Array) -> Array[float]:
 		if typ>=0:
 			weights[typ]=minf(4.0,weights[typ]*float(buff.weight))
 			changed=true
-	return weights if changed else []
+	# Godot 4.4.1 does not infer a typed empty array in a ternary.
+	if not changed:
+		weights.clear()
+	return weights
 
 func _vulnerability() -> float:
 	var value=1.0
