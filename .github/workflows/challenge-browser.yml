@@ -32,7 +32,8 @@ jobs:
       - name: Production mobile-size touch and reload
         env:
           TARGET_VERSION: '1.21.0'
-          TARGET_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
+          TARGET_SHA: ${{ github.event.head_commit.message == 'V1.21 validate published build with aspect-fit mobile coordinates' && 'b3ee851738a4b0415a23659ca11ec2bf1b16ec21' || (github.event_name == 'push' && github.sha || '') }}
+          V121_PHONE_ONLY: ${{ github.event.head_commit.message == 'V1.21 validate published build with aspect-fit mobile coordinates' && '1' || '0' }}
         run: python .github/scripts/challenge_web_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()

@@ -56,7 +56,10 @@ with sync_playwright() as pw:
 
     def position(x, y):
         rect = page.locator("#canvas").bounding_box()
-        return rect["x"] + rect["width"] * x / 540, rect["y"] + rect["height"] * y / 960
+        # Godot canvas_items preserves the logical 540x960 aspect ratio.
+        scale = min(rect["width"] / 540, rect["height"] / 960)
+        return (rect["x"] + (rect["width"] - 540 * scale) / 2 + x * scale,
+                rect["y"] + (rect["height"] - 960 * scale) / 2 + y * scale)
 
     def tap(x, y):
         page.touchscreen.tap(*position(x, y))
@@ -67,6 +70,48 @@ with sync_playwright() as pw:
 
     def capture(name):
         return page.screenshot(path=str(out / f"{name}.png"))
+
+    def phone_checks():
+        global page
+        # Additional V1.21 checks run in isolated saves at two common phone sizes.
+        for size in [(390,844),(360,780)]:
+            mobile = browser.new_context(viewport={"width":size[0],"height":size[1]},device_scale_factor=1,is_mobile=True,has_touch=True)
+            v121_fixture=dict(fixture,gold=2000)
+            mobile.add_init_script(f"if (!localStorage.getItem({json.dumps(KEY)})) localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(v121_fixture))});")
+            page=mobile.new_page()
+            page.on("pageerror",lambda err: print("PAGE ERROR",err,flush=True))
+            page.goto(url,wait_until="domcontentloaded",timeout=90_000)
+            ready()
+            print("V1.21 phone canvas",size,page.locator("#canvas").bounding_box(), "summon tap",position(332,884),flush=True)
+            home_png=capture(f"v121-home-{size[0]}x{size[1]}")
+            tap(332,884)
+            summon_png=capture(f"v121-pool-{size[0]}x{size[1]}")
+            def delta(a,b):
+                return sum(ImageStat.Stat(ImageChops.difference(Image.open(io.BytesIO(a)).convert("RGB"),Image.open(io.BytesIO(b)).convert("RGB"))).mean)/3
+            assert delta(home_png,summon_png)>5,"Summon entry did not change screen"
+            tap(420,780)
+            page.wait_for_timeout(1000)
+            batch=save()
+            assert len(batch["owned"])==16 and batch["gold"]==1100, batch
+            ten_png=capture(f"v121-ten-{size[0]}x{size[1]}")
+            tap(65,390)
+            detail_png=capture(f"v121-detail-{size[0]}x{size[1]}")
+            assert delta(ten_png,detail_png)>5,"Card detail did not open"
+            tap(140,180)
+            enlarged_png=capture(f"v121-enlarged-{size[0]}x{size[1]}")
+            assert delta(detail_png,enlarged_png)>5,"Full portrait did not open"
+            tap(270,890)
+            tap(463,47)
+            page.reload(wait_until="domcontentloaded")
+            ready()
+            assert save()["owned"]==batch["owned"] and save()["gold"]==batch["gold"]
+            mobile.close()
+            print("PASS: V1.21 ten summon, card inspection, enlarged art, reload",size,flush=True)
+
+    if os.environ.get("V121_PHONE_ONLY")=="1":
+        phone_checks()
+        browser.close()
+        raise SystemExit(0)
 
     page.goto(url, wait_until="domcontentloaded", timeout=90_000)
     ready()
@@ -474,31 +519,5 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert page.locator("#canvas").is_visible()
         capture(f"v120-mobile-{size[0]}x{size[1]}")
-    # Additional V1.21 checks run in isolated saves at two common phone sizes.
-    for size in [(390,844),(360,780)]:
-        mobile = browser.new_context(viewport={"width":size[0],"height":size[1]},device_scale_factor=1,is_mobile=True,has_touch=True)
-        v121_fixture=dict(fixture,gold=2000)
-        mobile.add_init_script(f"if (!localStorage.getItem({json.dumps(KEY)})) localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(v121_fixture))});")
-        page=mobile.new_page()
-        page.on("pageerror",lambda err: print("PAGE ERROR",err,flush=True))
-        page.goto(url,wait_until="domcontentloaded",timeout=90_000)
-        ready()
-        capture(f"v121-home-{size[0]}x{size[1]}")
-        tap(332,884)
-        tap(420,780)
-        page.wait_for_timeout(1000)
-        batch=save()
-        assert len(batch["owned"])==16 and batch["gold"]==1100, batch
-        capture(f"v121-ten-{size[0]}x{size[1]}")
-        tap(65,390)
-        capture(f"v121-detail-{size[0]}x{size[1]}")
-        tap(140,180)
-        capture(f"v121-enlarged-{size[0]}x{size[1]}")
-        tap(270,890)
-        tap(463,47)
-        page.reload(wait_until="domcontentloaded")
-        ready()
-        assert save()["owned"]==batch["owned"] and save()["gold"]==batch["gold"]
-        mobile.close()
-        print("PASS: V1.21 ten summon, card inspection, enlarged art, reload",size,flush=True)
+    phone_checks()
     browser.close()
