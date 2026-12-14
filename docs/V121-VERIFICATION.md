@@ -24,4 +24,4 @@
 - [21 張 540×960 原始 PNG Actions artifact](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49333484431/artifacts/16781896133)
 
 ## 手機 Web
-- [正式站手機瀏覽器驗證](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49333484240)：540×960 8 項既有實際觸控流程均 PASS；新增 390×844 測試未觸發召喚，存檔金幣與角色未改，原 run failure。測試座標按 540×960 畫布等比縮放及留黑居中修正，重測同一已發布 commit；尚待窄螢幕重測結果。iPhone 真機及真機 FPS、所有 120 張完整立繪逐張顯示尚未實機確認。
+- [正式站手機瀏覽器驗證](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49333484240)：540×960 8 項既有實際觸控流程均 PASS；新增 390×844 測試未觸發召喚，存檔金幣與角色未改，原 run failure。測試座標按 540×960 畫布等比縮放及留黑居中修正，重測同一已發布 commit；[測試修正提交](https://github.com/Lucypigr/Game-bridge2-tower/commit/6e892e0246817eafd4926cc318166058055aa118) 與 [成功重測](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49336779027) 驗證同一正式 build。390×844 實際 canvas 390×844，等比觸控召喚座標 (239.78, 713.78)；360×780 實際 canvas 360×780，(221.33, 659.33)。兩個尺寸均完成 10 張新角色取得（6→16、2000→1100 金幣）、接續開詳情、全幅圖，實際畫面差值檢查與 reload 後存檔核對通過；[手機 PNG 證據附件](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49336779027/artifacts/16781087669)。該次新舊測試共 8+2 組通過。iPhone 真機及真機 FPS、所有 120 張完整立繪逐張顯示尚未實機確認。
