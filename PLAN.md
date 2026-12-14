@@ -143,3 +143,12 @@ V1.8 advanced combat:
 
 - 正式發布確認：V1.20.0 `4d041819c381615214c1bd4dfe6cf5d96d474463`，https://lucypigr.github.io/Game-bridge2-tower/ 的 version.json 已確認，正式23項必要資源與畫面 HTTP 200。[建置與部署 Actions](https://github.com/Lucypigr/Game-bridge2-tower/actions/runs/49160044032) 建置成功、平台部署重試成功。完整實際截圖保留獨立附件，公開預覽壓縮後套件 76.4 MB；正式 PCK 50.507 MB。Python 3.12 固定版本避免工具相容性問題。
 - 驗證證據：[docs/V120-VERIFICATION.md](docs/V120-VERIFICATION.md) 含44個關卡生命值表、九組前後實際比較圖、三尺寸 Chrome 真實8 Combo +140%、原始64張Godot 截圖附件。滿等四階昇華＋合法技能滿級＋終焉神核12回合受控平均207,477、最高499,295。正式 Chrome Actions 全部8項實際流程通過（49160044060，正式提交4d04181，未見HTTP 4xx/5xx、請求失敗或頁面錯誤）；iPhone 真機未測。
+
+## 2026-12-14 — V1.21.0｜正式級奇幻 UI、卡面與戰鬥視覺升級
+- 基準 main 230d9b63e96e7e3e8543c4ee2eb808c63c4acee6，Godot 4.4.1、手機直式、6×5 盤面與原有 120 張角色數值／技能、關卡、共鳴、神器、存檔 schema 保持。
+- 主畫面大立繪、主塔背景、資源及隊長等級/經驗、限定副本與法則試煉捷徑；角色網格加稀有度、隊伍識別，詳情大圖及捲動、全屏立繪；冒險圖像、戰鬥敵圖與符石光影、技能及黑金框、召喚主視覺、十連與略過演出及結算更新。十連連續執行既有召喚規則、檢查候選數與資源，首抽免費，機率與單抽消耗不變。
+- AI 原創 20 張卡面 BG/CE/WB/OL 各 5 張；兩張 OpenGameArt CC0 背景實際下載並接線；120 卡清單與舊縮圖審查在 `data/card_art_manifest.json`、`docs/V121-ART-AUDIT.csv`、`docs/v121-evidence/card-art-comparison.jpg`，授權見 ASSET_CREDITS.md。
+- Godot 4.4.1 本地舊版 14 組測試 (board, advanced, interaction, resonance, adventure, legacy, challenge, growth, artifact, polish, gods, law, balance20, balance20_probe) exit 0。新測試與 Web 匯出結果見驗收補記。
+- GitHub Actions 加入 10 種新舊實際 Godot 截圖比較、十連截圖，手機 390×844、360×780 網頁操作；正式部署及截圖要等遠端結果。未宣稱實機 iPhone 或未執行的圖形驗收通過。
+- 不新增商店、玩家帳號等級、鎖定等遊戲機制；顯示既有角色等級與狀態。原 JewelSaviorFREE 報告連結 404 待處理。
+- 本地驗收補記：新 UI 410 項展示/操作/素材檢查 PASS；Godot 4.4.1 重新匯入、Web release export exit 0。新增立繪與戰鬥圖保留獨立縮圖，明確設定 Godot lossy 0.85 匯入，Web PCK 50,507,008 → 55,029,504 bytes（+8.95%），未提交原始 PNG 或完整素材 ZIP。既有 Godot 退出資源警告仍存在，退出碼 0。遠端實際畫面與手機瀏覽器檢查待 CI。

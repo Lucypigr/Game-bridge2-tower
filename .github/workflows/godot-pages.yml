@@ -59,6 +59,7 @@ jobs:
           timeout 90s godot --headless --script res://tests/law_test.gd
           timeout 90s godot --headless --script res://tests/balance20_test.gd
           timeout 90s godot --headless --script res://tests/balance20_probe.gd
+          timeout 90s godot --headless --script res://tests/visual21_test.gd
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -131,10 +132,38 @@ jobs:
             xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual_capture.gd
             test -s "$RELIC_SCREENSHOT_PATH"
           done
+      - name: Capture V1.21 before and after on actual Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          old=230d9b63e96e7e3e8543c4ee2eb808c63c4acee6
+          git cat-file -e "$old^{commit}" || git fetch --depth=1 origin "$old"
+          git worktree add --detach "$RUNNER_TEMP/v120-baseline" "$old"
+          cp tests/visual21_capture.gd "$RUNNER_TEMP/v120-baseline/tests/visual21_capture.gd"
+          (cd "$RUNNER_TEMP/v120-baseline"; godot --headless --editor --import --quit)
+          export LIBGL_ALWAYS_SOFTWARE=1
+          for view in home adventure collection ordinary rare blackgold battle boss summon result; do
+            export RELIC_VIEW="$view"
+            export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/v121-before-$view.png"
+            (cd "$RUNNER_TEMP/v120-baseline"; xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual21_capture.gd)
+            test -s "$RELIC_SCREENSHOT_PATH"
+            export RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/v121-after-$view.png"
+            xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual21_capture.gd
+            test -s "$RELIC_SCREENSHOT_PATH"
+          done
+          RELIC_VIEW=ten RELIC_SCREENSHOT_PATH="$RUNNER_TEMP/v121-after-ten.png" xvfb-run -a -s '-screen 0 600x1000x24' timeout 35s godot --resolution 540x960 --script res://tests/visual21_capture.gd
+          test -s "$RUNNER_TEMP/v121-after-ten.png"
+          git worktree remove --force "$RUNNER_TEMP/v120-baseline"
+      - name: Save V1.21 raw before-after screenshot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: v121-actual-godot-comparisons
+          path: ${{ runner.temp }}/v121-*.png
+          retention-days: 30
       - name: Save full-resolution actual screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: v120-full-resolution-screenshots
+          name: v121-full-resolution-screenshots
           path: ${{ runner.temp }}/relic-*.png
           retention-days: 30
       - name: Export Web
@@ -201,6 +230,23 @@ jobs:
           print(f"Public preview PNG total {before:,} -> {after:,} bytes ({len(files)} images)")
           PY
           cp -r docs/v120-before "$release_dir/before"
+          # Only compact comparison JPEGs on public Pages; full original PNGs in artifact.
+          python - "$RUNNER_TEMP" "$release_dir" <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import sys
+          src,dst=map(Path,sys.argv[1:])
+          for before in sorted(src.glob("v121-before-*.png")):
+              name=before.stem.removeprefix("v121-before-")
+              with Image.open(before) as b, Image.open(src / f"v121-after-{name}.png") as a:
+                  assert b.size==a.size==(540,960), (name,b.size,a.size)
+                  canvas=Image.new("RGB",(1080,960))
+                  canvas.paste(b.convert("RGB"),(0,0)); canvas.paste(a.convert("RGB"),(540,0))
+                  canvas.save(dst/f"v121-compare-{name}.jpg",quality=83,optimize=True)
+          with Image.open(src/"v121-after-ten.png") as im:
+              im.convert("RGB").save(dst/"v121-ten.jpg",quality=86,optimize=True)
+          PY
+          cp docs/v121-evidence/card-art-comparison.jpg "$release_dir/v121-card-art-comparison.jpg"
           cp ASSET_CREDITS.md build/web/ASSET_CREDITS.md
           cp -r assets/licenses build/web/art-licenses
           cp "$release_dir/preview.png" build/web/preview.png

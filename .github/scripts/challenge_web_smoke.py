@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("SMOKE_BASE", "https://lucypigr.github.io/Game-bridge2-tower/")
 KEY = "astral-relics-game-bridge2-profile-v1"
-TARGET = os.environ.get("TARGET_VERSION", "1.20.0")
+TARGET = os.environ.get("TARGET_VERSION", "1.21.0")
 TARGET_SHA = os.environ.get("TARGET_SHA", "")
 out = pathlib.Path("web-smoke")
 out.mkdir(exist_ok=True)
@@ -474,4 +474,31 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert page.locator("#canvas").is_visible()
         capture(f"v120-mobile-{size[0]}x{size[1]}")
+    # Additional V1.21 checks run in isolated saves at two common phone sizes.
+    for size in [(390,844),(360,780)]:
+        mobile = browser.new_context(viewport={"width":size[0],"height":size[1]},device_scale_factor=1,is_mobile=True,has_touch=True)
+        v121_fixture=dict(fixture,gold=2000)
+        mobile.add_init_script(f"if (!localStorage.getItem({json.dumps(KEY)})) localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(v121_fixture))});")
+        page=mobile.new_page()
+        page.on("pageerror",lambda err: print("PAGE ERROR",err,flush=True))
+        page.goto(url,wait_until="domcontentloaded",timeout=90_000)
+        ready()
+        capture(f"v121-home-{size[0]}x{size[1]}")
+        tap(332,884)
+        tap(420,780)
+        page.wait_for_timeout(1000)
+        batch=save()
+        assert len(batch["owned"])==16 and batch["gold"]==1100, batch
+        capture(f"v121-ten-{size[0]}x{size[1]}")
+        tap(65,390)
+        capture(f"v121-detail-{size[0]}x{size[1]}")
+        tap(140,180)
+        capture(f"v121-enlarged-{size[0]}x{size[1]}")
+        tap(270,890)
+        tap(463,47)
+        page.reload(wait_until="domcontentloaded")
+        ready()
+        assert save()["owned"]==batch["owned"] and save()["gold"]==batch["gold"]
+        mobile.close()
+        print("PASS: V1.21 ten summon, card inspection, enlarged art, reload",size,flush=True)
     browser.close()

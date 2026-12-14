@@ -1,0 +1,3846 @@
+{
+  "schema_version": 1,
+  "audit_scope": "120-card baseline thumbnail visual review; active source and dimensions recorded; full per-card mobile rendering not yet individually verified",
+  "cards": [
+    {
+      "id": "W001",
+      "name": "潮汐引路人",
+      "element": "water",
+      "race": "human",
+      "rarity": 3,
+      "thumbnail": "res://assets/visual/W001.jpg",
+      "portrait": "res://assets/visual/portraits/W001.webp",
+      "battle": "res://assets/visual/W001.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        707
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f008.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        707
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "W002",
+      "name": "深海銘文師",
+      "element": "water",
+      "race": "spirit",
+      "rarity": 4,
+      "thumbnail": "res://assets/visual/W002.jpg",
+      "portrait": "res://assets/visual/portraits/W002.webp",
+      "battle": "res://assets/visual/W002.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f030.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "W003",
+      "name": "霜脈巡守",
+      "element": "water",
+      "race": "beast",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/W003.jpg",
+      "portrait": "res://assets/visual/portraits/W003.webp",
+      "battle": "res://assets/visual/W003.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f186.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "F001",
+      "name": "炭火旅者",
+      "element": "fire",
+      "race": "human",
+      "rarity": 3,
+      "thumbnail": "res://assets/visual/F001.jpg",
+      "portrait": "res://assets/visual/portraits/F001.webp",
+      "battle": "res://assets/visual/F001.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f248.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "F002",
+      "name": "熔岩鍛匠",
+      "element": "fire",
+      "race": "construct",
+      "rarity": 4,
+      "thumbnail": "res://assets/visual/F002.jpg",
+      "portrait": "res://assets/visual/portraits/F002.webp",
+      "battle": "res://assets/visual/F002.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        668
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f198.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        668
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "F003",
+      "name": "赤日獅王",
+      "element": "fire",
+      "race": "beast",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/F003.jpg",
+      "portrait": "res://assets/visual/portraits/F003.webp",
+      "battle": "res://assets/visual/F003.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        522,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f274.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        522,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "G001",
+      "name": "森徑藥師",
+      "element": "wood",
+      "race": "human",
+      "rarity": 3,
+      "thumbnail": "res://assets/visual/G001.jpg",
+      "portrait": "res://assets/visual/portraits/G001.webp",
+      "battle": "res://assets/visual/G001.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        716
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f128.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        716
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "G002",
+      "name": "苔岩護衛",
+      "element": "wood",
+      "race": "construct",
+      "rarity": 4,
+      "thumbnail": "res://assets/visual/G002.jpg",
+      "portrait": "res://assets/visual/portraits/G002.webp",
+      "battle": "res://assets/visual/G002.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        539,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f204.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        539,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "G003",
+      "name": "風冠鹿靈",
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/G003.jpg",
+      "portrait": "res://assets/visual/portraits/G003.webp",
+      "battle": "res://assets/visual/G003.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        538,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f098.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        538,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "L001",
+      "name": "星舟斥候",
+      "element": "light",
+      "race": "human",
+      "rarity": 3,
+      "thumbnail": "res://assets/visual/L001.jpg",
+      "portrait": "res://assets/visual/portraits/L001.webp",
+      "battle": "res://assets/visual/L001.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f036.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "L002",
+      "name": "白曜修補師",
+      "element": "light",
+      "race": "construct",
+      "rarity": 4,
+      "thumbnail": "res://assets/visual/L002.jpg",
+      "portrait": "res://assets/visual/portraits/L002.webp",
+      "battle": "res://assets/visual/L002.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f195.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "L003",
+      "name": "天穹觀測者",
+      "element": "light",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/L003.jpg",
+      "portrait": "res://assets/visual/portraits/L003.webp",
+      "battle": "res://assets/visual/L003.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f100.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "D001",
+      "name": "暮影拾荒者",
+      "element": "dark",
+      "race": "human",
+      "rarity": 3,
+      "thumbnail": "res://assets/visual/D001.jpg",
+      "portrait": "res://assets/visual/portraits/D001.webp",
+      "battle": "res://assets/visual/D001.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        714
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f034.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        714
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "D002",
+      "name": "蝕刻渡鴉",
+      "element": "dark",
+      "race": "beast",
+      "rarity": 4,
+      "thumbnail": "res://assets/visual/D002.jpg",
+      "portrait": "res://assets/visual/portraits/D002.webp",
+      "battle": "res://assets/visual/D002.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        537,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f271.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        537,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "D003",
+      "name": "空鏡祭司",
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/D003.jpg",
+      "portrait": "res://assets/visual/portraits/D003.webp",
+      "battle": "res://assets/visual/D003.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        360,
+        360
+      ],
+      "portrait_dimensions": [
+        540,
+        720
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f122.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        540,
+        720
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY01",
+      "name": "宙斯",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY01.jpg",
+      "portrait": "res://assets/visual/portraits/MY01.webp",
+      "battle": "res://assets/visual/MY01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f136.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY02",
+      "name": "波賽頓",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY02.jpg",
+      "portrait": "res://assets/visual/portraits/MY02.webp",
+      "battle": "res://assets/visual/MY02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f315.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY03",
+      "name": "雅典娜",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY03.jpg",
+      "portrait": "res://assets/visual/portraits/MY03.webp",
+      "battle": "res://assets/visual/MY03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        508,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f149.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        508,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY04",
+      "name": "阿波羅",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY04.jpg",
+      "portrait": "res://assets/visual/portraits/MY04.webp",
+      "battle": "res://assets/visual/MY04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f337.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY05",
+      "name": "黑帝斯",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY05.jpg",
+      "portrait": "res://assets/visual/portraits/MY05.webp",
+      "battle": "res://assets/visual/MY05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f319.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY06",
+      "name": "拉",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY06.jpg",
+      "portrait": "res://assets/visual/portraits/MY06.webp",
+      "battle": "res://assets/visual/MY06.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f310.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY07",
+      "name": "伊西斯",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY07.jpg",
+      "portrait": "res://assets/visual/portraits/MY07.webp",
+      "battle": "res://assets/visual/MY07.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f281.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY08",
+      "name": "阿努比斯",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY08.jpg",
+      "portrait": "res://assets/visual/portraits/MY08.webp",
+      "battle": "res://assets/visual/MY08.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        468,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f272.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        468,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY09",
+      "name": "賽特",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY09.jpg",
+      "portrait": "res://assets/visual/portraits/MY09.webp",
+      "battle": "res://assets/visual/MY09.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        487,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f283.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        487,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY10",
+      "name": "歐西里斯",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY10.jpg",
+      "portrait": "res://assets/visual/portraits/MY10.webp",
+      "battle": "res://assets/visual/MY10.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        492,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f289.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        492,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY11",
+      "name": "奧丁",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY11.jpg",
+      "portrait": "res://assets/visual/portraits/MY11.webp",
+      "battle": "res://assets/visual/MY11.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        506,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f349.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        506,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY12",
+      "name": "索爾",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY12.jpg",
+      "portrait": "res://assets/visual/portraits/MY12.webp",
+      "battle": "res://assets/visual/MY12.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        495,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f341.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        495,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY13",
+      "name": "洛基",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY13.jpg",
+      "portrait": "res://assets/visual/portraits/MY13.webp",
+      "battle": "res://assets/visual/MY13.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        492,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f287.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        492,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY14",
+      "name": "芙蕾雅",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY14.jpg",
+      "portrait": "res://assets/visual/portraits/MY14.webp",
+      "battle": "res://assets/visual/MY14.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        489,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f150.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        489,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MY15",
+      "name": "尼約德",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/MY15.jpg",
+      "portrait": "res://assets/visual/portraits/MY15.webp",
+      "battle": "res://assets/visual/MY15.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        496,
+        650
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f170.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        496,
+        650
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "CN01",
+      "name": "孫悟空",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/CN01.jpg",
+      "portrait": "res://assets/visual/portraits/CN01.webp",
+      "battle": "res://assets/visual/CN01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f260.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "CN02",
+      "name": "哪吒",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/CN02.jpg",
+      "portrait": "res://assets/visual/portraits/CN02.webp",
+      "battle": "res://assets/visual/CN02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        437,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f096.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        437,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "CN03",
+      "name": "女媧",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/CN03.jpg",
+      "portrait": "res://assets/visual/portraits/CN03.webp",
+      "battle": "res://assets/visual/CN03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f152.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "CN04",
+      "name": "二郎神",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/CN04.jpg",
+      "portrait": "res://assets/visual/portraits/CN04.webp",
+      "battle": "res://assets/visual/CN04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        391,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f256.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        391,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "CN05",
+      "name": "閻羅王",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/CN05.jpg",
+      "portrait": "res://assets/visual/portraits/CN05.webp",
+      "battle": "res://assets/visual/CN05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        438,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f105.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        438,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "JP01",
+      "name": "天照",
+      "element": "light",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/JP01.jpg",
+      "portrait": "res://assets/visual/portraits/JP01.webp",
+      "battle": "res://assets/visual/JP01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f068.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "JP02",
+      "name": "須佐之男",
+      "element": "water",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/JP02.jpg",
+      "portrait": "res://assets/visual/portraits/JP02.webp",
+      "battle": "res://assets/visual/JP02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f327.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "JP03",
+      "name": "月讀",
+      "element": "dark",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/JP03.jpg",
+      "portrait": "res://assets/visual/portraits/JP03.webp",
+      "battle": "res://assets/visual/JP03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        441,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f090.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        441,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "JP04",
+      "name": "稻荷",
+      "element": "wood",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/JP04.jpg",
+      "portrait": "res://assets/visual/portraits/JP04.webp",
+      "battle": "res://assets/visual/JP04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f132.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "JP05",
+      "name": "迦具土",
+      "element": "fire",
+      "race": "god",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/JP05.jpg",
+      "portrait": "res://assets/visual/portraits/JP05.webp",
+      "battle": "res://assets/visual/JP05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        426,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f154.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        426,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DM01",
+      "name": "赤焰魔將",
+      "element": "fire",
+      "race": "demon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DM01.jpg",
+      "portrait": "res://assets/visual/portraits/DM01.webp",
+      "battle": "res://assets/visual/DM01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        437,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f117.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        437,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DM02",
+      "name": "永夜魔君",
+      "element": "dark",
+      "race": "demon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DM02.jpg",
+      "portrait": "res://assets/visual/portraits/DM02.webp",
+      "battle": "res://assets/visual/DM02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        430,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f124.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        430,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DM03",
+      "name": "魅影妖姬",
+      "element": "water",
+      "race": "demon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DM03.jpg",
+      "portrait": "res://assets/visual/portraits/DM03.webp",
+      "battle": "res://assets/visual/DM03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f279.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DM04",
+      "name": "荊棘魔后",
+      "element": "wood",
+      "race": "demon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DM04.jpg",
+      "portrait": "res://assets/visual/portraits/DM04.webp",
+      "battle": "res://assets/visual/DM04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        441,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f290.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        441,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DM05",
+      "name": "墮光騎士",
+      "element": "light",
+      "race": "demon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DM05.jpg",
+      "portrait": "res://assets/visual/portraits/DM05.webp",
+      "battle": "res://assets/visual/DM05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        416,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f111.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        416,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DR01",
+      "name": "蒼海巨龍",
+      "element": "water",
+      "race": "dragon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DR01.jpg",
+      "portrait": "res://assets/visual/portraits/DR01.webp",
+      "battle": "res://assets/visual/DR01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f010.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DR02",
+      "name": "熔岩翼龍",
+      "element": "fire",
+      "race": "dragon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DR02.jpg",
+      "portrait": "res://assets/visual/portraits/DR02.webp",
+      "battle": "res://assets/visual/DR02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        408,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f275.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        408,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DR03",
+      "name": "森靈古龍",
+      "element": "wood",
+      "race": "dragon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DR03.jpg",
+      "portrait": "res://assets/visual/portraits/DR03.webp",
+      "battle": "res://assets/visual/DR03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        457,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f116.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        457,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DR04",
+      "name": "金曜天龍",
+      "element": "light",
+      "race": "dragon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DR04.jpg",
+      "portrait": "res://assets/visual/portraits/DR04.webp",
+      "battle": "res://assets/visual/DR04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        420,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f270.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        420,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DR05",
+      "name": "深淵冥龍",
+      "element": "dark",
+      "race": "dragon",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/DR05.jpg",
+      "portrait": "res://assets/visual/portraits/DR05.webp",
+      "battle": "res://assets/visual/DR05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        435,
+        580
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f184.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        435,
+        580
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "BG01",
+      "name": "滄海皇龍",
+      "element": "water",
+      "race": "dragon",
+      "rarity": 7,
+      "thumbnail": "res://assets/visual/BG01.jpg",
+      "portrait": "res://assets/visual/portraits/BG01.webp",
+      "battle": "res://assets/visual/BG01.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "BG02",
+      "name": "赤墟炎帝",
+      "element": "fire",
+      "race": "god",
+      "rarity": 7,
+      "thumbnail": "res://assets/visual/BG02.jpg",
+      "portrait": "res://assets/visual/portraits/BG02.webp",
+      "battle": "res://assets/visual/BG02.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "BG03",
+      "name": "森羅神主",
+      "element": "wood",
+      "race": "god",
+      "rarity": 7,
+      "thumbnail": "res://assets/visual/BG03.jpg",
+      "portrait": "res://assets/visual/portraits/BG03.webp",
+      "battle": "res://assets/visual/BG03.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "BG04",
+      "name": "星耀天君",
+      "element": "light",
+      "race": "god",
+      "rarity": 7,
+      "thumbnail": "res://assets/visual/BG04.jpg",
+      "portrait": "res://assets/visual/portraits/BG04.webp",
+      "battle": "res://assets/visual/BG04.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "BG05",
+      "name": "幽冥魔帝",
+      "element": "dark",
+      "race": "demon",
+      "rarity": 7,
+      "thumbnail": "res://assets/visual/BG05.jpg",
+      "portrait": "res://assets/visual/portraits/BG05.webp",
+      "battle": "res://assets/visual/BG05.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "AS01",
+      "name": "滄潮星衛",
+      "element": "water",
+      "race": "human",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/AS01.jpg",
+      "portrait": "res://assets/visual/portraits/AS01.webp",
+      "battle": "res://assets/visual/AS01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        480,
+        634
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f142.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        480,
+        634
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "AS02",
+      "name": "烈焰星衛",
+      "element": "fire",
+      "race": "human",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/AS02.jpg",
+      "portrait": "res://assets/visual/portraits/AS02.webp",
+      "battle": "res://assets/visual/AS02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        454,
+        640
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f244.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        454,
+        640
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "AS03",
+      "name": "森靈星衛",
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/AS03.jpg",
+      "portrait": "res://assets/visual/portraits/AS03.webp",
+      "battle": "res://assets/visual/AS03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        480,
+        640
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f242.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        480,
+        640
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "AS04",
+      "name": "星光神衛",
+      "element": "light",
+      "race": "construct",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/AS04.jpg",
+      "portrait": "res://assets/visual/portraits/AS04.webp",
+      "battle": "res://assets/visual/AS04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        480,
+        588
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f197.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        480,
+        588
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "AS05",
+      "name": "幽月星衛",
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/AS05.jpg",
+      "portrait": "res://assets/visual/portraits/AS05.webp",
+      "battle": "res://assets/visual/AS05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        480,
+        640
+      ],
+      "source": "https://jewel-s.jp/download/",
+      "source_file": "image/character/f220.png",
+      "author": "Brilliant Service / JewelSaviorFREE",
+      "license": "JewelSaviorFREE bundled terms; public-use reporting form returns 404",
+      "ai": "not reported; historical hand-illustrated source",
+      "original_dimensions": [
+        480,
+        640
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "CE01",
+      "name": "瑪納南",
+      "element": "water",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/CE01.jpg",
+      "portrait": "res://assets/visual/portraits/CE01.webp",
+      "battle": "res://assets/visual/v121/battle/CE01.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "CE02",
+      "name": "布里姬德",
+      "element": "fire",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/CE02.jpg",
+      "portrait": "res://assets/visual/portraits/CE02.webp",
+      "battle": "res://assets/visual/v121/battle/CE02.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "CE03",
+      "name": "瑟努諾斯",
+      "element": "wood",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/CE03.jpg",
+      "portrait": "res://assets/visual/portraits/CE03.webp",
+      "battle": "res://assets/visual/v121/battle/CE03.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "CE04",
+      "name": "盧格",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/CE04.jpg",
+      "portrait": "res://assets/visual/portraits/CE04.webp",
+      "battle": "res://assets/visual/v121/battle/CE04.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "CE05",
+      "name": "莫莉甘",
+      "element": "dark",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/CE05.jpg",
+      "portrait": "res://assets/visual/portraits/CE05.webp",
+      "battle": "res://assets/visual/v121/battle/CE05.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "ME01",
+      "name": "恩基",
+      "element": "water",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/ME01.jpg",
+      "portrait": "res://assets/visual/portraits/ME01.webp",
+      "battle": "res://assets/visual/ME01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        379,
+        363
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/watergod.png",
+      "source_file": "summoners/watergod.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        379,
+        363
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "ME02",
+      "name": "吉爾伽美什",
+      "element": "fire",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/ME02.jpg",
+      "portrait": "res://assets/visual/portraits/ME02.webp",
+      "battle": "res://assets/visual/ME02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        400,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/barbarians/barbarian-lord.png",
+      "source_file": "barbarians/barbarian-lord.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        400,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "ME03",
+      "name": "寧胡爾薩格",
+      "element": "wood",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/ME03.jpg",
+      "portrait": "res://assets/visual/portraits/ME03.webp",
+      "battle": "res://assets/visual/ME03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        400,
+        385
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/tharis/coldmatriarch.png",
+      "source_file": "tharis/coldmatriarch.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        400,
+        385
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "ME04",
+      "name": "沙馬什",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/ME04.jpg",
+      "portrait": "res://assets/visual/portraits/ME04.webp",
+      "battle": "res://assets/visual/ME04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        372,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/kharos/platinum-warrior.png",
+      "source_file": "kharos/platinum-warrior.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        372,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "ME05",
+      "name": "埃列什基伽勒",
+      "element": "dark",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/ME05.jpg",
+      "portrait": "res://assets/visual/portraits/ME05.webp",
+      "battle": "res://assets/visual/ME05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        400,
+        382
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/tharis/matriarchofemptiness.png",
+      "source_file": "tharis/matriarchofemptiness.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        400,
+        382
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MC01",
+      "name": "深藍機兵",
+      "element": "water",
+      "race": "construct",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/MC01.jpg",
+      "portrait": "res://assets/visual/portraits/MC01.webp",
+      "battle": "res://assets/visual/MC01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        311,
+        380
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/runemasters/steam-ulfserker.png",
+      "source_file": "runemasters/steam-ulfserker.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        311,
+        380
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MC02",
+      "name": "赤焰核心",
+      "element": "fire",
+      "race": "construct",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/MC02.jpg",
+      "portrait": "res://assets/visual/portraits/MC02.webp",
+      "battle": "res://assets/visual/MC02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        452,
+        640
+      ],
+      "source": "https://opengameart.org/content/vulcan-2d-ancientbeastcom-creature",
+      "source_file": "vulcan-2d-ancientbeastcom-creature",
+      "author": "David Revoy; Katarzyna Zalecka / Ancient Beast",
+      "license": "CC BY-SA 3.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        452,
+        640
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MC03",
+      "name": "森林構裝體",
+      "element": "wood",
+      "race": "construct",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/MC03.jpg",
+      "portrait": "res://assets/visual/portraits/MC03.webp",
+      "battle": "res://assets/visual/MC03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        413,
+        600
+      ],
+      "source": "https://opengameart.org/content/assorted-creatures",
+      "source_file": "assorted-creatures",
+      "author": "Justin Nichol",
+      "license": "CC BY-SA 3.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        413,
+        600
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MC04",
+      "name": "天穹機神",
+      "element": "light",
+      "race": "construct",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/MC04.jpg",
+      "portrait": "res://assets/visual/portraits/MC04.webp",
+      "battle": "res://assets/visual/MC04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        354,
+        640
+      ],
+      "source": "https://opengameart.org/content/charon-assault-mech",
+      "source_file": "charon-assault-mech",
+      "author": "Justin Nichol",
+      "license": "CC BY-SA 3.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        354,
+        640
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "MC05",
+      "name": "虛空機皇",
+      "element": "dark",
+      "race": "construct",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/MC05.jpg",
+      "portrait": "res://assets/visual/portraits/MC05.webp",
+      "battle": "res://assets/visual/MC05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        417,
+        509
+      ],
+      "source": "https://opengameart.org/content/sci-fi-vehicles-collection",
+      "source_file": "sci-fi-vehicles-collection",
+      "author": "Justin Nichol",
+      "license": "CC BY-SA 3.0",
+      "ai": "not reported; historical artwork",
+      "original_dimensions": [
+        417,
+        509
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "WB01",
+      "name": "霜海白狼",
+      "element": "water",
+      "race": "beast",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/WB01.jpg",
+      "portrait": "res://assets/visual/portraits/WB01.webp",
+      "battle": "res://assets/visual/WB01.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "WB02",
+      "name": "赤炎獅王",
+      "element": "fire",
+      "race": "beast",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/WB02.jpg",
+      "portrait": "res://assets/visual/portraits/WB02.webp",
+      "battle": "res://assets/visual/v121/battle/WB02.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "WB03",
+      "name": "蒼林古鹿",
+      "element": "wood",
+      "race": "beast",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/WB03.jpg",
+      "portrait": "res://assets/visual/portraits/WB03.webp",
+      "battle": "res://assets/visual/v121/battle/WB03.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "WB04",
+      "name": "聖翼獅鷲",
+      "element": "light",
+      "race": "beast",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/WB04.jpg",
+      "portrait": "res://assets/visual/portraits/WB04.webp",
+      "battle": "res://assets/visual/WB04.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "WB05",
+      "name": "幽冥魔狐",
+      "element": "dark",
+      "race": "beast",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/WB05.jpg",
+      "portrait": "res://assets/visual/portraits/WB05.webp",
+      "battle": "res://assets/visual/WB05.jpg",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "SP01",
+      "name": "潮汐精靈",
+      "element": "water",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/SP01.jpg",
+      "portrait": "res://assets/visual/portraits/SP01.webp",
+      "battle": "res://assets/visual/SP01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        353,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/jinn.png",
+      "source_file": "summoners/jinn.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        353,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "SP02",
+      "name": "炎羽精靈",
+      "element": "fire",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/SP02.jpg",
+      "portrait": "res://assets/visual/portraits/SP02.webp",
+      "battle": "res://assets/visual/SP02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        389,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/efreet.png",
+      "source_file": "summoners/efreet.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        389,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "SP03",
+      "name": "森語精靈",
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/SP03.jpg",
+      "portrait": "res://assets/visual/portraits/SP03.webp",
+      "battle": "res://assets/visual/SP03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        500,
+        458
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/1.12/data/core/images/portraits/elves/transparent/shyde.png",
+      "source_file": "elves/transparent/shyde.png",
+      "author": "Kathrin Polikeit (Kitty), The Battle for Wesnoth contributors",
+      "license": "GPL-2.0-or-later; original PNG bundled",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        500,
+        458
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "SP04",
+      "name": "晨曦精靈",
+      "element": "light",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/SP04.jpg",
+      "portrait": "res://assets/visual/portraits/SP04.webp",
+      "battle": "res://assets/visual/SP04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        443,
+        450
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/1.12/data/core/images/portraits/elves/transparent/sylph.png",
+      "source_file": "elves/transparent/sylph.png",
+      "author": "Kathrin Polikeit (Kitty), The Battle for Wesnoth contributors",
+      "license": "GPL-2.0-or-later; original PNG bundled",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        443,
+        450
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "SP05",
+      "name": "夜幕精靈",
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/SP05.jpg",
+      "portrait": "res://assets/visual/portraits/SP05.webp",
+      "battle": "res://assets/visual/SP05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        404,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/destroyers/nightmare.png",
+      "source_file": "destroyers/nightmare.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        404,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "OL01",
+      "name": "深海霸龍",
+      "element": "water",
+      "race": "dragon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/OL01.jpg",
+      "portrait": "res://assets/visual/portraits/OL01.webp",
+      "battle": "res://assets/visual/v121/battle/OL01.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "OL02",
+      "name": "焚世魔皇",
+      "element": "fire",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/OL02.jpg",
+      "portrait": "res://assets/visual/portraits/OL02.webp",
+      "battle": "res://assets/visual/v121/battle/OL02.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "OL03",
+      "name": "萬古巨獸",
+      "element": "wood",
+      "race": "beast",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/OL03.jpg",
+      "portrait": "res://assets/visual/portraits/OL03.webp",
+      "battle": "res://assets/visual/v121/battle/OL03.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "OL04",
+      "name": "天穹審判者",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/OL04.jpg",
+      "portrait": "res://assets/visual/portraits/OL04.webp",
+      "battle": "res://assets/visual/v121/battle/OL04.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "OL05",
+      "name": "虛界冥王",
+      "element": "dark",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/OL05.jpg",
+      "portrait": "res://assets/visual/portraits/OL05.webp",
+      "battle": "res://assets/visual/v121/battle/OL05.webp",
+      "focal": [
+        0.5,
+        0.35
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        900,
+        1350
+      ],
+      "source": "Original generated for Astral Relics using OpenAI image generation",
+      "source_file": "project-specific original, no external reference",
+      "author": "Astral Relics project (OpenAI image generation)",
+      "license": "Project original output; OpenAI output terms; not labelled human-painted",
+      "ai": "AI-generated",
+      "original_dimensions": [
+        1024,
+        1536
+      ],
+      "adaptation": "webp resize; square upper focal crop; optional edge-faded battle plate"
+    },
+    {
+      "id": "IN01",
+      "name": "伐樓拿",
+      "element": "water",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/IN01.jpg",
+      "portrait": "res://assets/visual/portraits/IN01.webp",
+      "battle": "res://assets/visual/IN01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        396
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/greatjinn.png",
+      "source_file": "summoners/greatjinn.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        396
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "IN02",
+      "name": "阿耆尼",
+      "element": "fire",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/IN02.jpg",
+      "portrait": "res://assets/visual/portraits/IN02.webp",
+      "battle": "res://assets/visual/IN02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/sky_kingdom/mastermage.png",
+      "source_file": "sky_kingdom/mastermage.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "IN03",
+      "name": "普利特維",
+      "element": "wood",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/IN03.jpg",
+      "portrait": "res://assets/visual/portraits/IN03.webp",
+      "battle": "res://assets/visual/IN03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        376
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/elves/transparent/lady.png",
+      "source_file": "elves/transparent/lady.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        376
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "IN04",
+      "name": "蘇利耶",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/IN04.jpg",
+      "portrait": "res://assets/visual/portraits/IN04.webp",
+      "battle": "res://assets/visual/IN04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        400,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/summons-master.png",
+      "source_file": "summoners/summons-master.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        400,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "IN05",
+      "name": "月神旃陀羅",
+      "element": "dark",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/IN05.jpg",
+      "portrait": "res://assets/visual/portraits/IN05.webp",
+      "battle": "res://assets/visual/IN05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        389
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/sky_kingdom/guru.png",
+      "source_file": "sky_kingdom/guru.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        389
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "GH01",
+      "name": "安菲特里忒",
+      "element": "water",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/GH01.jpg",
+      "portrait": "res://assets/visual/portraits/GH01.webp",
+      "battle": "res://assets/visual/GH01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        479,
+        400
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/merfolk/transparent/enchantress.png",
+      "source_file": "merfolk/transparent/enchantress.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        479,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "GH02",
+      "name": "赫菲斯托斯",
+      "element": "fire",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/GH02.jpg",
+      "portrait": "res://assets/visual/portraits/GH02.webp",
+      "battle": "res://assets/visual/GH02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        365,
+        375
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/runemasters/mechanic.png",
+      "source_file": "runemasters/mechanic.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        365,
+        375
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "GH03",
+      "name": "德墨忒爾",
+      "element": "wood",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/GH03.jpg",
+      "portrait": "res://assets/visual/portraits/GH03.webp",
+      "battle": "res://assets/visual/GH03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        383,
+        403
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/elves/transparent/druid.png",
+      "source_file": "elves/transparent/druid.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        383,
+        403
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "GH04",
+      "name": "厄俄斯",
+      "element": "light",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/GH04.jpg",
+      "portrait": "res://assets/visual/portraits/GH04.webp",
+      "battle": "res://assets/visual/GH04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        393,
+        398
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/summoners/wonderfuljinn.png",
+      "source_file": "summoners/wonderfuljinn.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        393,
+        398
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "GH05",
+      "name": "赫卡忒",
+      "element": "dark",
+      "race": "god",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/GH05.jpg",
+      "portrait": "res://assets/visual/portraits/GH05.webp",
+      "battle": "res://assets/visual/GH05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        420,
+        419
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/necromancer+female.png",
+      "source_file": "humans/transparent/necromancer+female.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        420,
+        419
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "HM01",
+      "name": "寒潮劍士",
+      "element": "water",
+      "race": "human",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/HM01.jpg",
+      "portrait": "res://assets/visual/portraits/HM01.webp",
+      "battle": "res://assets/visual/HM01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        374
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/swordsman.png",
+      "source_file": "humans/transparent/swordsman.png",
+      "author": "LordBob / Emilien Rotival",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        374
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "HM02",
+      "name": "赤焰槍騎",
+      "element": "fire",
+      "race": "human",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/HM02.jpg",
+      "portrait": "res://assets/visual/portraits/HM02.webp",
+      "battle": "res://assets/visual/HM02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        431,
+        494
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/lancer.png",
+      "source_file": "humans/transparent/lancer.png",
+      "author": "LordBob / Emilien Rotival",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        431,
+        494
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "HM03",
+      "name": "翠林遊俠",
+      "element": "wood",
+      "race": "human",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/HM03.jpg",
+      "portrait": "res://assets/visual/portraits/HM03.webp",
+      "battle": "res://assets/visual/HM03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        400
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/ranger.png",
+      "source_file": "humans/transparent/ranger.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "HM04",
+      "name": "白銀聖騎",
+      "element": "light",
+      "race": "human",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/HM04.jpg",
+      "portrait": "res://assets/visual/portraits/HM04.webp",
+      "battle": "res://assets/visual/HM04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        500,
+        500
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/paladin.png",
+      "source_file": "humans/transparent/paladin.png",
+      "author": "LordBob / Emilien Rotival",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        500,
+        500
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "HM05",
+      "name": "夜幕刺客",
+      "element": "dark",
+      "race": "human",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/HM05.jpg",
+      "portrait": "res://assets/visual/portraits/HM05.webp",
+      "battle": "res://assets/visual/HM05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        392
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/assassin.png",
+      "source_file": "humans/transparent/assassin.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        392
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "PD01",
+      "name": "霜淵古龍",
+      "element": "water",
+      "race": "dragon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/PD01.jpg",
+      "portrait": "res://assets/visual/portraits/PD01.webp",
+      "battle": "res://assets/visual/PD01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        449
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/drakes/transparent/glider.png",
+      "source_file": "drakes/transparent/glider.png",
+      "author": "thespaceinvader / Philip Barber and Girgistian / Christian Sirviö",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        449
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "PD02",
+      "name": "赤炎巨龍",
+      "element": "fire",
+      "race": "dragon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/PD02.jpg",
+      "portrait": "res://assets/visual/portraits/PD02.webp",
+      "battle": "res://assets/visual/PD02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        499,
+        500
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/drakes/transparent/inferno.png",
+      "source_file": "drakes/transparent/inferno.png",
+      "author": "thespaceinvader / Philip Barber",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        499,
+        500
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "PD03",
+      "name": "世界樹龍",
+      "element": "wood",
+      "race": "dragon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/PD03.jpg",
+      "portrait": "res://assets/visual/portraits/PD03.webp",
+      "battle": "res://assets/visual/PD03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        423,
+        479
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/drakes/transparent/hurricane.png",
+      "source_file": "drakes/transparent/hurricane.png",
+      "author": "thespaceinvader / Philip Barber",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        423,
+        479
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "PD04",
+      "name": "白曜聖龍",
+      "element": "light",
+      "race": "dragon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/PD04.jpg",
+      "portrait": "res://assets/visual/portraits/PD04.webp",
+      "battle": "res://assets/visual/PD04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        493,
+        491
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/drakes/transparent/warden.png",
+      "source_file": "drakes/transparent/warden.png",
+      "author": "thespaceinvader / Philip Barber",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        493,
+        491
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "PD05",
+      "name": "永蝕冥龍",
+      "element": "dark",
+      "race": "dragon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/PD05.jpg",
+      "portrait": "res://assets/visual/portraits/PD05.webp",
+      "battle": "res://assets/visual/PD05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        500,
+        487
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/drakes/transparent/blademaster.png",
+      "source_file": "drakes/transparent/blademaster.png",
+      "author": "thespaceinvader / Philip Barber and LordBob / Emilien Rotival",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        500,
+        487
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DC01",
+      "name": "冰獄魔女",
+      "element": "water",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/DC01.jpg",
+      "portrait": "res://assets/visual/portraits/DC01.webp",
+      "battle": "res://assets/visual/DC01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        351,
+        400
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/mage-silver+female.png",
+      "source_file": "humans/transparent/mage-silver+female.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        351,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DC02",
+      "name": "血焰魔將",
+      "element": "fire",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/DC02.jpg",
+      "portrait": "res://assets/visual/portraits/DC02.webp",
+      "battle": "res://assets/visual/DC02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        397,
+        400
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/tharis/masterofwar.png",
+      "source_file": "tharis/masterofwar.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        397,
+        400
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DC03",
+      "name": "腐林魔靈",
+      "element": "wood",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/DC03.jpg",
+      "portrait": "res://assets/visual/portraits/DC03.webp",
+      "battle": "res://assets/visual/DC03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        372,
+        396
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/destroyers/omen.png",
+      "source_file": "destroyers/omen.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        372,
+        396
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DC04",
+      "name": "墮日魔使",
+      "element": "light",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/DC04.jpg",
+      "portrait": "res://assets/visual/portraits/DC04.webp",
+      "battle": "res://assets/visual/DC04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        381,
+        398
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/tharis/greatwarlock.png",
+      "source_file": "tharis/greatwarlock.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        381,
+        398
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "DC05",
+      "name": "深淵裁決者",
+      "element": "dark",
+      "race": "demon",
+      "rarity": 6,
+      "thumbnail": "res://assets/visual/DC05.jpg",
+      "portrait": "res://assets/visual/portraits/DC05.webp",
+      "battle": "res://assets/visual/DC05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        358,
+        383
+      ],
+      "source": "https://github.com/inferno8/wesnoth-Era_of_Magic_Resources/blob/58825b3d485b52083113056475a0d2ffe611181e/images/portraits/sky_kingdom/voidmage.png",
+      "source_file": "sky_kingdom/voidmage.png",
+      "author": "inferno8 / Era of Magic contributors",
+      "license": "CC BY-SA 4.0",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        358,
+        383
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "FS01",
+      "name": "海霧歌姬",
+      "element": "water",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/FS01.jpg",
+      "portrait": "res://assets/visual/portraits/FS01.webp",
+      "battle": "res://assets/visual/FS01.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        419,
+        440
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/merfolk/transparent/priestess.png",
+      "source_file": "merfolk/transparent/priestess.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        419,
+        440
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "FS02",
+      "name": "焰舞狐靈",
+      "element": "fire",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/FS02.jpg",
+      "portrait": "res://assets/visual/portraits/FS02.webp",
+      "battle": "res://assets/visual/FS02.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        384
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/mage-red+female.png",
+      "source_file": "humans/transparent/mage-red+female.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        384
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "FS03",
+      "name": "花冠仙子",
+      "element": "wood",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/FS03.jpg",
+      "portrait": "res://assets/visual/portraits/FS03.webp",
+      "battle": "res://assets/visual/FS03.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        350,
+        391
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/elves/transparent/shaman.png",
+      "source_file": "elves/transparent/shaman.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        350,
+        391
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "FS04",
+      "name": "星光夢靈",
+      "element": "light",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/FS04.jpg",
+      "portrait": "res://assets/visual/portraits/FS04.webp",
+      "battle": "res://assets/visual/FS04.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        418,
+        450
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/humans/transparent/mage-light+female.png",
+      "source_file": "humans/transparent/mage-light+female.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        418,
+        450
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    },
+    {
+      "id": "FS05",
+      "name": "幽影魅靈",
+      "element": "dark",
+      "race": "spirit",
+      "rarity": 5,
+      "thumbnail": "res://assets/visual/FS05.jpg",
+      "portrait": "res://assets/visual/portraits/FS05.webp",
+      "battle": "res://assets/visual/FS05.jpg",
+      "focal": [
+        0.5,
+        0.5
+      ],
+      "thumbnail_dimensions": [
+        320,
+        320
+      ],
+      "portrait_dimensions": [
+        373,
+        497
+      ],
+      "source": "https://github.com/wesnoth/wesnoth/blob/406893963f73a5cd21f19f5da6587d914f7cef1c/data/core/images/portraits/undead/transparent/spectre.png",
+      "source_file": "undead/transparent/spectre.png",
+      "author": "Kitty / Kathrin Polikeit",
+      "license": "GPL-2.0-or-later",
+      "ai": "not reported; historic pre-generative artwork",
+      "original_dimensions": [
+        373,
+        497
+      ],
+      "adaptation": "existing V1.20 full portrait and square crop retained; original source details in ASSET_CREDITS.md"
+    }
+  ]
+}

@@ -98,7 +98,18 @@ const SOUND_RECT=Rect2(68,401,404,62)
 const ASSETS_RECT=Rect2(68,479,404,62)
 const HOME_SETTINGS=Rect2(396,839,120,90)
 const HOME_SUMMON=Rect2(272,839,120,90)
-const SUMMON_DRAW=Rect2(65,745,410,68)
+const SUMMON_DRAW=Rect2(24,745,298,68)
+const SUMMON_TEN=Rect2(332,745,184,68)
+const SUMMON_SKIP=Rect2(178,675,184,37)
+var summon_batch: Array[String]=[]
+const HOME_LEGACY=Rect2(24,574,240,76)
+const HOME_LAW=Rect2(276,574,240,76)
+var detail_scroll=0.0
+var detail_scroll_id=-99
+var detail_scroll_max=0.0
+var detail_gallery=false
+var home_press_until=0.0
+var home_press_pos=Vector2.ZERO
 const SUMMON_CLOSE=Rect2(65,835,195,65)
 const SUMMON_BAG=Rect2(280,835,195,65)
 var summon_open=false
@@ -480,6 +491,7 @@ var motions = {}
 var drops = {}
 var match_age = 0.0
 const FantasyTheme=preload("res://scripts/fantasy_theme.gd")
+const Visual21=preload("res://scripts/visual21.gd")
 var combo_feedback: Dictionary={}
 var battle_play_seconds=0.0
 var combo_age = 10.0
@@ -549,6 +561,23 @@ func _notification(what: int) -> void:
 		_finish_drag()
 
 func _input(event: InputEvent) -> void:
+	if not detail_card.is_empty() and not detail_gallery:
+		if event is InputEventScreenTouch:
+			if event.pressed and Rect2(18,540,504,345).has_point(event.position):
+				detail_scroll_id=event.index
+				return
+			elif not event.pressed and detail_scroll_id==event.index:
+				detail_scroll_id=-99
+				return
+		elif event is InputEventScreenDrag and event.index==detail_scroll_id:
+			detail_scroll=clampf(detail_scroll-event.relative.y,0.0,detail_scroll_max)
+			queue_redraw()
+			return
+		elif event is InputEventMouseButton and event.pressed and Rect2(18,540,504,345).has_point(event.position):
+			if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+				detail_scroll=clampf(detail_scroll+(-60.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 60.0),0.0,detail_scroll_max)
+				queue_redraw()
+				return
 	if event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
 			_press(event.position,event.index)
@@ -575,6 +604,12 @@ func _press(pos: Vector2, id: int) -> void:
 	if resolving or selected>=0 or asset_panel.opened or time_clock<home_input_unlock:
 		return
 	if not detail_card.is_empty():
+		if detail_gallery:
+			detail_gallery=false
+			return
+		if Rect2(18,92,259,337).has_point(pos):
+			detail_gallery=true
+			return
 		if DETAIL_CLOSE.has_point(pos) or DETAIL_BACK.has_point(pos):
 			detail_card=""
 		elif DETAIL_GROWTH.has_point(pos) and inventory_open:
@@ -621,6 +656,14 @@ func _press(pos: Vector2, id: int) -> void:
 			elif ASSETS_RECT.has_point(pos):
 				asset_panel.show_panel()
 			return
+		home_press_until=time_clock+0.18
+		home_press_pos=pos
+		if HOME_LEGACY.has_point(pos) or HOME_LAW.has_point(pos):
+			adventure_open=true
+			adventure_detail=""
+			adventure_category=4 if HOME_LEGACY.has_point(pos) else 8
+			adventure_confirm=false
+			return
 		if not profile.challenge_run.is_empty():
 			if LONG_ABANDON.has_point(pos):
 				_confirm_long_abandon()
@@ -649,6 +692,7 @@ func _press(pos: Vector2, id: int) -> void:
 		if HOME_SUMMON.has_point(pos):
 			summon_open=true
 			summon_card=""
+			summon_batch.clear()
 			summon_notice=""
 			summon_reveal_until=0.0
 			play_asset_sound("pick")
@@ -751,8 +795,14 @@ func _summon_pool_rect(index: int) -> Rect2:
 
 func _summon_press(pos: Vector2) -> void:
 	if time_clock<summon_reveal_until:
+		if SUMMON_SKIP.has_point(pos): summon_reveal_until=0.0
 		return
-	if not summon_card.is_empty() and DETAIL_SUMMON.has_point(pos):
+	if summon_batch.size()>1:
+		for i in range(summon_batch.size()):
+			if _batch_rect(i).has_point(pos):
+				_open_card_detail(summon_batch[i])
+				return
+	if summon_batch.size()<=1 and not summon_card.is_empty() and DETAIL_SUMMON.has_point(pos):
 		_open_card_detail(summon_card)
 		return
 	if SUMMON_CLOSE.has_point(pos):
@@ -771,15 +821,31 @@ func _summon_press(pos: Vector2) -> void:
 	if SUMMON_PAGE.has_point(pos):
 		summon_pool_page=1-summon_pool_page
 		summon_pool=summon_pool_page*14
+		summon_batch.clear()
 		summon_card=""
 		summon_notice=""
 		return
 	for i in range(summon_pool_page*14,mini((summon_pool_page+1)*14,Profile.SUMMON_POOLS.size())):
 		if _summon_pool_rect(i).has_point(pos):
 			summon_pool=i
+			summon_batch.clear()
 			summon_card=""
 			summon_notice=""
 			return
+	if SUMMON_TEN.has_point(pos):
+		var pool: String=Profile.SUMMON_POOLS[summon_pool]
+		if profile.summon_candidates(pool).size()<10 or profile.gold<_ten_cost(pool): return
+		summon_batch.clear()
+		# Exactly ten existing uniform, nonduplicating summon operations; same costs.
+		for i in range(10):
+			var drawn=profile.summon(pool)
+			if not drawn.is_empty(): summon_batch.append(drawn)
+		summon_card=summon_batch[0]
+		summon_notice="召喚成功"
+		summon_reveal_until=time_clock+0.65
+		_save_profile()
+		play_asset_sound("victory")
+		return
 	if SUMMON_DRAW.has_point(pos):
 		var pool: String=Profile.SUMMON_POOLS[summon_pool]
 		var reason=profile.summon_reason(pool)
@@ -790,6 +856,7 @@ func _summon_press(pos: Vector2) -> void:
 		if result.is_empty():
 			return
 		summon_card=result
+		summon_batch.assign([result])
 		summon_notice="召喚成功"
 		summon_reveal_until=time_clock+0.65
 		_save_profile()
@@ -1178,6 +1245,9 @@ func _can_choose_leader(id: String) -> bool:
 func _open_card_detail(id: String) -> void:
 	if profile.catalog.has(id):
 		detail_card=id
+		detail_scroll=0.0
+		detail_scroll_id=-99
+		detail_gallery=false
 		play_asset_sound("pick")
 		queue_redraw()
 
@@ -1207,93 +1277,96 @@ func _detail_effect_lines(effects: Array, fallback: String) -> Array[String]:
 	return lines
 
 func _draw_card_detail() -> void:
-	if detail_card.is_empty():
-		return
+	if detail_card.is_empty(): return
 	var card: Dictionary=profile.catalog.get(detail_card,{})
-	if card.is_empty():
-		return
+	if card.is_empty(): return
 	var element=Battle.ELEMENTS.find(card.element)
 	var accent: Color=COLORS[element]
 	var owned: bool=detail_card in profile.owned
 	var state: Dictionary=profile.state_for(detail_card)
 	var stats: Dictionary=profile.stats_for(detail_card)
-	var series: String=profile.series_for(detail_card)
-	series={"凱爾特":"凱爾特神話","美索不達米亞":"美索不達米亞神話","星界機械":"星界機械族","荒野獸靈":"荒野獸靈族"}.get(series,series)
 	var race: String=str(DETAIL_RACES.get(str(card.get("race","")),"未知"))
 	var black: bool=card.get("black_gold",false)
-	draw_rect(Rect2(0,0,540,960),Color("#0b1425"))
-	# Original astral archive frame: midnight blue, element accents and engraved corners.
-	_panel(Rect2(10,10,520,940),Color("#111e31"),Color("#4f6687"),12)
-	draw_rect(Rect2(18,20,5,66),accent)
-	_orb(Vector2(54,49),element,25)
-	_detail_fit_text(str(card.name),88,49,306,29,Color("#f5e8cd"))
-	_detail_fit_text("%s屬 · %s · %d★%s" % [ELEMENT_NAMES[element],race,profile.rarity_for(detail_card)," · 黑金" if black else ""],88,76,310,17,accent.lightened(0.4))
-	_panel(DETAIL_CLOSE,Color("#21354d"),Color("#6583a4"),8)
-	_center_text("返回",DETAIL_CLOSE.get_center()+Vector2(0,6),20)
-	var art_rect=Rect2(18,91,504,292)
-	_panel(art_rect,Color("#101d30"),accent,8)
-	# Fit the complete artwork without stretching or cropping the character.
+	var rarity=profile.rarity_for(detail_card)
 	var art: Texture2D=custom_assets.texture_for(detail_card)
-	if art==null:
-		art=_full_hero_texture(detail_card)
-	if art==null:
-		art=_card_texture(detail_card,element)
-	if art!=null:
-		var size: Vector2=art.get_size()
-		size*=minf(art_rect.size.x/size.x,art_rect.size.y/size.y)
-		draw_texture_rect(art,Rect2(art_rect.get_center()-size/2,size),false)
-	draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(detail_card),black)),art_rect,false)
-	draw_rect(art_rect,accent,false,1)
-	if card.has("description"):
-		draw_rect(Rect2(22,355,496,24),Color(0.035,0.06,0.11,0.86))
-		_detail_fit_text(card.description,30,373,480,14,Color.WHITE)
-	if int(state.get("ascension",0))>0:
-		_plate(Rect2(25,100,126,33),Color("#285a56"),GOLD,true)
-		_center_text("潛能已解放" if state.get("potential",false) else "昇華 %d" % int(state.ascension),Vector2(88,122),15,GOLD)
-	var tag=Rect2(18,386,504,43)
-	_panel(tag,Color(0.035,0.06,0.11,0.94),accent,7)
-	_detail_fit_text(series+"系列  ·  "+race+"   #"+detail_card,30,402,480,15,accent.lightened(0.5))
-	_detail_fit_text("取得："+profile.acquisition_for(detail_card),30,422,480,15,GOLD if black else Color.WHITE)
-	_panel(Rect2(18,434,504,97),Color("#172b40"),Color("#46617a"),9)
-	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],32,459,24,GOLD)
-	_text("已取得" if owned else "未取得",275,459,15,Color("#b6cfdf"))
+	if art==null: art=_full_hero_texture(detail_card,_card_texture(detail_card,element))
+	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.24,0.29,0.43))
+	draw_rect(Rect2(0,0,540,960),Color(0.015,0.025,0.055,0.78))
+	_draw_halo(Vector2(150,261),144,accent,0.40)
+	_text("角色圖鑑  ·  "+detail_card,28,31,14,GOLD)
+	_detail_fit_text(str(card.name),28,69,362,32,Color("#fff2d6"))
+	_panel(DETAIL_CLOSE,Color("#21354d"),GOLD,8)
+	_center_text("返回",DETAIL_CLOSE.get_center()+Vector2(0,6),19)
+	var ar=Rect2(18,92,259,337)
+	_panel(ar,Color("#101d30"),accent,8)
+	_fit_art(art,ar.grow(-5))
+	_card_border(ar,rarity,black,accent)
+	_draw_stars(Vector2(29,ar.end.y-15),rarity,black,12)
+	_text("+",ar.end.x-26,ar.position.y+25,21,GOLD)
+	_orb(Vector2(309,118),element,22)
+	_text(ELEMENT_NAMES[element]+"屬 · "+race,339,123,16,accent.lightened(0.5))
+	_detail_fit_text(profile.series_for(detail_card),294,159,220,23,GOLD)
+	_detail_fit_text(("黑金 · " if black else "")+str(rarity)+" ★",294,187,220,19,GOLD)
+	_text("Lv.%d / %d" % [state.level,profile.level_cap(detail_card)],294,226,22)
+	_health_bar(Rect2(295,239,211,9),int(state.xp),Profile.xp_needed(state.level),accent)
+	_text("生命",295,279,15,Color("#a7bbcf"))
+	_text(str(stats.hp),295,310,29)
+	_text("攻擊",295,340,15,Color("#a7bbcf"))
+	_text(str(stats.attack),295,365,24,GOLD)
+	_text("回復",411,340,15,Color("#a7bbcf"))
+	_text(str(stats.recovery),411,365,24)
+	_detail_fit_text(("已取得" if owned else "未取得")+"  ·  昇華 %d" % int(state.get("ascension",0)),294,397,224,16,GOLD)
+	_detail_fit_text("潛能已解放" if state.get("potential",false) else "潛能未解放",294,422,224,14)
 	if inventory_open:
-		_panel(DETAIL_GROWTH,Color("#285a56"),GOLD,5)
+		_plate(DETAIL_GROWTH,Color("#285a56"),GOLD,true)
 		_center_text("養成 / 昇華",DETAIL_GROWTH.get_center()+Vector2(0,5),14,GOLD)
-	_text("生命  %d" % stats.hp,32,490,21)
-	_text("攻擊  %d" % stats.attack,278,490,21)
-	_text("回復  %d" % stats.recovery,32,518,21)
-	_text("星級  %d★" % profile.rarity_for(detail_card),278,518,20,GOLD)
+	_text("取得方式",28,456,15,accent.lightened(0.4))
+	_detail_fit_text(profile.acquisition_for(detail_card),28,480,484,17,GOLD)
+	_detail_fit_text(str(card.get("description","")),28,514,484,14)
+	draw_texture_rect(FantasyTheme.tex("divider_ornate_gold"),Rect2(42,526,456,9),false)
 	var active: Dictionary=card.get("active_skill",{})
 	var leader: Dictionary=card.get("leader_skill",{})
 	var passive: Dictionary=card.get("passive_skill",{})
-	var act_lines=_detail_effect_lines(Growth.effects(detail_card,state,active.get("effects",[])),"無主動技能")
-	var lead_lines=_detail_effect_lines(leader.get("effects",[]),"無隊長技能")
-	var pass_lines=_detail_effect_lines(passive.get("effects",[]),"無被動技能")
 	var skill_lv=profile.skill_level(detail_card)
 	var sections=[
-		["主動技能",str(active.get("name","—")),act_lines,"Lv.%d · CD %d" % [skill_lv,Profile.skill_cooldown(int(active.get("cooldown_turns",1)),skill_lv)],accent],
-		["隊長技能",str(leader.get("name","—")),lead_lines,"擔任隊長時生效",GOLD],
-		["被動技能",str(passive.get("name","—")),pass_lines,"編入隊伍時生效",Color("#8eaac7")]
+		["主動技能",str(active.get("name","—")),_detail_effect_lines(Growth.effects(detail_card,state,active.get("effects",[])),"無主動技能"),"Lv.%d · CD %d" % [skill_lv,Profile.skill_cooldown(int(active.get("cooldown_turns",1)),skill_lv)],accent],
+		["隊長技能",str(leader.get("name","—")),_detail_effect_lines(leader.get("effects",[]),"無隊長技能"),"擔任隊長時生效",GOLD],
+		["被動技能",str(passive.get("name","—")),_detail_effect_lines(passive.get("effects",[]),"無被動技能"),"編入隊伍時生效",Color("#8eaac7")]
 	]
-	var total_lines=act_lines.size()+lead_lines.size()+pass_lines.size()
-	var spacing=minf(21.0,190.0/maxi(1,total_lines))
-	var y: float=541
+	var total=0.0
+	for section in sections: total+=56+section[2].size()*22
+	detail_scroll_max=maxf(0.0,total-350.0)
+	detail_scroll=clampf(detail_scroll,0.0,detail_scroll_max)
+	var y=540.0-detail_scroll
 	for section in sections:
-		var height=47+section[2].size()*spacing
-		_panel(Rect2(18,y,504,height),Color("#162b40"),section[4].darkened(0.25),8)
-		_text(section[0],32,y+18,15,section[4].lightened(0.3))
-		_detail_fit_text(section[3],365,y+18,145,14,Color("#c4d5e5"))
-		_detail_fit_text(section[1],32,y+39,474,20,GOLD)
+		var h=56+section[2].size()*22
+		if y+18>=549 and y+18<=874:
+			_text(section[0],28,y+18,14,section[4].lightened(0.3))
+			_detail_fit_text(section[3],370,y+18,140,12,Color("#c4d5e5"))
+		if y+41>=555 and y+41<=874: _detail_fit_text(section[1],28,y+41,484,21,GOLD)
 		for i in range(section[2].size()):
-			_text(section[2][i],32,y+39+(i+1)*spacing,17)
-		y+=height+6
+			var line_y=y+62+i*22
+			if line_y>=555 and line_y<=878: _text(section[2][i],28,line_y,17)
+		if y+h-4>=548 and y+h-4<=883:
+			draw_line(Vector2(28,y+h-4),Vector2(505,y+h-4),Color(section[4],0.40),1,true)
+		y+=h
+	if detail_scroll_max>0:
+		var track=Rect2(524,548,3,330)
+		draw_rect(track,Color("#47576b"))
+		var f=330.0*350.0/total
+		draw_rect(Rect2(524,548+(330-f)*detail_scroll/detail_scroll_max,3,f),GOLD)
 	_panel(DETAIL_BACK,Color("#20374e"),Color("#6583a4"),8)
 	_center_text("返回上一頁",DETAIL_BACK.get_center()+Vector2(0,6),20)
 	var enabled=_can_choose_leader(detail_card)
-	_panel(DETAIL_LEADER,Color("#285a56") if enabled else Color("#20374e"),GOLD if detail_card==profile.leader_id else Color("#6583a4"),8)
+	_plate(DETAIL_LEADER,Color("#285a56") if enabled else Color("#20374e"),GOLD,enabled)
 	var leader_label="目前隊長" if detail_card==profile.leader_id else ("設為隊長" if enabled else ("戰鬥中不可更換" if _growth_locked() else "先編入隊伍"))
 	_center_text(leader_label,DETAIL_LEADER.get_center()+Vector2(0,6),18,GOLD if enabled or detail_card==profile.leader_id else Color("#abb8c8"))
+	if detail_gallery:
+		draw_rect(Rect2(0,0,540,960),Color("#0a101d"))
+		_fit_art(art,Rect2(15,55,510,830))
+		_card_border(Rect2(15,55,510,830),rarity,black,accent)
+		_center_text(str(card.name),Vector2(270,33),24,GOLD)
+		_center_text("點擊返回",Vector2(270,929),20,GOLD)
 
 func _show_resonance_feedback(message: String) -> void:
 	if not message.is_empty():
@@ -1521,7 +1594,10 @@ func _draw_inventory() -> void:
 		var picked=card.id==inventory_card
 		_plate(rect,Color("#1d1520") if card.get("black_gold",false) else (Color("#24364a") if owned_card else Color("#111d2a")),GOLD if picked or card.get("black_gold",false) else COLORS[element].darkened(0.2),picked)
 		_crop_texture(_card_texture(str(card.id),element),Rect2(rect.position+Vector2(4,4),Vector2(88,82)),Color.WHITE if owned_card else Color(0.42,0.42,0.45))
-		draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(str(card.id)),card.get("black_gold",false))),Rect2(rect.position+Vector2(2,2),Vector2(92,86)),false)
+		_card_border(Rect2(rect.position+Vector2(2,2),Vector2(92,86)),profile.rarity_for(str(card.id)),card.get("black_gold",false),COLORS[element])
+		_draw_stars(rect.position+Vector2(5,66),profile.rarity_for(str(card.id)),card.get("black_gold",false),10)
+		if card.id in profile.team_ids:
+			draw_texture_rect(FantasyTheme.tex("iconCheck_bronze"),Rect2(rect.position+Vector2(71,47),Vector2(18,18)),false)
 		_panel(Rect2(rect.position+Vector2(5,5),Vector2(20,20)),Color("#0c1828"),COLORS[element],4)
 		_center_text(ELEMENT_NAMES[element],rect.position+Vector2(15,19),12)
 		if card.get("black_gold",false):
@@ -2215,6 +2291,43 @@ func _nav_tile(r: Rect2, kind: String, title: String, active: bool=false) -> voi
 	_glyph(kind,r.get_center()+Vector2(0,-12),Color("#f3db9a") if active else Color("#b6bdcc"))
 	_center_text(title,r.get_center()+Vector2(0,34),20,Color("#f7e6bf") if active else Color("#e8e9df"))
 
+func _fit_art(tex: Texture2D,rect: Rect2,tint: Color=Color.WHITE) -> void:
+	if tex==null: return
+	var size=tex.get_size()
+	size*=minf(rect.size.x/size.x,rect.size.y/size.y)
+	draw_texture_rect(tex,Rect2(rect.get_center()-size/2,size),false,tint)
+
+func _draw_halo(center: Vector2,radius: float,tint: Color,alpha: float=0.6) -> void:
+	for i in range(3):
+		draw_arc(center,radius-i*11,0,TAU,72,Color(tint,alpha*(0.8-i*0.23)),1.5,true)
+	for i in range(12):
+		var q=center+Vector2.from_angle(i*TAU/12+time_clock*0.045)*radius
+		draw_circle(q,2.5,Color(tint,alpha))
+
+func _draw_stars(pos: Vector2,stars: int,black: bool=false,sz: int=12) -> void:
+	_text("★".repeat(stars),pos.x,pos.y,sz,Color("#ffdc84") if black or stars>=5 else Color("#e0e5ec"))
+
+func _card_border(rect: Rect2,stars: int,black: bool,accent: Color) -> void:
+	var color=Color("#a2abb1") if stars<=3 else (Color("#dce1ea") if stars==4 else (Color("#b68a53") if stars==5 else GOLD))
+	draw_rect(rect,Color("#0a0c15"),false,3 if black else 2)
+	draw_rect(rect.grow(-2),color,false,1.5)
+	draw_rect(rect.grow(-4),Color(accent,0.65),false,1)
+	if stars>=6:
+		var length=minf(16,rect.size.x*0.13)
+		for q in [Vector2(1,1),Vector2(-1,1),Vector2(1,-1),Vector2(-1,-1)]:
+			var p=rect.get_center()+q*(rect.size/2-Vector2(3,3))
+			draw_line(p,p-Vector2(q.x*length,0),color,2,true)
+			draw_line(p,p-Vector2(0,q.y*length),color,2,true)
+	if black or stars>=7:
+		var glow=0.5+0.35*sin(time_clock*2.5)
+		draw_rect(rect.grow(-1),Color(Color("#ffdb82"),glow),false,2)
+
+func _ten_cost(pool: String) -> int:
+	return Profile.BLACK_SUMMON_COST*10 if pool=="黑金" else Profile.SUMMON_COST*10-(0 if profile.free_summon_used else Profile.SUMMON_COST)
+
+func _batch_rect(i: int) -> Rect2:
+	return Rect2(24+i%5*99,350+(i/5)*145,92,134)
+
 func _draw_summon() -> void:
 	if not summon_open:
 		return
@@ -2246,15 +2359,38 @@ func _draw_summon() -> void:
 		var p=center+Vector2.from_angle(a)*153
 		draw_circle(p,3.5,Color(GOLD,pulse))
 	var revealing=time_clock<summon_reveal_until
-	if summon_card.is_empty() or revealing:
-		_glyph("summon",center,Color("#ffedaa"))
-		_center_text("召喚中..." if revealing else "星界之門",Vector2(270,640),26,GOLD)
+	if summon_batch.size()>1 and not revealing:
+		for i in range(summon_batch.size()):
+			var d: Dictionary=profile.catalog[summon_batch[i]]
+			var el=Battle.ELEMENTS.find(d.element)
+			var rr=_batch_rect(i)
+			_crop_texture(_card_texture(d.id,el),Rect2(rr.position,Vector2(rr.size.x,100)))
+			_card_border(Rect2(rr.position,Vector2(rr.size.x,100)),int(d.rarity),d.get("black_gold",false),COLORS[el])
+			_detail_fit_text(d.name,rr.position.x+3,rr.position.y+118,rr.size.x-6,12,GOLD)
+			_draw_stars(rr.position+Vector2(4,131),int(d.rarity),d.get("black_gold",false),10)
+		_center_text("取得 %d 張新角色 · 點卡面查看" % summon_batch.size(),Vector2(270,681),17,GOLD)
+	elif summon_card.is_empty() or revealing:
+		if not revealing and count>0:
+			var featured=profile.summon_candidates(pool)[0]
+			var featured_card: Dictionary=profile.catalog[featured]
+			var featured_art=_full_hero_texture(featured,_card_texture(featured,Battle.ELEMENTS.find(featured_card.element)))
+			_fit_art(featured_art,Rect2(136,312,268,305))
+			_card_border(Rect2(136,312,268,305),int(featured_card.rarity),featured_card.get("black_gold",false),GOLD)
+			_center_text(featured_card.name,Vector2(270,640),24,GOLD)
+		else:
+			_glyph("summon",center,Color("#ffedaa"))
+			_center_text("召喚中..." if revealing else "星界之門",Vector2(270,640),26,GOLD)
+		if revealing:
+			_plate(SUMMON_SKIP,Color("#29374b"),GOLD)
+			_center_text("查看結果",SUMMON_SKIP.get_center()+Vector2(0,6),16)
 	else:
 		var card: Dictionary=profile.catalog[summon_card]
 		var element=Battle.ELEMENTS.find(card.element)
 		var card_rect=Rect2(154,310,232,269)
 		_plate(card_rect,Color("#17121a") if card.get("black_gold",false) else Color("#1d3148"),GOLD if card.get("black_gold",false) else COLORS[element],true)
-		_crop_texture(_card_texture(summon_card,element),Rect2(164,320,212,212))
+		_fit_art(_full_hero_texture(summon_card,_card_texture(summon_card,element)),Rect2(164,317,212,240))
+		_card_border(card_rect,int(card.rarity),card.get("black_gold",false),COLORS[element])
+		if int(card.rarity)>=6: _draw_halo(center,168,GOLD,0.7)
 		_center_text(("黑金 · " if card.get("black_gold",false) else "")+str(int(card.rarity))+" ★",Vector2(270,555),20,GOLD)
 		_center_text(str(card.name),Vector2(270,630),31,GOLD)
 		_center_text(ELEMENT_NAMES[element]+"屬 · "+str(card.get("series","旅者")),Vector2(270,660),17,Color("#d4ddea"))
@@ -2266,6 +2402,10 @@ func _draw_summon() -> void:
 	_center_text("成功取得角色" if not summon_card.is_empty() and not revealing else "每張未取得卡片的機率相同",Vector2(270,712),16,Color("#c8d8e6"))
 	_plate(SUMMON_DRAW,Color("#27605c") if reason.is_empty() and not revealing else Color("#293343"),GOLD,reason.is_empty() and not revealing)
 	_center_text("召喚  ·  "+text,SUMMON_DRAW.get_center()+Vector2(0,8),21,GOLD)
+	var ten_ok=count>=10 and profile.gold>=_ten_cost(pool) and not revealing
+	_plate(SUMMON_TEN,Color("#285a56") if ten_ok else Color("#182636"),GOLD,ten_ok)
+	_center_text("十連召喚",SUMMON_TEN.get_center()+Vector2(0,-4),19,GOLD)
+	_center_text("%d 金幣" % _ten_cost(pool) if count>=10 else "未滿十張",SUMMON_TEN.get_center()+Vector2(0,20),13)
 	_plate(SUMMON_CLOSE,Color("#253c50"),GOLD)
 	_center_text("返回主塔",SUMMON_CLOSE.get_center()+Vector2(0,7),19)
 	_plate(SUMMON_BAG,Color("#254b50"),GOLD,true)
@@ -2305,7 +2445,9 @@ func _orb(center: Vector2, typ: int, r: float, bright: bool=false, squash: Vecto
 	var size=tex.get_size()
 	size*=r*2.0/maxf(size.x,size.y)
 	size*=squash
-	draw_circle(center+Vector2(0,4),r*0.76,Color(0.03,0.05,0.06,0.58))
+	draw_circle(center+Vector2(0,4),r*0.82,Color(0.01,0.025,0.05,0.72))
+	draw_circle(center,r*0.83,Color(COLORS[typ],0.11))
+	draw_arc(center,r*0.82,PI*1.10,PI*1.70,20,Color(COLORS[typ].lightened(0.65),0.38),1.2,true)
 	if bright:
 		draw_circle(center,r*1.08,Color(COLORS[typ],0.24))
 		draw_arc(center,r*1.08,0,TAU,48,GOLD,2.0,true)
@@ -2336,10 +2478,11 @@ func _draw() -> void:
 		_panel(Rect2(84,45,372,21),Color(0.06,0.10,0.16,0.9),Color("#806e4e"),4)
 		_detail_fit_text(("法則 · " if battle.enemy.get("law",false) else "護盾 · ")+Adventure.guard_label(LawRules.guards(battle.enemy)[0]),92,60,354,13,GOLD)
 	# The original board geometry and state machine are unchanged.
-	_plate(Rect2(16,462,508,426),Color("#1d211f"),Color("#b99b66"),true)
+	draw_style_box(FantasyTheme.style("panel_stone_ornate",Color(0.80,0.86,0.98)),Rect2(16,462,508,426))
+	draw_rect(Rect2(20,466,500,418),Color("#0d1525"))
 	for i in range(model.cells.size()):
 		var rect=Rect2(ORIGIN+Vector2(i%Board.W,(i/Board.W))*CELL+Vector2(2,2),Vector2(CELL-4,CELL-4))
-		_panel(rect,Color("#2e302b") if (i%Board.W+i/Board.W)%2==0 else Color("#222722"),Color("#4c4939"),5)
+		_panel(rect,Color("#253045") if (i%Board.W+i/Board.W)%2==0 else Color("#172338"),Color("#4b5c75"),5)
 		if model.terrain_at(i)>0:
 			var tint=Color("#f18b75") if model.terrain_at(i)==Board.Terrain.RIFT else Color("#f7dc83")
 			draw_rect(rect.grow(-1),tint, false,4 if flash.has(i) else 2)
@@ -2415,39 +2558,49 @@ func _health_bar(rect: Rect2, value: int, maximum: int, color: Color) -> void:
 		draw_rect(Rect2(inner.position,Vector2(inner.size.x,2)),color.lightened(0.32))
 	draw_texture_rect(FantasyTheme.tex("bar_frame"),rect.grow(1),false)
 
+func _home_promo(r: Rect2,title: String,subtitle: String,art: Texture2D,icon: String) -> void:
+	_crop_texture(art,r)
+	draw_rect(r,Color(0.025,0.035,0.075,0.48))
+	draw_rect(r,Color(GOLD,0.75),false,2)
+	draw_texture_rect(FantasyTheme.tex(icon),Rect2(r.position+Vector2(9,16),Vector2(44,44)),false,GOLD)
+	_text(title,r.position.x+61,r.position.y+31,21,GOLD)
+	_text(subtitle,r.position.x+61,r.position.y+56,15)
+
 func _draw_home() -> void:
 	_crop_texture(TOWER_ART,Rect2(0,0,540,960))
-	# Original observatory hub: bright map center, compact profile and engraved navigation.
-	for i in range(19):
-		draw_rect(Rect2(0,i*10,540,10),Color(0.02,0.035,0.08,0.86*(1.0-float(i)/19)))
-	for i in range(24):
-		draw_rect(Rect2(0,960-(i+1)*14,540,14),Color(0.02,0.035,0.08,0.96*(1.0-float(i)/24)))
-	_plate(Rect2(18,14,504,133),Color(0.07,0.12,0.18,0.94),GOLD,true)
-	var first: Dictionary=profile.catalog[profile.team_ids[0]]
+	# Cinematic hub: genuine leader art, temple, compact resource header and actual shortcuts.
+	for i in range(18):
+		draw_rect(Rect2(0,i*10,540,10),Color(0.02,0.035,0.08,0.95*(1.0-float(i)/18)))
+	for i in range(30):
+		draw_rect(Rect2(0,960-(i+1)*14,540,14),Color(0.02,0.035,0.08,0.95*(1.0-float(i)/30)))
+	var first: Dictionary=profile.catalog[profile.leader_id]
 	var typ=Battle.ELEMENTS.find(first.element)
-	var portrait=Rect2(32,29,86,86)
-	_crop_texture(_card_texture(str(first.id),typ),portrait)
-	draw_rect(portrait,GOLD,false,2)
-	_text("星痕祕境",134,55,30,GOLD)
-	_text("ASTRAL RELICS",135,78,13,Color("#cbd9e0"))
-	_text("通關 %d" % profile.clears,135,107,17,Color("#e8e4d4"))
-	_glyph("coin",Vector2(370,48),GOLD)
-	_text(str(profile.gold),393,54,21,Color("#ffe8ac"))
-	_text("收藏 %d/%d" % [profile.owned.size(),catalog_cards.size()],352,102,16,Color("#dcecf2"))
-	draw_line(Vector2(130,120),Vector2(503,120),Color(GOLD,0.23),1,true)
+	var state=profile.state_for(profile.leader_id)
+	var portrait=Rect2(22,24,76,76)
+	_crop_texture(_card_texture(first.id,typ),portrait)
+	_card_border(portrait,profile.rarity_for(first.id),first.get("black_gold",false),COLORS[typ])
+	_text("星痕祕境",111,47,31,GOLD)
+	_text("ASTRAL RELICS",113,69,12,Color("#dbdee5"))
+	_text("隊長 Lv.%d" % int(state.level),113,96,16)
+	_health_bar(Rect2(113,105,177,8),int(state.xp),Profile.xp_needed(state.level),COLORS[typ])
+	_glyph("coin",Vector2(346,48),GOLD)
+	_text(str(profile.gold),370,54,23,Color("#ffe5a4"))
+	_text("收藏 %d/%d" % [profile.owned.size(),catalog_cards.size()],335,84,16)
+	_text("通關 %d" % profile.clears,335,109,14,GOLD)
+	draw_texture_rect(FantasyTheme.tex("divider_ornate_gold"),Rect2(30,130,480,10),false)
 	_plate(HOME_TRIALS,Color("#223c48"),GOLD,true)
 	_center_text("五屬試煉",HOME_TRIALS.get_center()+Vector2(0,7),19,GOLD)
 	_plate(HOME_ADVENTURE,Color("#285a56"),GOLD,true)
-	_center_text("冒險 · 主線與挑戰",HOME_ADVENTURE.get_center()+Vector2(0,7),21,GOLD)
-	# The tap area is on the tower, not a fake region or server.
-	var pulse=0.58+0.16*sin(time_clock*2.0)
-	var gate=Vector2(270,551)
-	draw_circle(gate,31,Color(0.2,0.42,0.42,0.42))
-	draw_arc(gate,37,0,TAU,64,Color(GOLD,pulse),2,true)
-	draw_arc(gate,27,0,TAU,40,Color("#d4f6ea"),1.5,true)
-	_glyph("tower",gate,Color("#fff2b6"))
-	_plate(Rect2(190,599,160,44),Color(0.055,0.12,0.17,0.95),GOLD,true)
-	_center_text("主塔",Vector2(270,628),21,GOLD)
+	_center_text("星痕冒險",HOME_ADVENTURE.get_center()+Vector2(0,7),23,GOLD)
+	var hero=_full_hero_texture(first.id,_card_texture(first.id,typ))
+	_draw_halo(Vector2(288,387),163,GOLD,0.5)
+	_fit_art(hero,Rect2(50,210,420,350))
+	_draw_halo(Vector2(270,536),40,GOLD,0.65)
+	_detail_fit_text(first.name,26,550,300,24,GOLD)
+	_text("隊長立繪",28,523,15,Color("#e7dfcf"))
+	# Existing permanent content, not fictional time-limited events.
+	_home_promo(HOME_LEGACY,"傳承秘境","限定角色",Visual21.background("legacy"),"moon")
+	_home_promo(HOME_LAW,"法則試煉","進階挑戰",Visual21.background("astral"),"magic-shield")
 	_plate(HOME_CHALLENGE,Color("#163b40"),Color("#e7c179"),true)
 	_glyph("sword",Vector2(108,713),GOLD)
 	_text("繼續挑戰" if challenge_started and battle.outcome=="active" else "進入主塔",150,700,27,Color("#f9ebc7"))
@@ -2480,11 +2633,16 @@ func _draw_home() -> void:
 		_center_text("第%d層 · 已通過 %d" % [int(r.floor),int(r.cleared)],Vector2(270,732),18)
 		_plate(LONG_ABANDON,Color("#55363b"),GOLD)
 		_center_text("再次點擊確認放棄" if long_confirm=="abandon" else "放棄挑戰",LONG_ABANDON.get_center()+Vector2(0,6),19,GOLD)
+	if time_clock<home_press_until:
+		draw_circle(home_press_pos,14+8*(home_press_until-time_clock)/0.18,Color(GOLD,0.22))
 	_draw_settings()
 
 func _draw_battle() -> void:
 	# Full-bleed arena, no top header or side panels.
-	_crop_texture(STAGE_ART[int(Adventure.get_stage(adventure_id).background)] if not adventure_id.is_empty() else (STAGE_ART[stage_region] if stage_region>=0 else ARENA_ART),Rect2(0,0,540,365))
+	var scenery: Texture2D=Visual21.stage(Adventure.get_stage(adventure_id)) if not adventure_id.is_empty() else (STAGE_ART[stage_region] if stage_region>=0 else ARENA_ART)
+	_crop_texture(scenery,Rect2(0,0,540,365))
+	for j in range(9):
+		draw_rect(Rect2(0,j*9,540,9),Color(0.02,0.035,0.08,0.48*(1.0-j/9.0)))
 	draw_rect(Rect2(0,0,540,365),Color(0.025,0.055,0.12,0.05))
 	var states=shown_enemies if resolving else battle.enemy_states()
 	if states.is_empty():
@@ -2503,7 +2661,9 @@ func _draw_battle() -> void:
 		_panel(rect,Color("#152540"),COLORS[typ],5)
 		if tex!=null:
 			_crop_texture(tex,rect.grow(-3))
-		draw_texture_rect(FantasyTheme.tex(FantasyTheme.rarity(profile.rarity_for(str(card.id)),profile.catalog.get(card.id,{}).get("black_gold",false))),rect,false)
+		_card_border(rect,profile.rarity_for(str(card.id)),profile.catalog.get(card.id,{}).get("black_gold",false),COLORS[typ])
+		if battle.skill_cd[i]==0:
+			draw_rect(rect.grow(-2),Color(GOLD,0.35+0.25*sin(time_clock*3.0+i)),false,2)
 		draw_rect(rect,GOLD if i==battle.leader_index or profile.catalog.get(card.id,{}).get("black_gold",false) else Color(COLORS[typ],0.85),false,2)
 		var hits: Array=battle.last.get("member_hits",[])
 		var hit: int=hits[i] if i<hits.size() else 0
@@ -2689,8 +2849,10 @@ func _draw_adventure() -> void:
 			var stage: Dictionary=list[i]
 			var r=_adv_row(i)
 			var unlocked=profile.adventure_unlocked(stage.id)
-			_plate(r,Color("#1d3043"),GOLD if unlocked else Color("#68748a"))
-			_crop_texture(HERO_ART[stage.card_reward.id] if stage.has("card_reward") else STAGE_ART[int(stage.background)],Rect2(r.position+Vector2(5,5),Vector2(126,110)))
+			_crop_texture(Visual21.stage(stage),r,Color(0.6,0.65,0.78))
+			draw_rect(r,Color(0.03,0.05,0.085,0.65))
+			draw_rect(r,Color(GOLD if unlocked else Color("#68748a"),0.75),false,1.5)
+			_crop_texture(HERO_ART[stage.card_reward.id] if stage.has("card_reward") else Visual21.stage(stage),Rect2(r.position+Vector2(5,5),Vector2(126,110)))
 			_text(("%d-%d " % [adventure_chapter+1,i+1] if adventure_category==0 else "")+stage.name,166,r.position.y+30,21,GOLD if unlocked else Color("#9ca9b7"))
 			_text("%d★ · %d層 · 推薦 Lv.%d" % [int(stage.stars),stage.floors.size(),int(stage.recommended)],166,r.position.y+56,16)
 			var labels=Adventure.stage_labels(stage)
@@ -2701,7 +2863,10 @@ func _draw_adventure() -> void:
 	else:
 		var stage=Adventure.get_stage(adventure_detail)
 		_center_text(stage.name,Vector2(270,52),27,GOLD)
-		_crop_texture(STAGE_ART[int(stage.background)],Rect2(24,85,492,155))
+		_crop_texture(Visual21.stage(stage),Rect2(24,85,492,155))
+		var boss=stage.floors[-1]
+		var boss_art=_full_hero_texture(str(boss.get("art","")),ENEMY_ARTS[2])
+		_fit_art(boss_art,Rect2(348,88,154,109))
 		if stage.has("card_reward"):
 			var art=_full_hero_texture(stage.card_reward.id)
 			var sz=art.get_size()*minf(195.0/art.get_width(),110.0/art.get_height())
@@ -2926,7 +3091,8 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 	draw_set_transform(Vector2(x,art.end.y-6),0,Vector2(1,0.23))
 	draw_circle(Vector2.ZERO,62 if multi else 76,Color(0.02,0.025,0.06,0.48))
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE)
-	draw_texture_rect(sprite,art,false,tint)
+	var render_sprite=Visual21.battle_art(str(data.get("art","")),sprite)
+	draw_texture_rect(render_sprite,art,false,tint)
 	if state.hp<=0: return
 	var info=_enemy_help_rect(index)
 	var accent=GOLD if battle.target_index==index and multi else COLORS[int(data.element)]
@@ -2936,6 +3102,7 @@ func _draw_enemy(index: int,state: Dictionary) -> void:
 	var row=Rect2(info.position+Vector2(0,13),Vector2(info.size.x,24))
 	_panel(row,Color(0.025,0.04,0.075,0.87),accent,4)
 	_detail_fit_text("攻 %d   CD %d" % [roundi(float(data.attack)*(1.5 if state.enraged else 1.0)),int(state.cd)],row.position.x+5,row.position.y+17,row.size.x-31,14)
+	_orb(Vector2(row.position.x-9,row.get_center().y),int(data.element),9)
 	var icon=Vector2(row.end.x-13,row.get_center().y)
 	draw_texture_rect(FantasyTheme.tex("magic-shield" if not Adventure.enemy_labels(data).is_empty() else "glyph_info"),Rect2(icon-Vector2(10,10),Vector2(20,20)),false,GOLD)
 	if data.has("phase_index"):
@@ -3384,7 +3551,9 @@ func _draw_settlement() -> void:
 	var r=result_data
 	_crop_texture(TOWER_ART,Rect2(0,0,540,960),Color(0.38,0.45,0.58))
 	draw_rect(Rect2(0,0,540,960),Color(0.025,0.045,0.085,0.88))
-	_plate(Rect2(24,25,492,146),Color("#172b40"),GOLD,true)
+	_draw_halo(Vector2(270,93),110,GOLD if r.won else Color("#ba6579"),0.7)
+	draw_texture_rect(FantasyTheme.tex("divider_ornate_gold"),Rect2(40,36,460,12),false)
+	draw_texture_rect(FantasyTheme.tex("sun" if r.won else "moon"),Rect2(235,43,70,70),false,Color(GOLD if r.won else Color("#bd7881"),0.31))
 	if r.won: draw_texture_rect(FantasyTheme.tex("iconCheck_bronze"),Rect2(45,49,38,38),false)
 	_center_text("挑戰成功" if r.won else "挑戰失敗",Vector2(270,85),39,GOLD if r.won else Color("#ed9a92"))
 	_center_text(r.name,Vector2(270,123),25)

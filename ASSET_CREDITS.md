@@ -317,3 +317,12 @@ Font: Astral Gods, renamed Noto Sans CJK TC Unicode subset, SIL OFL 1.1, existin
 - **Game-icons.net** — Lorc，CC BY 3.0（https://creativecommons.org/licenses/by/3.0/），原始來源 https://github.com/game-icons/icons/tree/master/lorc 。原檔 castle.svg、crossed-swords.svg、gears.svg、gems.svg、leaf-swirl.svg、magic-shield.svg、moon.svg、open-book.svg、sun.svg、fire-shield.svg；修改去除黑色背景、縮放為64×64，圖案可依介面著色。本地 `assets/visual/fantasy120/`，授權紀錄 `assets/licenses/fantasy120/GameIcons_license.txt`，遊戲設定及署名區顯示作者。 
 - `astral_fantasy.otf`：由既有 Noto Sans CJK TC（SIL OFL 1.1）字型新增必要字元子集、重新命名；沿用專案既有字型授權。
 - 120 張既有角色圖像、來源及 JewelSaviorFREE 通報表單 404 待解決紀錄維持不變。未使用商業遊戲介面或 AI 卡圖。
+
+## V1.21.0 — 正式級奇幻 UI、卡面與戰鬥視覺升級（2026-12-14，台灣）
+- **20 張專案原創 AI 生成插畫**：BG01–BG05、CE01–CE05、WB01–WB05、OL01–OL05；OpenAI 圖片生成工具，依既有角色設定逐張生成，未供入任何其他商業遊戲角色或卡面為參考。不是人工作畫，不宣稱 CC0 或第三方繪師授權；依 OpenAI 輸出條款使用。逐張縮圖與完整構圖審查後，保留同 ID、名稱、屬性、種族、數值與技能。原始 1024×1536 生成圖縮至最多 900×1350 WebP，320×320 上方焦點裁切 JPEG；12 張戰鬥用同圖 480×720 邊緣 alpha 漸淡（不是獨立重畫或去背原畫）。既有來源紀錄保留作歷史追蹤，不代表本次新圖的來源。
+- **Forest RPG background** — AliHamieh，CC0 1.0，原始發佈 https://opengameart.org/node/156320 ，實際原檔 https://opengameart.org/sites/default/files/rpg_background.png 。縮放、裁切及 JPEG 壓縮為 `assets/visual/v121/scenery/forest.jpg`，冒險與戰鬥。作者未明示 AI 使用情況，不擅自聲稱真人手繪。
+- **Background with ruins** — Kutejnikov，CC0 1.0，原始發佈 https://opengameart.org/content/background-with-ruins ，實際原檔 https://opengameart.org/sites/default/files/background_43.png 。縮放、裁切及 JPEG 壓縮為 `assets/visual/v121/scenery/ruins.jpg`，冒險與戰鬥。作者未明示 AI 使用情況。
+- 120 張有效卡面逐 ID 來源、授權、AI 狀態、尺寸、裁切和載入路徑見 `data/card_art_manifest.json`；首輪縮圖美術盤點見 `docs/V121-ART-AUDIT.csv`；新舊圖比較見 `docs/v121-evidence/card-art-comparison.jpg`。未替換的 100 張維持原有授權；JewelSaviorFREE 公開使用通報網址 404 仍待解決。
+- 下載、解壓及檢視 FreeGameSprites 40 張 CC0 日系角色素材 https://freegamesprites.com/en/packs/anime-portraits （發佈者聲明、非獨立來源保證）；384×512、通用姿勢，未採用，未提交整包。另下載並檢視 OpenGameArt rubberduck 風景集合，因風格不一致未採用。
+- AetherDeck 兩個 Astral Aristocrats 免費包（https://aetherdeck.itch.io/free-astral-aristocrats-anime-character-card-art-2d-tcg-assets 與 https://aetherdeck.itch.io/free-astral-aristocrats-anime-character-card-art-vol-2 ）及 oicaroh https://oicaroh.itch.io/medieval-fantasy-character-portraits ：商用許可未能確認允許公開再散布原始圖片，不提交。Foozle https://foozlecc.itch.io/legends-fantasy-portraits-human-barbarians 明示 CC0、AI + Photoshop；角色設定不適合本輪，未下載或採用。
+- 沿用 V1.20 Dark Fantasy、Kenney 和 Lorc UI 資源及原授權。新畫框/元素光暈、UI 動態、符石光影為專案程式繪製；未使用其他遊戲商標、介面圖或角色。
